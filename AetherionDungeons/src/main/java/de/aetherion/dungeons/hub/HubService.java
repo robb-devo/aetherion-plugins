@@ -4,6 +4,7 @@ import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.CompassGoal;
 import de.aetherion.core.api.DeepAccess;
 import de.aetherion.core.api.HudStage;
+import de.aetherion.core.api.TextWidth;
 import de.aetherion.core.api.TalkAccess;
 import de.aetherion.core.exile.Say;
 import de.aetherion.core.npc.FancyBody;
@@ -28,6 +29,7 @@ import de.aetherion.dungeons.ui.Plates;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
@@ -280,15 +282,17 @@ public final class HubService implements Listener {
         double npcLift = tune.d("hub.plates.npc-lift");
         desks();
         body("keeper", "dungeon_keeper", "Keeper of the Deep", "Hüter der Tiefe", "Descend · Questions",
-                "Hinabsteigen · Fragen", keeper, scale, view, npcLift);
+                "Hinabsteigen · Fragen", keeper, Material.LANTERN, scale, view, npcLift);
         body("scribe", "dungeon_scribe", "The Scribe", "Der Schreiber", "Records · Grades", "Rekorde · Wertung",
-                scribe, scale, view, npcLift);
+                scribe, Material.WRITABLE_BOOK, scale, view, npcLift);
         Location station = hub.at("station");
         if (station != null) {
             String skin = tune.s("hub.smith-skin");
             boolean body = !skin.isBlank() && plugin.getResource("skins/cast/" + skin + ".png") != null
                     && spawnBody("smith", skin, station);
-            if (!body) {
+            if (body) {
+                badge("dgn_smith_en", "The Smith", "§6", Material.ANVIL, station);
+            } else {
                 // no painted smith yet: the bench itself is the thing to click
                 bench = station.getWorld().spawn(station, Interaction.class, i -> {
                     i.setPersistent(false);
@@ -298,7 +302,7 @@ public final class HubService implements Listener {
                 });
             }
             plates.add(station.clone().add(0, npcLift, 0), scale, view, 200,
-                    player -> smith != null && smith.talking(player) ? null
+                    player -> badged.contains("dgn_smith_en") || smith != null && smith.talking(player) ? null
                             : "§6" + Say.t(player, "Reliquary Bench", "Reliquienbank") + "\n§7"
                             + Say.t(player, "Cores · Recast · Traits", "Kerne · Umschmieden · Eigenschaften"));
         }
@@ -325,15 +329,48 @@ public final class HubService implements Listener {
     }
 
     private void body(String mark, String skin, String nameEn, String nameDe, String whatEn, String whatDe, Desk desk,
-                      float scale, float view, double lift) {
+                      Material hand, float scale, float view, double lift) {
         Location at = hub.at(mark);
         if (at == null) {
             return;
         }
-        spawnBody(mark, skin, at);
-        // the name and what to come for; away while the bubble is up (both sit over the head)
-        plates.add(at.clone().add(0, lift, 0), scale, view, 200, player -> desk != null && desk.talking(player) ? null
+        boolean stands = spawnBody(mark, skin, at);
+        // Robb 2026-12-18: "gern kleines niceres name tag hologram. so wie ja eigentlich alle npcs". The badge every
+        // NPC of the network wears (Quests draws it; its talk field grows out of it), keyed to the desk's speaker.
+        String id = "dgn_" + mark + "_en";
+        if (stands) {
+            badge(id, nameEn, "§e", hand, at);
+        }
+        // without Quests: the old plate, the name and what to come for; away while the bubble is up
+        plates.add(at.clone().add(0, lift, 0), scale, view, 200, player -> badged.contains(id)
+                || desk != null && desk.talking(player) ? null
                 : "§e" + Say.t(player, nameEn, nameDe) + "\n§7" + Say.t(player, whatEn, whatDe));
+    }
+
+    /** Speaker id → the claim, for the ones Quests did not draw yet (it came up after the hub). */
+    private final Map<String, Runnable> unbadged = new HashMap<>();
+    private final Set<String> badged = new HashSet<>();
+
+    private void badge(String id, String name, String color, Material hand, Location feet) {
+        Location at = feet.clone();
+        Runnable claim = () -> {
+            if (QuestBadge.claim(id, name, color, hand, at::clone)) {
+                unbadged.remove(id);
+                if (badged.add(id) && hub != null) {
+                    plates.refreshAll(hub.world.getPlayers());
+                }
+            }
+        };
+        unbadged.put(id, claim);
+        claim.run();
+    }
+
+    private void unbadge() {
+        for (String id : badged) {
+            QuestBadge.release(id);
+        }
+        badged.clear();
+        unbadged.clear();
     }
 
     // ------------------------------------------------------------------ the people who explain
@@ -450,9 +487,9 @@ public final class HubService implements Listener {
         if (gate != null) {
             doors.put(floor, new HubDoor(plugin, at, gate));
         }
+        title(floor, spec, at);
         plates.add(at.clone().add(0, tune.d("hub.plates.door-lift"), 0), scale * 1.3f, view, 240, player -> {
             boolean german = Say.german(player);
-            String head = "§f" + (german ? "Ebene " : "Floor ") + floor + " · " + manager.table.say(player, spec.name());
             DeepRuns.Entry entry = manager.runs.entry(player.getUniqueId(), floor);
             String state;
             if (!manager.hasPool(floor)) {
@@ -469,8 +506,34 @@ public final class HubService implements Listener {
                 state = "§a" + (german ? "Offen" : "Open") + "\n§7"
                         + (german ? "Der Hüter öffnet die Tür" : "The Keeper opens the door");
             }
-            return head + "\n" + state;
+            return state;
         });
+    }
+
+    /**
+     * The gate's name over its arch ({@link GateTitle}): on the wall face {@code hub.gate-title.out} blocks out from
+     * the door's mark, facing the hall, the number line over the name.
+     */
+    private void title(int floor, FloorSpec spec, Location door) {
+        double yaw = Math.toRadians(door.getYaw());
+        // the mark looks into the gate; the title looks back out at the hall
+        double ox = Math.sin(yaw) * tune.d("hub.gate-title.out");
+        double oz = -Math.cos(yaw) * tune.d("hub.gate-title.out");
+        Location at = door.clone().add(ox, tune.d("hub.gate-title.lift"), oz);
+        at.setYaw(door.getYaw() + 180f);
+        at.setPitch(0f);
+        float small = (float) tune.d("hub.gate-title.number-scale");
+        float view = (float) tune.d("hub.gate-title.view-range");
+        for (boolean german : new boolean[] {false, true}) {
+            // each language its own size: as big as the room over the arch allows
+            String name = GateTitle.name(floor, german ? manager.table.german(spec.name()) : spec.name());
+            float big = GateTitle.scale(TextWidth.legacy(name), name.length(), tune.d("hub.gate-title.scale"),
+                    tune.d("hub.gate-title.max-width"));
+            plates.title(at, big, view, 600, player -> Say.german(player) == german ? name : null);
+            Location over = at.clone().add(0, big * GateTitle.LINE + tune.d("hub.gate-title.gap"), 0);
+            String number = GateTitle.number(floor, german);
+            plates.title(over, small, view, 600, player -> Say.german(player) == german ? number : null);
+        }
     }
 
     private void wall() {
@@ -819,6 +882,9 @@ public final class HubService implements Listener {
             }
         }
         doors();
+        if (age % 20 == 0 && !unbadged.isEmpty()) {
+            new ArrayList<>(unbadged.values()).forEach(Runnable::run);
+        }
         if (links != null && age % 40 == 0 && manager.records.refresh()) {
             // a floor's server wrote a new record
             plates.refreshAll(hub.world.getPlayers());
@@ -982,6 +1048,7 @@ public final class HubService implements Listener {
             // an older Core
         }
         AetherServices.removeLangListener(langListener);
+        unbadge();
         for (Desk desk : new Desk[] {keeper, scribe, smith}) {
             if (desk != null) {
                 desk.close();

@@ -284,8 +284,21 @@ def undercroft():
                            (cx + 5, 10, 0.9, 80.0), (cx - 1, 9, 0.9, 160.0)):
         r.stand("hub_ash_heap", x, z, yaw=yaw, scale=s)
     # ----------------------------------------------------------------------------------- the Keeper's bay (west)
-    r.mark("keeper", 14.5, 1, 38.5, 270.0)
+    # Robb 2026-12-18: "den keeper of the deep etwas nicer platzieren und inszenieren". He stands on the bay's axis,
+    # in line with the way in from the vestibule, on a dais of the aisle's stone in his own light: the chart
+    # of the floors behind him, the Watch's cloth either side, two candles at the dais' front; his map table beside him.
+    for x in range(14, 17):
+        for z in range(38, 41):
+            r.set(x, 1, z, "polished_deepslate")
+    for z in range(38, 41):                                          # the step up to it
+        r.set(17, 1, z, "polished_deepslate_slab[type=bottom,waterlogged=false]")
+    r.mark("keeper", 15.5, 2, 39.5, 270.0)
     r.on_wall("hub_chart", 13, 3, 39, "west", scale=1.7)
+    r.on_wall("hub_banner_iron", 13, 3, 37, "west", scale=1.25, dy=0.3)
+    r.on_wall("hub_banner_iron", 13, 3, 41, "west", scale=1.25, dy=0.3)
+    r.lamp("dgn_candles", 16.7, 2, 38.25, 30.0, 11, 0.95, cell=(16, 3, 38))
+    r.lamp("dgn_candles", 16.7, 2, 40.75, 200.0, 11, 0.95, cell=(16, 3, 40))
+    r.glow(15, 5, 39, level=12)                                      # his own light, from above
     r.on_wall("dgn_lamp_wall", 13, 4, 36, "west", scale=1.2, level=15)
     r.on_wall("dgn_lamp_wall", 13, 4, 42, "west", scale=1.2, level=15)
     r.lamp("hub_map_table", 16.0, 1, 36.75, 0.0, 13, 1.5, cell=(17, 2, 36))
@@ -293,7 +306,7 @@ def undercroft():
     r.on_wall("dgn_keyboard", 16, 3, 35, "north", scale=1.4, dy=0.2)
     r.on_wall("hub_shelf", 15, 2, 43, "south", scale=1.4, dy=0.4)
     r.on_wall("dgn_notice", 18, 2, 43, "south", scale=1.3, dy=0.2)
-    r.stand("hub_rug", 17, 39, yaw=90.0, scale=1.2, dz=0.5)
+    r.stand("hub_rug", 18, 39, yaw=90.0, scale=1.2, dz=0.0)
     r.stand("dgn_stool", 18, 37, yaw=40.0, scale=1.15)
     r.stand("dgn_crates", 13, 43, yaw=15.0, scale=1.25)
     r.stand("dgn_casks", 13, 41, yaw=70.0, scale=1.1, dz=0.3)

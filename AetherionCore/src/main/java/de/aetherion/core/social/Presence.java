@@ -179,6 +179,44 @@ public final class Presence implements Listener {
         return starts == 1 ? start : null;
     }
 
+    /**
+     * Anybody this network has seen by their exact name (case ignored), online or not: a friend request reaches
+     * somebody who never stood on this server (2026-12-18, Robb in the Exile asks Ben in the Undercroft). Null when
+     * unknown.
+     */
+    public static Seen knownByName(String name) {
+        Seen online = byName(name);
+        if (online != null && online.name().equalsIgnoreCase(name.trim())) {
+            return online;
+        }
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+        String wanted = name.trim();
+        Seen best = null;
+        for (Seen seen : KNOWN.values()) {
+            if (seen.name() != null && seen.name().equalsIgnoreCase(wanted) && (best == null || seen.at() > best.at())) {
+                best = seen;
+            }
+        }
+        return best;
+    }
+
+    /** Everybody online anywhere in the network right now (this server's players too), by name, sorted. */
+    public static List<String> onlineNames() {
+        long now = System.currentTimeMillis();
+        java.util.TreeSet<String> names = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            names.add(player.getName());
+        }
+        for (Seen seen : KNOWN.values()) {
+            if (seen.here(now) && seen.name() != null && !seen.name().isBlank()) {
+                names.add(seen.name());
+            }
+        }
+        return new ArrayList<>(names);
+    }
+
     /** "the Deep · Floor 2" for a player who is online, "" when not. */
     public static String where(UUID id) {
         Seen seen = read(id);

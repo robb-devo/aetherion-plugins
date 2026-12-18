@@ -112,7 +112,7 @@ public class AetherionItems extends JavaPlugin {
     private de.aetherion.items.world.WorldMapService worldMaps;
     private de.aetherion.items.world.CryptHologramService cryptHolograms;
     private de.aetherion.items.world.BuildingBannerService buildingBanners;
-    private de.aetherion.items.social.PartyService party;
+    private de.aetherion.core.social.PartyService party;
     private CustomItem customItem;
     private de.aetherion.items.progress.ProgressionService progress;
     private de.aetherion.core.api.ItemFactoryAccess itemFactoryAccess;
@@ -139,7 +139,7 @@ public class AetherionItems extends JavaPlugin {
         de.aetherion.core.api.AetherServices.registerCoins(coins);
         shards = new de.aetherion.items.economy.ShardService(this);
         xpBoost = new de.aetherion.items.shop.XpBoosterService(this);
-        party = new de.aetherion.items.social.PartyService();
+        party = new de.aetherion.core.social.PartyService();
         de.aetherion.core.api.AetherServices.registerParty(party);
         // the network-wide party: whoever is out of the network for five minutes leaves (2026-12-17)
         getServer().getScheduler().runTaskTimer(this, () -> party.sweep(), 20L * 30, 20L * 30);
@@ -565,7 +565,7 @@ public class AetherionItems extends JavaPlugin {
         }
         getServer().getPluginManager().registerEvents(new de.aetherion.items.listener.ChatFormatListener(this), this);
         getServer().getPluginManager().registerEvents(new de.aetherion.items.social.PlayerSocialListener(this), this);
-        de.aetherion.items.command.PartyCommand partyCommand = new de.aetherion.items.command.PartyCommand(party);
+        de.aetherion.core.social.PartyCommand partyCommand = new de.aetherion.core.social.PartyCommand(party);
         if (getCommand("party") != null) {
             getCommand("party").setExecutor(partyCommand);
             getCommand("party").setTabCompleter(partyCommand);
@@ -1040,7 +1040,7 @@ public class AetherionItems extends JavaPlugin {
         return xpBarSync;
     }
 
-    public de.aetherion.items.social.PartyService party() {
+    public de.aetherion.core.social.PartyService party() {
         return party;
     }
 

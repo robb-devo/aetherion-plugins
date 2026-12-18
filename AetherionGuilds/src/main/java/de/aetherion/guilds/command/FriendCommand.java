@@ -43,6 +43,24 @@ public final class FriendCommand implements CommandExecutor, TabCompleter {
             player.sendMessage("§cUsage: /friend " + action + " <player>");
             return true;
         }
+        // one list and one way of asking for the whole network (Core): a request reaches whoever it is, wherever
+        if (de.aetherion.core.social.FriendBook.available()) {
+            switch (action) {
+                case "add" -> {
+                    de.aetherion.core.social.FriendCommands.add(player, args[1]);
+                    return true;
+                }
+                case "accept", "deny", "remove" -> {
+                    if (!de.aetherion.core.social.FriendCommands.answer(player, action, args[1])) {
+                        menu.open(player);
+                    }
+                    return true;
+                }
+                default -> {
+                    // visit and the rest: Guilds' own
+                }
+            }
+        }
         switch (action) {
             case "add" -> friends.request(player, Bukkit.getPlayerExact(args[1]));
             case "accept" -> friends.accept(player, args[1]);
@@ -56,6 +74,9 @@ public final class FriendCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (sender instanceof Player me && de.aetherion.core.social.FriendBook.available()) {
+            return de.aetherion.core.social.FriendCommands.complete(me, args);
+        }
         if (args.length == 1) {
             String prefix = args[0].toLowerCase(Locale.ROOT);
             return Stream.of("add", "accept", "deny", "remove", "visit", "list")
