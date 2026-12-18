@@ -167,8 +167,12 @@ def exchange(w, t, lot, seed=21, roof=None, eaves=False):
     return b
 
 
-VINCE = kit.Style("vince", kit.BRICK, "polished_blackstone_bricks", "stripped_dark_oak", kit.CREAM,
-                  kit.REDWOOD.but(eave=True, ridge="dark_oak"), base2=kit.ROUGH)
+# (round islewalk, Robb: "das darf richtig heftig edel sein") clean red brick over a plinth of polished black
+# stone, no rubble, moss or granite patches: the plinth is the hall's dark wainscot inside as well
+VINCE = kit.Style("vince", Mix([("bricks", 1)], seed=171), "polished_blackstone_bricks", "stripped_dark_oak",
+                  kit.CREAM, kit.REDWOOD.but(eave=True, ridge="dark_oak"),
+                  base2=Mix([("polished_blackstone_bricks", 5), ("polished_blackstone", 1.2)], scale=2.4,
+                                seed=173))
 
 
 def casino(w, t, lot):

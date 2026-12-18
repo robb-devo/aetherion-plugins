@@ -865,6 +865,7 @@ def check_placing(d, rep, plist, full):
     ausnahmslos alle props wirklich logisch und extrem perfekt platziert sind") What props.Rules holds while it
     places: nothing that stands stands on water, no seat looks into a wall, no thing stands in another one placed
     before it, nothing stands in a door's way."""
+    import props as PR
     lines = lambda xs: "".join("\n         " + t for t in xs[:30])
     tag = lambda e: "%s (%s) at %.1f %.1f %.1f" % (e["kind"], e.get("src"), e["x"], e["y"], e["z"])
     wet, walled = [], []
@@ -937,31 +938,53 @@ def check_placing(d, rep, plist, full):
 
 
 def check_casino(d, rep):
-    """Lucky Vince's machines (civic.dress_casino; the Items plugin sets them from island.json's casino marks): each
-    on bare floor with two cells of air, no prop in its cell, room to stand before a slot cabinet."""
+    """Lucky Vince's machines (civic.dress_casino; the Items plugin sets them from island.json's casino marks), by the
+    plugin's footprints (C the cell on the floor, U up, F toward the player, R the player's right): C and C+U air
+    (no light block), floor under C; a slot cabinet C+2U free too, C+R and C+R+U not solid (its lever); C+F and
+    C+F+U free to stand in; no prop in any of those; two machines at least two cells apart."""
+    import props as PR
+    import kit
     marks = (d.isle.get("marks") or {}).get("casino")
     if marks is None:
         return
-    plist = json.load(open(os.path.join(d.out, "props.json")))["props"] if os.path.exists(
-        os.path.join(d.out, "props.json")) else []
+    path = os.path.join(d.out, "props.json")
+    plist = json.load(open(path))["props"] if os.path.exists(path) else []
+    boxes = [(e, PR.world_box(e, 0.05)) for e in plist]
+
+    def prop_in(x, y, z):
+        return next((e["kind"] for (e, b) in boxes if b[0] < x + 1 and b[3] > x and b[2] < z + 1 and b[5] > z
+                     and b[1] < y + 1 and b[4] > y), None)
+
     bad = []
     for m in marks:
         x, y, z = m["cell"]
-        why = [w for w, ok in (("no floor", not d.open[d.id(x, y - 1, z)]),
-                               ("no air", d.name(x, y, z) == "air" and d.name(x, y + 1, z) == "air"))
-               if not ok]
+        fx, fz = PR.DIRS[m["facing"]]
+        rx, rz = PR.DIRS[kit.RIGHT[m["facing"]]]
+        why = []
+        if d.open[d.id(x, y - 1, z)]:
+            why.append("no floor")
+        need = [("C", x, y, z, "air"), ("C+U", x, y + 1, z, "air"), ("C+F", x + fx, y, z + fz, "open"),
+                ("C+F+U", x + fx, y + 1, z + fz, "open")]
         if m["kind"] == "slots":
-            fx, fz = PR.DIRS[m["facing"]]
-            if not (d.open[d.id(x + fx, y, z + fz)] and d.open[d.id(x + fx, y + 1, z + fz)]):
-                why.append("no room before it")
-        for e in plist:
-            b = PR.world_box(e, 0.0)
-            if b[0] < x + 0.9 and b[3] > x + 0.1 and b[2] < z + 0.9 and b[5] > z + 0.1 and b[1] < y + 2 and b[4] > y:
-                why.append("%s in its cell" % e["kind"])
+            need += [("C+2U", x, y + 2, z, "open"), ("C+R", x + rx, y, z + rz, "open"),
+                     ("C+R+U", x + rx, y + 1, z + rz, "open")]
+        for (tag, cx, cy, cz, how) in need:
+            ok = d.name(cx, cy, cz) == "air" if how == "air" else (
+                d.open[d.id(cx, cy, cz)] and d.name(cx, cy, cz) != "light")
+            if not ok:
+                why.append("%s is %s" % (tag, d.name(cx, cy, cz)))
+            hit = prop_in(cx, cy, cz)
+            if hit:
+                why.append("%s holds a %s" % (tag, hit))
+        for o in marks:
+            if o is not m and max(abs(o["cell"][0] - x), abs(o["cell"][2] - z)) < 2 and o["cell"][1] == y:
+                why.append("next to %s" % o["id"])
         if why:
-            bad.append("%s at %d %d %d: %s" % (m["id"], x, y, z, ", ".join(why)))
+            bad.append("%s at %d %d %d facing %s: %s" % (m["id"], x, y, z, m["facing"], ", ".join(why)))
     rep.add("casino", len(marks) >= 5 and not bad, "Lucky Vince's machines: %d (%s)%s" % (
-        len(marks), ", ".join(sorted({m["kind"] for m in marks})), "".join("\n         " + b for b in bad)))
+        len(marks), ", ".join("%d %s" % (sum(1 for m in marks if m["kind"] == k), k)
+                              for k in sorted({m["kind"] for m in marks})),
+        "".join("\n         " + b for b in bad)))
 
 
 def check_props(d, rep):

@@ -179,8 +179,9 @@ ROLES = {
              ("bookcase",), True),
     "library": (("bookcase", "study_table", "bookcase", "lectern", "bookcase", "study_table", "bookcase",
                  "cabinet", "bookcase", "study_table", "bookcase"), ("bookcase",), True),
-    "casino": (("card_table", "bar", "card_table", "round_table", "card_table", "round_table", "card_table",
-                "cabinet"), ("cabinet",), True),
+    # (the machines of the Items plugin take the back wall and the gables' bays: civic.dress_casino) green baize
+    # tables only, no tavern's round tables of pale wood
+    "casino": (("card_table", "bar", "card_table", "card_table", "card_table", "cabinet"), ("cabinet",), True),
     # the smith's forge: his real anvil block stands at his elbow (roster.py: the post "anvil"), so no anvil prop;
     # he sleeps in it (round islelife: the storeys over it are closed rooms)
     "forge": (("forge", "bed", "smith_rack", "workbench", "cargo"), ("cargo",), True),
