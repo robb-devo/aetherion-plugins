@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class FaunaRulesTest {
 
     private static JsonObject sample() throws IOException {
-        try (InputStream in = FaunaRulesTest.class.getResourceAsStream("/island/island-sample.json")) {
+        try (InputStream in = FaunaRulesTest.class.getResourceAsStream("/island/island-casino-fauna.json")) {
             return IslandFile.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
         }
     }

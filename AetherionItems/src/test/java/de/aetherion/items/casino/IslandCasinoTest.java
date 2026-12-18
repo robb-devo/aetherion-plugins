@@ -19,12 +19,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Lucky Vince's machines from the island's island.json (round islewalk): what the {@code casino} section places and
- * what it refuses, read from the sample file the tests share.
+ * what it refuses, read from the sample island.json (island/island-casino-fauna.json).
  */
 class IslandCasinoTest {
 
     static JsonObject sample() throws IOException {
-        try (InputStream in = IslandCasinoTest.class.getResourceAsStream("/island/island-sample.json")) {
+        try (InputStream in = IslandCasinoTest.class.getResourceAsStream("/island/island-casino-fauna.json")) {
             return IslandFile.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
         }
     }
