@@ -678,15 +678,14 @@ public final class MountService implements Listener, Runnable {
         }
     }
 
-    /** The tutorial isle and the boss arenas stay on foot; config {@code mounts.blocked-worlds} adds more. */
+    /** The tutorial isle and the dungeon instances stay on foot; config {@code mounts.blocked-worlds} adds more. */
     private boolean blockedWorld(String world) {
         if (world == null) {
             return true;
         }
         String w = world.toLowerCase(java.util.Locale.ROOT);
-        // the tutorial isle, the old dungeon worlds and the instanced boss arenas; the Deep's runs (aedun_*) allow
-        // the mount like every other tool (Robb 2026-12-18)
-        if (w.equals("morningbell") || w.startsWith("dungeon") || w.contains("_dungeon")
+        // the tutorial isle, the dungeon floors (aedun_*) and the instanced boss arenas
+        if (w.equals("morningbell") || w.startsWith("aedun_") || w.startsWith("dungeon") || w.contains("_dungeon")
                 || w.equals("helios_requiem") || w.equals("world_eater") || w.equals("ashen_void")) {
             return true;
         }
