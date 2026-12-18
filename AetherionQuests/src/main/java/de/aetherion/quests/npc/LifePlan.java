@@ -64,12 +64,29 @@ public final class LifePlan {
      * lights the lamp or puts it out; null in a version 1 plan: lit by evening, put out by dawn).
      */
     public record Post(String key, Point at, float yaw, String kind, List<String> acts, boolean talk, boolean inside,
-                       Aux aux, Point lamp, String pose, Spot seat, Spot bed, Ride ride, Boolean lampOn) {
+                       Aux aux, Point lamp, String pose, Spot seat, Spot bed, Ride ride, Boolean lampOn,
+                       Float workYaw, List<String> workActs) {
 
         /** A version 1 post: it stands. */
         public Post(String key, Point at, float yaw, String kind, List<String> acts, boolean talk, boolean inside,
                     Aux aux, Point lamp) {
-            this(key, at, yaw, kind, acts, talk, inside, aux, lamp, "stand", null, null, null, null);
+            this(key, at, yaw, kind, acts, talk, inside, aux, lamp, "stand", null, null, null, null, null, List.of());
+        }
+
+        /** A version 2 post without a work facing of its own. */
+        public Post(String key, Point at, float yaw, String kind, List<String> acts, boolean talk, boolean inside,
+                    Aux aux, Point lamp, String pose, Spot seat, Spot bed, Ride ride, Boolean lampOn) {
+            this(key, at, yaw, kind, acts, talk, inside, aux, lamp, pose, seat, bed, ride, lampOn, null, List.of());
+        }
+
+        /**
+         * The way it faces for a work (round islewalk, life.py/acts.py): the thing a work is done at may stand beside
+         * or behind the post (Temper's anvil at his left hand, a stall keeper's stall behind her while she faces the
+         * street): for the works listed in {@code work_acts} it turns to {@code work_yaw}, for everything else (a
+         * look about, a talk) it faces the way the post faces.
+         */
+        public float workFacing(String act) {
+            return workYaw != null && act != null && workActs != null && workActs.contains(act) ? workYaw : faces();
         }
 
         public boolean main() {
@@ -109,7 +126,13 @@ public final class LifePlan {
     }
 
     public record Npc(String id, String trade, String day, boolean stay, boolean ambient, Map<String, Post> posts,
-                      List<Hour> hours, Map<String, Walk> walks) {
+                      List<Hour> hours, Map<String, Walk> walks, String hand) {
+
+        /** Without a hand of the plan's own (it holds what its profile gives it between works). */
+        public Npc(String id, String trade, String day, boolean stay, boolean ambient, Map<String, Post> posts,
+                   List<Hour> hours, Map<String, Walk> walks) {
+            this(id, trade, day, stay, ambient, posts, hours, walks, null);
+        }
 
         public Post main() {
             return posts.get("main");
@@ -408,10 +431,13 @@ public final class LifePlan {
                 Boolean lampOn = p.has("lamp_on") && p.get("lamp_on").isJsonPrimitive()
                         ? p.get("lamp_on").getAsBoolean() : null;
                 float yaw = p.has("yaw") ? p.get("yaw").getAsFloat() : seat != null ? seat.yaw() : 0f;
+                Float workYaw = p.has("work_yaw") && p.get("work_yaw").isJsonPrimitive()
+                        ? p.get("work_yaw").getAsFloat() : null;
                 posts.put(e.getKey(), new Post(e.getKey(), at, yaw, str(p, "kind", e.getKey()), strings(p, "acts"),
                         !p.has("talk") || p.get("talk").getAsBoolean(), p.has("inside") && p.get("inside").getAsBoolean(),
                         aux, p.has("lamp") ? point(p.getAsJsonArray("lamp")) : null,
-                        str(p, "pose", "stand").toLowerCase(Locale.ROOT), seat, bed, ride, lampOn));
+                        str(p, "pose", "stand").toLowerCase(Locale.ROOT), seat, bed, ride, lampOn, workYaw,
+                        strings(p, "work_acts")));
             }
         }
         List<Hour> hours = new ArrayList<>();
@@ -446,7 +472,7 @@ public final class LifePlan {
         }
         return new Npc(id, str(o, "trade", ""), str(o, "day", "stay"), o.has("stay") && o.get("stay").getAsBoolean(),
                 o.has("ambient") && o.get("ambient").getAsBoolean(), Collections.unmodifiableMap(posts),
-                List.copyOf(hours), Collections.unmodifiableMap(walks));
+                List.copyOf(hours), Collections.unmodifiableMap(walks), str(o, "hand", null));
     }
 
     private static Point point(JsonArray a) {
