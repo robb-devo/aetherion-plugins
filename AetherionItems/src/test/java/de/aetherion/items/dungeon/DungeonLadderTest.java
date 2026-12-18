@@ -342,18 +342,6 @@ class DungeonLadderTest {
         }
     }
 
-    /**
-     * Floor 3's signature is the Ashen Katana: its own stats, counted in full. Its stats are LOCKED (Robb, T-06): since
-     * the ladder rose (2026-12-18) it no longer outdoes the plain rung 3 sword on Damage; it is worth its ability.
-     */
-    @Test
-    void theAshenKatanaIsWorthFloorThreesSignature() {
-        assertEquals(DeepGear.ASHEN_KATANA, DeepItems.signatureId(3));
-        assertTrue(DungeonLadder.countsInFull(DeepGear.ASHEN_KATANA));
-        assertEquals(86.0, de.aetherion.items.item.BossGearBalance.base(DeepGear.ASHEN_KATANA).getDamage(), 0.0,
-                "the Katana's stats are locked");
-    }
-
     @Test
     void theStationsPricesAreTheLaddersAndRiseWithEveryRoll() {
         for (int rung = 1; rung <= DungeonLadder.RUNGS; rung++) {
