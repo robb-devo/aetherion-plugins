@@ -1,0 +1,6 @@
+# round islewalk: PR 485 moved the party from Items to Core (de.aetherion.core.social.PartyService, PartyCommand,
+# PartyLink). Every jar built from main d3bcef12 (round vexfirst, the last live main) held against main a4afb63e
+# (PR 487) misses exactly these two classes of Items and nothing else (no class, resource, command or config key;
+# checked in the cloud 2026-12-18 with surface.py on both builds).
+de.aetherion.items.social.PartyService
+de.aetherion.items.command.PartyCommand

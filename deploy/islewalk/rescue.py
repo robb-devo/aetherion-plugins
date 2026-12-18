@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Players who logged out where the island now has a new block, sent to the spawn (round questplaces).
+"""Players who logged out where the island now has a new block, sent to the spawn (round questplaces, again in round islewalk).
 
   python3 rescue.py --world <world> --stage <stage> --to X Y Z                     (dry run: who would go)
   python3 rescue.py --world <world> --stage <stage> --to X Y Z --apply --backup B   (server stopped, before the graft)

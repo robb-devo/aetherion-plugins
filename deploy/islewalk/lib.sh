@@ -1,12 +1,15 @@
-# Round questplaces (2026-12-18): quests where they belong, the quest log, party mates elsewhere, a clear Deepgate
-# (PR 483, after Nicki's run). Jars from one main on every backend (the Deep's floor servers too): the quest bar and
-# compass only show quests of this server/area ("1 quest elsewhere" otherwise), the Journal's quest log by area and
-# strand, the party plate lists mates on other servers greyed out with their place, Rook speaks at the Deepgate. On
-# mmo-r the island's 6 changed chunks round the Scholars' Hall (a delta stage, graft.py: the hall's own door, the
-# walled vestibule, the stair forty steps down, the Watch banners) with decor.json, players who would wake up in a new
-# wall sent to the spawn (rescue.py). The SERVED PACK: the signpost board DEEPGATE / DUNGEON HUB (and the hub map
-# sheet of main that no round has served yet). No config file changes. What go.sh, rollback.sh, stage.sh, prep.sh and
-# waitdone.sh share. Sourced, never run.
+# Round islewalk (2026-12-18): the island walked through (PR 487 on top of PR 484 "one quest top right, calm in the
+# Deep" and PR 485 "the Deep hub polish + friends and party across the network", both merged after the last live round
+# vexfirst, main d3bcef12). Jars from one main on every backend (the Deep's floor servers too): no wild animals (Core
+# NoWildAnimals), parties and friends answered by Core everywhere (Items' PartyService/PartyCommand moved to Core),
+# the notice board and the 15 hidden chests (Quests), Vince's casino machines and the herds (Items), the NPCs' walk
+# and key-stroke voices (Quests, Pit: Wendell), lamps that fade (Core), the Undercroft pasted once anew on mmo-d. On
+# mmo-r the island's 473 changed chunks (a delta stage, graft.py: crane, toll, harbour end, the prop rules, Lucky
+# Vince's noble house, Clucksworth's wheel, the Hollow, the hidden chests) with decor.json, scenes.json and the NEW
+# island.json (boards, casino, herds, chests), players who would wake up in a new block sent to the spawn (rescue.py).
+# The SERVED PACK: new world models, the two cloth shaders (v1_21_1 overlay), wave_*.png, the dim lamps, the NPC key
+# sounds, the Undercroft's map sheet. No config file changes (every new key defaults in code). What go.sh,
+# rollback.sh, stage.sh, prep.sh and waitdone.sh share. Sourced, never run.
 . /root/aetherion-ops/ae-lib.sh
 ST=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 NAME=$(basename "$ST")
@@ -23,12 +26,12 @@ ISLE=mmor
 ALL_PLUGINS="AetherionCore AetherionItems AetherionQuests AetherMobs BossEngine AetherionMining AetherionForaging AetherionFarming AetherionFishing AetherionDungeons AetherionBeta AetherionHub AetherionPit AetherionGuilds AetherionTutorial SamuraiBoss AetherionGnomon"
 # the one chat line every server shows before it restarts (Robb 2026-12-11: restart at once, players or not, after
 # one short line; Core's ChatGate keeps clickable lines in the chat; game text is English)
-NOTICE='tellraw @a {"text":"Network restart: quest log, quests where they belong, the Deepgate. Back in a few minutes.","color":"gold","clickEvent":{"action":"copy_to_clipboard","value":"Restart"}}'
+NOTICE='tellraw @a {"text":"Network restart: the island walked through, its notice board and hidden chests. Back in a few minutes.","color":"gold","clickEvent":{"action":"copy_to_clipboard","value":"Restart"}}'
 # the rounds before this one, newest first: every live jar must still be one of their jars (a hash in their
-# jars.sha256), so nothing deployed since by another hand is overwritten unseen. nickirun (2026-12-18 00:17) put all
-# 17 jars of main 3e70d90d on every backend (the floor servers too). After these, every other round's *.sha256 on the
-# host counts too (newest first).
-PREVS="nickirun hubmap liftfix deepsplit islelife deepway deeppolish forageisle islepolish deep mainisle curvestash"
+# jars.sha256), so nothing deployed since by another hand is overwritten unseen. vexfirst (main d3bcef12, the last
+# live main) came after questplaces (2026-12-18, all 17 jars of main ac252cb4 on every backend). After these, every
+# other round's *.sha256 on the host counts too (newest first), whatever folder name a round had.
+PREVS="vexfirst questplaces nickirun hubmap liftfix deepsplit islelife deepway deeppolish forageisle islepolish deep mainisle curvestash"
 # where a player who would wake up in a block goes: the capital's spawn (Hub start-spawn "capital")
 SPAWN="19.5 78 -163.5"
 shopt -s nullglob
@@ -247,17 +250,18 @@ pack_restore() {
 }
 
 # ---- the island on mmo-r (the delta stage unpacked by prep.sh into $ST/stage: the region files of the chunks this
-# round changed, decor.json, scenes.json, manifest.json, graft.py with farmgraft.py and swap.py). Order with the server
+# round changed, decor.json, scenes.json, island.json (new this round), manifest.json, graft.py with farmgraft.py and
+# swap.py). Order with the server
 # stopped: rescue (reads the old island), graft, config.
 SG="$ST/stage"
 world_of() { # world_of <server dir>: its main world folder (level-name)
   local n; n=$(grep -E '^level-name=' "$1/server.properties" 2>/dev/null | head -1 | cut -d= -f2- | tr -d '\r')
   echo "$1/${n:-world}"
 }
-GRAFTED_MARK=.questplaces-grafted
+GRAFTED_MARK=.islewalk-grafted
 graft_dry() { python3 -I "$SG/graft.py" --world "$1" --stage "$SG" --backup "$ST/graft-dry-backup"; }
 # graft_lines <file>: the dry run's or the apply's summary (no per-region lines)
-graft_lines() { grep -E '^(chunks:|shared chunks:|decor.json:|scenes.json:|dry run:|APPLIED:)|cannot be grafted' "$1" | san | cut -c1-220; }
+graft_lines() { grep -E '^(chunks:|shared chunks:|decor.json:|scenes.json:|island.json:|dry run:|APPLIED:)|cannot be grafted' "$1" | san | cut -c1-220; }
 rescue_run() { # rescue_run <server dir> <world> [--apply]
   local extra=""; [ "${3:-}" = --apply ] && extra="--apply --backup $BK/rescue-$ISLE"
   python3 -I "$ST/rescue.py" --world "$2" --stage "$SG" --to $SPAWN --names "$1/usercache.json" $extra

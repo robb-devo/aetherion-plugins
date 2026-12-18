@@ -4,8 +4,8 @@
   python3 surface.py <live jar> <new jar> <expected_missing.txt> [<explained.txt>]
 
 Surface = classes, resources (outside META-INF), plugin.yml commands, config.yml top-level keys. A MISSING item is
-  expected    one of the lines of expected_missing.txt (round questplaces: nothing, main removed nothing since the
-              jars of round nickirun; a class by its name, anything else as "<kind> <name>"),
+  expected    one of the lines of expected_missing.txt (round islewalk: Items' PartyService and PartyCommand, moved
+              to Core by PR 485; a class by its name, anything else as "<kind> <name>"),
   earlier     removed from main by an earlier PR (explained.txt, optional: deleted files, removed type
               declarations, plugin.yml commands and config.yml keys in main's history),
   anonymous   a numbered inner class (Outer$1): javac numbers them anew whenever the outer class changes,

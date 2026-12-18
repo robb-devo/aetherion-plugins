@@ -1,20 +1,25 @@
 #!/bin/bash
-# Round questplaces goes live (2026-12-18, PR 483 after Nicki's run, Robb's typed go).
-#   island: mmo-r's main world takes the island's changed chunks round the Scholars' Hall (a delta stage of 6 chunks,
-#           graft.py: their blocks, entities and points of interest; every other chunk, the other isles and the Foraging
-#           Isle stay byte for byte) with the props in decor.json (2 banners, 6 lamps more). Before it, with the server
-#           stopped, rescue.py sends every player who logged out where the island now has a new block to the spawn.
-#           The live scenes.json stays (no scenes in this stage). No config file changes.
-#   jars:   all 17 of the reactor built from one main. Each server gets exactly those it already loads (the Deep's floor
-#           servers too). Before anything is touched: every live jar must still be one that a recent round deployed
-#           (PREVS) and, held against its new one, may miss only what main removed (expected_missing.txt: nothing) and
-#           renumbered inner classes.
-#   pack:   the served pack built on the PC from the live one and the same main (the Deepgate's signpost board, the hub
-#           map sheet of main). It goes first; pack.path names the served zip, the proxy's url must serve it, and
-#           live.sha1 (the zip the PC built from) must still be the served one.
+# Round islewalk goes live (2026-12-18, PR 487 with PR 484 and PR 485, which came into main after the last live round
+# vexfirst at d3bcef12; Robb's typed go).
+#   island: mmo-r's main world takes the island's 473 changed chunks (a delta stage onto the live island of round
+#           questplaces, graft.py: their blocks, entities and points of interest; every other chunk, the other isles
+#           and the Foraging Isle stay byte for byte) with decor.json (1866 props, 215 seats), scenes.json and the NEW
+#           island.json (1 notice board, 8 casino machines, 13 herds, 15 hidden chests; Items and Quests read it from
+#           the world's folder). Before it, with the server stopped, rescue.py sends every player who logged out where
+#           the island now has a new block to the spawn. No config file changes (every new key defaults in code).
+#   jars:   all 17 of the reactor built from one main (changed since d3bcef12: Core, Items, Quests, Dungeons, Guilds,
+#           Pit, Foraging; the others are rebuilt from the same main). Each server gets exactly those it already loads
+#           (the Deep's floor servers too). Before anything is touched: every live jar must still be one that a recent
+#           round deployed (PREVS) and, held against its new one, may miss only what main removed (expected_missing.txt:
+#           Items' PartyService and PartyCommand, moved to Core by PR 485) and renumbered inner classes.
+#   pack:   the served pack built on the PC from the live one and the same main (world models, the two cloth shaders,
+#           wave_*.png, the dim lamps, the NPC key sounds, the Undercroft's map sheet). It goes first; pack.path names
+#           the served zip, the proxy's url must serve it, and live.sha1 (the zip the PC built from) must still be the
+#           served one.
 # One clickable chat line on every server first, then each backend restarts at once, players or not (Robb 2026-12-11):
-# mmo-r first, the hub last; the proxy keeps running. A backend that does not come up right gets its old jars (on mmo-r
-# also the old island chunks and player files) back on its own and the backends after it are left as they are.
+# mmo-r first, the hub last; the proxy keeps running. mmo-d pastes the Undercroft once anew on this start (PR 485,
+# expected). A backend that does not come up right gets its old jars (on mmo-r also the old island chunks, decor,
+# scenes, island.json and player files) back on its own and the backends after it are left as they are.
 # Backups: backups/<name>.
 #   bash go.sh --dry      preflight only, nothing touched
 #   bash go.sh            the round (stage.sh starts it in the background, go.log)
@@ -121,7 +126,7 @@ has_class "$(J AetherionCore)" 'de/aetherion/core/social/Mailbox.class' || need 
 has_class "$(J AetherionCore)" 'de/aetherion/core/social/FriendNotices.class' || need "the Core jar has no FriendNotices"
 has_class "$(J AetherionCore)" 'de/aetherion/core/social/QuietComings.class' || need "the Core jar has no QuietComings"
 names "$(J AetherionCore)" 'de/aetherion/core/wipe/BetaWipe.class' 'friends.yml' && need "the Core jar's BetaWipe still wipes friends.yml"
-names "$(J AetherionItems)" 'de/aetherion/items/social/PartyService.class' 'PartyBook' || need "the Items jar's party is not the network's (PartyBook)"
+names "$(J AetherionCore)" 'de/aetherion/core/social/PartyService.class' 'PartyBook' || need "the Core jar's party is not the network's (PartyBook)"
 names "$(J AetherionDungeons)" 'de/aetherion/dungeons/run/loot/Caskets.class' 'placeEach' || need "the Dungeons jar's caskets are not one per player"
 names "$(J AetherionDungeons)" 'de/aetherion/dungeons/run/feature/Shades.class' 'deep_ghost_mode' || need "the Dungeons jar has no ghosts"
 names "$(J AetherionDungeons)" 'floors.yml' 'monster-health-x' || need "the Dungeons jar's floors.yml has no monster-health-x"
@@ -129,15 +134,43 @@ names "$(J AetherionDungeons)" 'config.yml' 'revive-seconds: 4.5' || need "the D
 has_class "$(J BossEngine)" 'de/aetherion/bossengine/instance/deep/Rubble.class' || need "the BossEngine jar has no Rubble (arenas do not break)"
 names "$(J BossEngine)" 'de/aetherion/bossengine/instance/deep/SentinelScript.class' 'beginCharge' || need "the BossEngine jar's Sentinel has no charge"
 names "$(J BossEngine)" 'de/aetherion/bossengine/instance/HollowSunDirector.class' 'clampToReach' || need "the BossEngine jar's Hollow Sun does not aim past its ring"
-# this round (PR 483): quests where they belong, the quest log, party mates elsewhere, Rook at the Deepgate
+# round questplaces (PR 483, live since 2026-12-18): quests where they belong, the quest log, party mates elsewhere, Rook at the Deepgate
 has_class "$(J AetherionQuests)" 'de/aetherion/quests/ui/QuestPlace.class' || need "the Quests jar has no QuestPlace (not this round's main)"
 has_class "$(J AetherionQuests)" 'de/aetherion/quests/ui/QuestLog.class' || need "the Quests jar has no QuestLog"
-names "$(J AetherionQuests)" 'lang/de.yml' 'elsewhere_one' || need "the Quests jar's lang/de.yml has no elsewhere_one"
+# (its "1 quest elsewhere" line, lang elsewhere_one, went with PR 484: one quest top right)
 has_class "$(J AetherionCore)" 'de/aetherion/core/api/PartyAccess$Away.class' || need "the Core jar has no PartyAccess.Away"
 names "$(J AetherionCore)" 'de/aetherion/core/api/QuestProgressAccess.class' 'openQuestLog' || need "the Core jar's QuestProgressAccess has no openQuestLog"
 names "$(J AetherionItems)" 'de/aetherion/items/hud/PartyPlate.class' 'awayMembers' || need "the Items jar's PartyPlate shows no mates elsewhere"
 names "$(J AetherionItems)" 'de/aetherion/items/menu/JournalMenu.class' 'openQuestLog' || need "the Items jar's Journal has no quest log line"
 names "$(J AetherionDungeons)" 'de/aetherion/dungeons/bridge/GateBridge.class' 'herald-radius' || need "the Dungeons jar's GateBridge has no herald (Rook)"
+# round vexfirst (main d3bcef12, the last live main): Sergeant Vex first on the combat road
+has_class "$(J AetherionQuests)" 'de/aetherion/quests/listener/FightRoad$Stage.class' || need "the Quests jar has no FightRoad.Stage (older than d3bcef12, round vexfirst)"
+# PR 484: one quest top right, calm in the Deep
+has_class "$(J AetherionQuests)" 'de/aetherion/quests/isle/IsleErrands$Running.class' || need "the Quests jar has no IsleErrands.Running (older than PR 484)"
+has_class "$(J AetherionQuests)" 'de/aetherion/quests/ui/QuestProgressDisplay$Calm.class' || need "the Quests jar has no QuestProgressDisplay.Calm (older than PR 484)"
+# PR 485: the Deep hub polish, friends and party across the network (the party moved from Items to Core)
+has_class "$(J AetherionCore)" 'de/aetherion/core/social/PartyService.class' || need "the Core jar has no PartyService (older than PR 485)"
+has_class "$(J AetherionCore)" 'de/aetherion/core/social/PartyCommand.class' || need "the Core jar has no PartyCommand (older than PR 485)"
+has_class "$(J AetherionCore)" 'de/aetherion/core/social/PartyLink.class' || need "the Core jar has no PartyLink (older than PR 485)"
+has_class "$(J AetherionCore)" 'de/aetherion/core/social/FriendCommands.class' || need "the Core jar has no FriendCommands (older than PR 485)"
+has_class "$(J AetherionItems)" 'de/aetherion/items/social/PartyService.class' && need "the Items jar still has its own PartyService (older than PR 485)"
+has_class "$(J AetherionItems)" 'de/aetherion/items/command/PartyCommand.class' && need "the Items jar still has its own PartyCommand (older than PR 485)"
+names "$(J AetherionGuilds)" 'de/aetherion/guilds/command/FriendCommand.class' 'core/social/FriendCommands' || need "the Guilds jar's /friend does not hand over to Core's FriendCommands (older than PR 485)"
+has_class "$(J AetherionDungeons)" 'de/aetherion/dungeons/hub/GateTitle.class' || need "the Dungeons jar has no GateTitle (older than PR 485)"
+has_class "$(J AetherionDungeons)" 'de/aetherion/dungeons/hub/QuestBadge.class' || need "the Dungeons jar has no QuestBadge (older than PR 485)"
+names "$(J AetherionItems)" 'minimaps.json' 'deep_hall' || need "the Items jar's minimaps.json has no deep_hall sheet (older than PR 485)"
+# this round (PR 487): the island walked through
+has_class "$(J AetherionCore)" 'de/aetherion/core/world/NoWildAnimals.class' || need "the Core jar has no NoWildAnimals (not this round's main)"
+has_class "$(J AetherionCore)" 'de/aetherion/core/world/scene/LampFade.class' || need "the Core jar has no LampFade"
+has_class "$(J AetherionItems)" 'de/aetherion/items/casino/IslandCasino.class' || need "the Items jar has no IslandCasino"
+has_class "$(J AetherionItems)" 'de/aetherion/items/world/IslandFauna.class' || need "the Items jar has no IslandFauna"
+has_class "$(J AetherionItems)" 'de/aetherion/items/world/SafeGroundWard.class' || need "the Items jar has no SafeGroundWard"
+has_class "$(J AetherionQuests)" 'de/aetherion/quests/isle/NoticeBoards.class' || need "the Quests jar has no NoticeBoards"
+has_class "$(J AetherionQuests)" 'de/aetherion/quests/isle/IslandChests.class' || need "the Quests jar has no IslandChests"
+has_class "$(J AetherionQuests)" 'de/aetherion/quests/npc/Gait.class' || need "the Quests jar has no Gait"
+has_class "$(J AetherionQuests)" 'de/aetherion/quests/npc/NpcVoice.class' || need "the Quests jar has no NpcVoice"
+has_file "$(J AetherionQuests)" 'board/jobs.yml' || need "the Quests jar carries no board/jobs.yml"
+names "$(J AetherionPit)" 'de/aetherion/pit/hub/HubGreeter.class' 'npc.key' || need "the Pit jar's Wendell has no key-stroke voice"
 # the round's own files and the stage (prep.sh checked the tarball's sha256 and unpacked it)
 python3 -c 'import ast,sys; [ast.parse(open(p).read()) for p in sys.argv[1:]]' "$ST/surface.py" "$ST/pack_check.py" \
   "$ST/rescue.py" "$SG/graft.py" "$SG/farmgraft.py" "$SG/swap.py" || need "a bundle script is broken"
@@ -147,11 +180,17 @@ python3 - "$SG/manifest.json" "$ST/stage.expect" <<'PY' || need "the stage is no
 import json, sys
 m = json.load(open(sys.argv[1]))
 want = dict(l.split(None, 1) for l in open(sys.argv[2]).read().split("\n") if l.strip())
+missing = [k for k in ("isle", "blocks_sha256", "props", "seats", "staged_chunks", "scenes", "delta_of", "island_file") if k not in want]
+if missing:
+    print("!! stage.expect lacks %s" % ", ".join(missing))
+    sys.exit(1)
 got = {"isle": m["isle"], "blocks_sha256": m["blocks_sha256"], "props": str(m["props"]), "seats": str(m["seats"]),
-       "staged_chunks": str(m["staged_chunks"]), "scenes": str(m.get("scenes")), "delta_of": str(m.get("delta_of"))}
+       "staged_chunks": str(m["staged_chunks"]), "scenes": str(m.get("scenes")), "delta_of": str(m.get("delta_of")),
+       "island_file": str(m.get("island_file"))}
 bad = [k for k in want if got.get(k) != want[k].strip()]
-print("  stage: %s, %s chunks (a delta of the island %s), %s props, %s seats, %s scenes, blocks %s" % (got["isle"],
-      got["staged_chunks"], got["delta_of"][:8], got["props"], got["seats"], got["scenes"], got["blocks_sha256"][:8]))
+print("  stage: %s, %s chunks (a delta of the island %s), %s props, %s seats, %s scenes, blocks %s, island.json %s" % (
+      got["isle"], got["staged_chunks"], got["delta_of"][:8], got["props"], got["seats"], got["scenes"],
+      got["blocks_sha256"][:8], got["island_file"]))
 if bad:
     print("!! stage: %s" % ", ".join("%s is %s, want %s" % (k, got.get(k), want[k].strip()) for k in bad))
 sys.exit(1 if bad else 0)
@@ -311,15 +350,30 @@ for a in $ORDER; do [ "${TODO[$a]}" = 1 ] && notice "$a"; done
 
 # ------------------------------------------------------------------ 2. the backends, one after the other
 declare -A RESULT ERRS
-# proof <alias> <dir> <inode> <lines>: what this start says about the island (only printed, never a rollback)
+# proof <alias> <dir> <inode> <lines>: what this start says about the round (only printed, never a rollback). The
+# round's lines come a few seconds after "Done (" (Core's wild-animal sweep 10 s, the board and the chests 4 s): wait
+# up to 40 s for the ones this server must show, then print every proof line of this start.
 proof() {
-  local B
+  local a=$1 B w end miss
+  local -a want=("[Proof] No wild animals")
+  case "$a" in
+    "$ISLE") want+=("WorldDecor:" "[Proof] Island casino" "[Proof] Island fauna" "Notice boards in world" "Hidden chests in world") ;;
+    hub) want+=("answers /friend itself" "Parties: /party answers here too") ;;
+    mmod) want+=("The Undercroft stands in deep_undercroft") ;;
+  esac
   B=$(mktemp)
-  boot_log "$2" "$3" "$4" > "$B"
-  grep -E "WorldDecor: [0-9]+ props in 'world'|Scenes: [0-9]+ scenes|NPC days:|Island cast:|pad [a-z_]+: arc|\[Proof\] Land animals|crew" "$B" \
-    | grep -vE "(ERROR|SEVERE|WARN)\]:" | sed 's/^\[[0-9:]* //; s/^\[[^]]*\]: //' | san | cut -c1-220 | head -24 | sed 's/^/  proof: /'
-  grep -qE "WorldDecor: [0-9]+ props in 'world'" "$B" || echo "  NOTE $1: no \"WorldDecor: ... props in 'world'\" line in this start"
-  grep -qE "pad [a-z_]+: arc" "$B" || echo "  NOTE $1: no pad arc lines in this start"
+  end=$((SECONDS + 40))
+  while :; do
+    boot_log "$2" "$3" "$4" > "$B"
+    miss=0
+    for w in "${want[@]}"; do grep -qF "$w" "$B" || miss=1; done
+    [ "$miss" = 0 ] || (( SECONDS >= end )) && break
+    sleep 2
+  done
+  grep -E "WorldDecor: [0-9]+ props in 'world'|Scenes: [0-9]+ scenes|NPC days:|Island cast:|pad [a-z_]+: arc|\[Proof\] |Notice boards in|Hidden chests in|answers /friend itself|Parties: /party answers here too|The Undercroft stands in|crew" "$B" \
+    | grep -vE "(ERROR|SEVERE|WARN)\]:" | sed 's/^\[[0-9:]* //; s/^\[[^]]*\]: //' | san | cut -c1-220 | head -30 | sed 's/^/  proof: /'
+  for w in "${want[@]}"; do grep -qF "$w" "$B" || echo "  NOTE $a: no \"$w\" line in this start"; done
+  [ "$a" = "$ISLE" ] && ! grep -qE "pad [a-z_]+: arc" "$B" && echo "  NOTE $a: no pad arc lines in this start"
   rm -f "$B"
 }
 # deploy_one <alias>: stop, jars (on mmo-r also the island), start, check; back to the old jars (and the old
@@ -349,7 +403,7 @@ deploy_one() {
     boot_check "$a" "$d" $s
     ERRS[$a]=${BOOT_ERRS:-?}
     if [ "$BOOT_OK" = 1 ]; then
-      [ "$a" = "$ISLE" ] && proof "$a" "$d" $s
+      proof "$a" "$d" $s
       RESULT[$a]=OK
       echo "$a OK $(date +%T)"; return 0
     fi

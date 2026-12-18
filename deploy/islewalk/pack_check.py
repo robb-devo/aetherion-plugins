@@ -1,22 +1,30 @@
 #!/usr/bin/env python3
-"""The served pack of round questplaces (2026-12-18, the Deepgate's signpost board) against the live one, before the swap.
+"""The served pack of round islewalk (2026-12-18, the island walked through) against the live one, before the swap.
 
   python3 pack_check.py <live.zip> <new.zip> <pack_expected.json>
 
-The new pack is built on the PC with build_served_pack.py from the live one (served since round islelife, built at
-main 1d87a4f4; rounds deepsplit, liftfix, hubmap and nickirun changed no served pack) and the same main as the jars.
-pack_expected.json (made in the cloud from PR 483) names:
-  files      the 2 files of the repo pack the round brings, as build_served_pack.py copies them, with the bytes they
-             have in main: the Deepgate's signpost board (DEEPGATE / DUNGEON HUB) and the hub's map sheet hub_top.png
-             (main since PR 482, never served yet; its font map.json goes along, but newer_clients.py moves it into
-             the 1.21.1 overlay, so it counts as an "other file changed");
-  gone       files of the repo pack main deleted since (none);
+The new pack is built on the PC with build_served_pack.py from the live one (served since round questplaces, built at
+main ac252cb4; round vexfirst changed no served pack) and the same main as the jars (a4afb63e).
+pack_expected.json (made in the cloud from main ac252cb4..a4afb63e; rehearsed there with both trees' build_served_pack.py)
+names:
+  files      the 134 files of the repo pack the round brings, as build_served_pack.py copies them, with the bytes
+             they have in main: 91 world models and 31 world textures (the crane, the toll, Vince's house and
+             machines, the Hollow's props, the shipwrights' tools, the dim lamps *_dim and lantern_glass_dim.png, the
+             flags' wave_*.png), the 6 NPC key sounds (sounds/npc/key), the Undercroft's map sheet
+             (textures/font/map/deep_hall.png), and in the 1.21.1 overlay (newer_clients.py moves them there) the two
+             cloth shaders rendertype_entity_translucent_cull / rendertype_item_entity_translucent_cull (.vsh, .json)
+             and the minimap's font map.json;
+  gone       files of the repo pack main removed since: the 4 old NPC talk sounds sounds/npc/talk_*.ogg (renamed to
+             the key sounds; their events point at sounds/npc/key now);
   overrides  new item rows (none this round);
   plates     the bar plates' font providers of round deep: every minecraft:default font of the pack (base and
-             overlays) must still hold them.
+             overlays) must still hold them;
+  sound_events  events of ours that must be in the merged assets/aetherion/sounds.json, every aetherion: sound of
+             them a file of the pack (the NPCs' key strokes, Quests NpcVoice and Pit HubGreeter).
 A text file also counts when only its line ends differ (a Windows checkout). Stops (exit 1) when a round file is
-missing or not main's, a plate provider is missing, a file of the live pack is missing that gone does not name, or
-the new zip is damaged. Everything else is a note.
+missing or not main's, a plate provider is missing, a sound event or its file is missing, any event still names a
+removed sound file, a file of the live pack is missing that gone does not name, or the new zip is damaged.
+Everything else is a note.
 """
 import hashlib
 import json
@@ -24,7 +32,7 @@ import sys
 import zipfile
 
 TEXT = (".json", ".vsh", ".fsh", ".glsl", ".mcmeta", ".properties", ".txt")
-N_FILES = 2
+N_FILES = 134
 N_OVERRIDES = 0
 
 
@@ -158,6 +166,40 @@ def main(live_path, new_path, expected_path):
             if img not in nn:
                 errors.append("the plate image %s is not in the pack" % img)
 
+    # 4b. the sound events of the round point at files of the pack, and no event names a sound file main removed
+    sounds_name = "assets/aetherion/sounds.json"
+    if sounds_name not in nn:
+        errors.append("the pack has no %s" % sounds_name)
+    else:
+        try:
+            events = load_json(new, sounds_name)
+        except ValueError:
+            events = None
+            errors.append("%s is not JSON" % sounds_name)
+        if events is not None:
+            for ev in exp.get("sound_events", []):
+                if ev not in events:
+                    errors.append("sound event aetherion:%s is not in sounds.json" % ev)
+            nofile = []
+            for ev, body in sorted(events.items()):
+                for snd in (body or {}).get("sounds", []):
+                    if isinstance(snd, dict):
+                        if snd.get("type", "file") != "file":
+                            continue
+                        name = snd.get("name", "")
+                    else:
+                        name = snd
+                    if not isinstance(name, str) or not name.startswith("aetherion:"):
+                        continue
+                    rel = name.split(":", 1)[1]
+                    gone_file = "assets/aetherion/sounds/%s.ogg" % rel in exp["gone"]
+                    if ev not in exp.get("sound_events", []) and not gone_file:
+                        continue
+                    if "assets/aetherion/sounds/%s.ogg" % rel not in nn:
+                        nofile.append("%s -> %s" % (ev, name))
+            if nofile:
+                errors.append("%d sound events name a file the pack does not have: %s" % (len(nofile), ", ".join(nofile[:10])))
+
     # 5. nothing of the live pack lost but what main deleted
     gone = set(exp["gone"])
     missing = sorted(p for p in ln if p not in nn and p not in gone)
@@ -173,7 +215,7 @@ def main(live_path, new_path, expected_path):
     other_changed = sorted(p for p in others if ln[p].CRC != nn[p].CRC or ln[p].file_size != nn[p].file_size)
     other_new = sorted(p for p in nn if p not in ln and p not in files)
     print("pack: live %d files, new %d files" % (len(ln), len(nn)))
-    print("this round (the Deepgate's board, the hub map sheet): %d of %d files are main's (%d changed, %d new against live); %d of %d new "
+    print("this round (world models, cloth shaders, key sounds, the Undercroft map): %d of %d files are main's (%d changed, %d new against live); %d of %d new "
           "rows are overrides; plates in %d default fonts"
           % (len(files) - len(wrong), N_FILES, len(changed_round), len(new_round), len(rows) - len(lost),
              len(rows), len(fonts)))

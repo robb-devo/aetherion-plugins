@@ -1,1 +1,0 @@
-# round questplaces removes nothing: every jar built from main 3e70d90d (round nickirun) held against PR 483 (claude/questplaces) misses 0 classes, resources, commands or config keys (2026-12-18). This line matches no class.
