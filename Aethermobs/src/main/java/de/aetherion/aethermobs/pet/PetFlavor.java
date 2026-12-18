@@ -31,6 +31,7 @@ public final class PetFlavor {
             case "bee" -> "§7Unionized pollen. Fortune with a stinger in the fine print.";
             case "pigeon" -> "§7Urban wildlife. Spreads rumors, crumbs, and stats.";
             case "ocelot" -> "§7Beach cat. Fishes like it has a side hustle.";
+            case "neko" -> "§7Not a cat. Neko. Tuxedo on, toe beans out, nine lives in the pocket.";
             case "parrot" -> "§7Repeats your mistakes, but with better lighting.";
             case "panda" -> "§7Bamboo diplomat. Moves like a sofa with opinions.";
             case "goat" -> "§7Ram first, mountain later. Gravity is a rumor.";
@@ -133,6 +134,7 @@ public final class PetFlavor {
                     "§7" + name + " §8gives you the ancient nod. You are... tolerated.";
             case "sack_of_potatoes" -> "§7" + name + " §8rustles. That's affection. Probably.";
             case "hacker" -> "§7" + name + " §8flickers. §k██§r §8You were never here.";
+            case "neko" -> "§7" + name + " §8slow-blinks at you. That is the highest honour there is.";
             default -> "§7" + name + " §8looks at you like you owe it snacks.";
         };
     }

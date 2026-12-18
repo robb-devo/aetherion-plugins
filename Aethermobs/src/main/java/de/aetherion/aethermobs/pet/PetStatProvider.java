@@ -80,8 +80,7 @@ public class PetStatProvider implements StatProvider {
     ) {
 
         if (player == null
-                || capability == null
-                || !DungeonWorlds.isDungeon(player.getWorld())) {
+                || capability == null) {
             return 1.0;
         }
 
@@ -91,6 +90,15 @@ public class PetStatProvider implements StatProvider {
         if (equippedPet == null
                 || equippedPet.getDefinition() == null
                 || !equippedPet.getDefinition().isPercentBonus()) {
+            return 1.0;
+        }
+
+        // Neko's aura counts everywhere; the dungeon pets' only inside a dungeon.
+        boolean everywhere =
+                equippedPet.getDefinition().isEverywhereAura();
+
+        if (!everywhere
+                && !DungeonWorlds.isDungeon(player.getWorld())) {
             return 1.0;
         }
 
@@ -112,6 +120,10 @@ public class PetStatProvider implements StatProvider {
 
         double multiplier =
                 1.0 + (percent / 100.0);
+
+        if (everywhere) {
+            return multiplier;
+        }
 
         return switch (equippedPet.getDefinition().getDungeonAura()) {
 

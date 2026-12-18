@@ -49,7 +49,7 @@ public final class PetBodies {
             return Skeleton.DRIFT;
         }
         return switch (definition.getId().toLowerCase(Locale.ROOT)) {
-            case "wolf", "fox", "cat", "ocelot", "deer", "goat", "llama", "horse", "pig", "boar", "creeper" -> Skeleton.TROT;
+            case "wolf", "fox", "cat", "neko", "ocelot", "deer", "goat", "llama", "horse", "pig", "boar", "creeper" -> Skeleton.TROT;
             case "cow", "sheep", "polar_bear", "panda", "camel", "sniffer", "mooshroom" -> Skeleton.AMBLE;
             case "zombie", "skeleton", "dungeon_zombie", "dungeon_skeleton", "witch", "hacker", "swamp_hag" -> Skeleton.STRIDE;
             case "iron_golem", "yeti" -> Skeleton.LUMBER;

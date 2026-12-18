@@ -113,7 +113,7 @@ public class PetTestCommand implements CommandExecutor {
         if (args.length > 1
                 && args[0].equalsIgnoreCase("equip")) {
             // puts the pet into the collection and sends it out: to watch a body follow, fly or swim
-            boolean ok = plugin.getPetRegistry().get(args[1].toLowerCase(Locale.ROOT)) != null
+            boolean ok = devDefinition(player, args[1]) != null
                     && plugin.equipDevPet(player, args[1].toLowerCase(Locale.ROOT));
             player.sendMessage(ok ? "§a✦ §f" + args[1] + " §7walks with you."
                     : "§cUnknown pet id §f" + args[1]);
@@ -218,7 +218,7 @@ public class PetTestCommand implements CommandExecutor {
             player.sendMessage("§7/pet spawn <id> [common..mythic|aethered]");
             return;
         }
-        PetDefinition definition = plugin.getPetRegistry().get(args[1].toLowerCase(Locale.ROOT));
+        PetDefinition definition = devDefinition(player, args[1]);
         if (definition == null) {
             player.sendMessage("§cUnknown pet id §f" + args[1]);
             return;
@@ -253,7 +253,7 @@ public class PetTestCommand implements CommandExecutor {
             player.sendMessage("§7/pet pose <id> [common..mythic|aethered] [shiny]");
             return;
         }
-        PetDefinition definition = plugin.getPetRegistry().get(args[1].toLowerCase(Locale.ROOT));
+        PetDefinition definition = devDefinition(player, args[1]);
         if (definition == null) {
             player.sendMessage("§cUnknown pet id §f" + args[1]);
             return;
@@ -364,6 +364,16 @@ public class PetTestCommand implements CommandExecutor {
         entity.materialize(10);
         plugin.getPetSpawnManager().registerTestPet(entity);
         return entity;
+    }
+
+    /** A pet id for the dev tools. Neko is not one of them, except for her two owners. */
+    private PetDefinition devDefinition(Player player, String id) {
+        PetDefinition definition = plugin.getPetRegistry().get(id.toLowerCase(Locale.ROOT));
+        if (de.aetherion.aethermobs.pet.NekoBond.is(definition)
+                && !de.aetherion.aethermobs.pet.NekoBond.allowed(player)) {
+            return null;
+        }
+        return definition;
     }
 
     private void giveSphere(Player player, String[] args) {

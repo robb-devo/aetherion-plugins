@@ -31,7 +31,6 @@ import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -4677,8 +4676,7 @@ public class PetEntity {
         if (nameplate != null) {
 
             nameplate.text(
-                    LegacyComponentSerializer
-                            .legacySection()
+                    NekoBond.LEGACY
                             .deserialize(
                                     getDisplayName()
                             )
@@ -4818,8 +4816,11 @@ public class PetEntity {
     private String getDisplayName() {
 
         String color =
-                getRarityColor(
-                        petInstance.getRarity()
+                NekoBond.color(
+                        petInstance,
+                        getRarityColor(
+                                petInstance.getRarity()
+                        )
                 );
 
 
@@ -4830,8 +4831,11 @@ public class PetEntity {
 
 
         String rarityName =
-                prettyRarity(
-                        petInstance.getRarity()
+                NekoBond.label(
+                        petInstance,
+                        prettyRarity(
+                                petInstance.getRarity()
+                        )
                 );
 
         if (petInstance.getVariant()

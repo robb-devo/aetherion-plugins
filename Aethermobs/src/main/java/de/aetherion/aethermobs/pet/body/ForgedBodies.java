@@ -52,6 +52,8 @@ public final class ForgedBodies {
     }
 
     private static volatile Map<String, Spec> species = Map.of();
+    /** Menu icon models (a head with its ears, written by petforge as {@code <id>/icon}), by species. */
+    private static volatile Map<String, Integer> icons = Map.of();
     private static volatile Material material = Material.PHANTOM_MEMBRANE;
 
     private ForgedBodies() {
@@ -60,6 +62,7 @@ public final class ForgedBodies {
     /** Reads the catalog. Safe to call again (reload). */
     public static void load(Plugin plugin) {
         Map<String, Spec> loaded = new HashMap<>();
+        Map<String, Integer> iconCodes = new HashMap<>();
         try {
             File override = new File(plugin.getDataFolder(), "pet-bodies.json");
             JsonObject root;
@@ -87,6 +90,10 @@ public final class ForgedBodies {
             for (Map.Entry<String, JsonElement> e : all.entrySet()) {
                 try {
                     loaded.put(e.getKey().toLowerCase(Locale.ROOT), read(e.getValue().getAsJsonObject()));
+                    JsonObject entry = e.getValue().getAsJsonObject();
+                    if (entry.has("icon")) {
+                        iconCodes.put(e.getKey().toLowerCase(Locale.ROOT), entry.get("icon").getAsInt());
+                    }
                 } catch (RuntimeException ex) {
                     plugin.getLogger().warning("Pet body '" + e.getKey() + "' is broken in the catalog (" + ex
                             + "): it keeps its old body.");
@@ -96,7 +103,14 @@ public final class ForgedBodies {
             plugin.getLogger().log(Level.WARNING, "Could not read pet-bodies.json: every pet keeps its old body", ex);
         }
         species = loaded;
+        icons = iconCodes;
         plugin.getLogger().info("Pet bodies: " + loaded.size() + " modelled species.");
+    }
+
+    /** The species' modelled menu icon, or null when the catalog has none for it. */
+    public static ItemStack icon(String id) {
+        Integer cmd = id == null ? null : icons.get(id.toLowerCase(Locale.ROOT));
+        return cmd == null ? null : model(cmd);
     }
 
     public static boolean has(String id) {

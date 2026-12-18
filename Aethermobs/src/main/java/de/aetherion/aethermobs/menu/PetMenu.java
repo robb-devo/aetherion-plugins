@@ -4,6 +4,7 @@ import de.aetherion.aethermobs.AetherMobs;
 import de.aetherion.aethermobs.model.PetVariant;
 import de.aetherion.aethermobs.pet.ActivePetManager;
 import de.aetherion.aethermobs.pet.HabitatPresentation;
+import de.aetherion.aethermobs.pet.NekoBond;
 import de.aetherion.aethermobs.pet.PetDefinition;
 import de.aetherion.aethermobs.pet.PetFlavor;
 import de.aetherion.aethermobs.pet.PetHabitat;
@@ -606,8 +607,11 @@ public class PetMenu implements Listener {
         }
 
         String rarityColor =
-                getRarityColor(
-                        pet.getRarity()
+                NekoBond.color(
+                        pet,
+                        getRarityColor(
+                                pet.getRarity()
+                        )
                 );
 
         String petName =
@@ -650,8 +654,11 @@ public class PetMenu implements Listener {
         lore.add(
                 "§7Rarity: "
                         + rarityColor
-                        + formatRarity(
-                        pet.getRarity()
+                        + NekoBond.label(
+                        pet,
+                        formatRarity(
+                                pet.getRarity()
+                        )
                 )
         );
 
@@ -721,6 +728,30 @@ public class PetMenu implements Listener {
         if (pet.getDefinition() != null
                 && pet.getDefinition().isPercentBonus()) {
 
+            if (pet.getDefinition().isEverywhereAura()) {
+
+                lore.add(
+                        NekoBond.COLOR
+                                + "§lNeko's Aura"
+                );
+
+                lore.add(
+                        "§f+"
+                                + formatValue(
+                                pet.getStats()
+                                        .getScaledCoreValue(
+                                                pet.getLevel()
+                                        )
+                        )
+                                + "% all stats"
+                );
+
+                lore.add(
+                        "§8Everywhere, grows with her level"
+                );
+
+            } else {
+
             lore.add(
                     "§6§lDungeon Aura"
             );
@@ -743,6 +774,8 @@ public class PetMenu implements Listener {
             lore.add(
                     "§8Only active inside dungeons"
             );
+
+            }
 
         } else {
 
@@ -2238,11 +2271,10 @@ public class PetMenu implements Listener {
                 );
 
                 ActionBarLane.show(player, 
-                        net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
-                                .legacySection()
+                        NekoBond.LEGACY
                                 .deserialize(
                                         "§a✦ "
-                                                + getRarityColor(selectedPet.getRarity())
+                                                + NekoBond.color(selectedPet, getRarityColor(selectedPet.getRarity()))
                                                 + selectedPet
                                                 .getDefinition()
                                                 .getDisplayName()
@@ -2289,7 +2321,7 @@ public class PetMenu implements Listener {
                                         Material.RED_CONCRETE,
                                         "§c§lClick again to release",
                                         "§7"
-                                                + getRarityColor(selectedPet.getRarity())
+                                                + NekoBond.color(selectedPet, getRarityColor(selectedPet.getRarity()))
                                                 + selectedPet.getDefinition().getDisplayName()
                                                 + " §7will be gone for good.",
                                         "",

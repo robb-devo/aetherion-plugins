@@ -125,8 +125,8 @@ public final class PetAccessImpl implements PetAccess {
             return null;
         }
         PetDefinition definition = plugin.getPetRegistry().get(petId.toLowerCase(java.util.Locale.ROOT));
-        if (definition == null) {
-            return null;
+        if (definition == null || de.aetherion.aethermobs.pet.NekoBond.is(definition)) {
+            return null;   // Neko is never wild
         }
         de.aetherion.aethermobs.pet.PetInstance instance = plugin.getPetGenerator().generate(definition, at);
         if (instance == null) {

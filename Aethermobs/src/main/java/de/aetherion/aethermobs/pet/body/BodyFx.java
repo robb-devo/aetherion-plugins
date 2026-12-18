@@ -38,7 +38,7 @@ final class BodyFx {
     private int clock;
 
     enum Element {
-        NONE, FROST, FLAME, SPORE, LEAF, BLOOM, GLOW, SPARK, TIDE, SOUL, GEM, AETHER, SAND, WITHER, SLIME, GLITCH, NECTAR
+        NONE, FROST, FLAME, SPORE, LEAF, BLOOM, GLOW, SPARK, TIDE, SOUL, GEM, AETHER, SAND, WITHER, SLIME, GLITCH, NECTAR, MOON
     }
 
     BodyFx(PetBody body, PetInstance pet) {
@@ -68,6 +68,7 @@ final class BodyFx {
             case "slime_minion" -> Element.SLIME;
             case "hacker" -> Element.GLITCH;
             case "bee" -> Element.NECTAR;
+            case "neko" -> Element.MOON;
             default -> Element.NONE;
         };
     }
@@ -184,6 +185,13 @@ final class BodyFx {
             case GLITCH -> {
                 if (r.nextInt(3) == 0) {
                     de.aetherion.core.api.Vfx.puff(at, Particle.DUST, 1, Math.max(0.0, 0.0), new Particle.DustOptions(Color.fromRGB(80, 255, 120), 0.5f));
+                }
+            }
+            case MOON -> {
+                // Neko: now and then a moon-green glint lifts off her coat
+                if (r.nextInt(3) == 0) {
+                    de.aetherion.core.api.Vfx.puff(at, Particle.DUST, 1, Math.max(0.0, 0.0),
+                            new Particle.DustOptions(Color.fromRGB(185, 245, 143), 0.45f));
                 }
             }
             case NECTAR -> {

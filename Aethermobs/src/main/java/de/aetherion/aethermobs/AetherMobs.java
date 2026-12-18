@@ -59,6 +59,7 @@ public final class AetherMobs extends JavaPlugin implements Listener {
     private PetMenu petMenu;
     private ActivePetManager activePetManager;
     private PetSkillManager petSkillManager;
+    private de.aetherion.aethermobs.pet.skill.NekoSkill nekoSkill;
     private Object petStatProvider;
     private PetExperienceListener petExperienceListener;
     private PetCatchListener petCatchListener;
@@ -599,6 +600,11 @@ public final class AetherMobs extends JavaPlugin implements Listener {
                 petFactory.createLushOracle()
         );
 
+        // Neko: loads and plays like any pet, but is in no list (see NekoBond, /neko).
+        petRegistry.registerHidden(
+                petFactory.createNeko()
+        );
+
 
         /*
          * =====================================================
@@ -849,6 +855,37 @@ public final class AetherMobs extends JavaPlugin implements Listener {
 
         petSkillManager.start();
 
+        nekoSkill =
+                new de.aetherion.aethermobs.pet.skill.NekoSkill(
+                        this
+                );
+
+        getServer()
+                .getPluginManager()
+                .registerEvents(
+                        nekoSkill,
+                        this
+                );
+
+        nekoSkill.start();
+
+        de.aetherion.aethermobs.command.NekoCommand nekoCommand =
+                new de.aetherion.aethermobs.command.NekoCommand(
+                        this
+                );
+
+        if (getCommand("neko") != null) {
+            getCommand("neko").setExecutor(nekoCommand);
+            getCommand("neko").setTabCompleter(nekoCommand);
+        }
+
+        getServer()
+                .getPluginManager()
+                .registerEvents(
+                        nekoCommand,
+                        this
+                );
+
 
         /*
          * =====================================================
@@ -895,6 +932,11 @@ public final class AetherMobs extends JavaPlugin implements Listener {
         if (petSkillManager != null) {
 
             petSkillManager.stop();
+        }
+
+        if (nekoSkill != null) {
+
+            nekoSkill.stop();
         }
 
         if (habitatDiscovery != null) {
@@ -1558,6 +1600,9 @@ public final class AetherMobs extends JavaPlugin implements Listener {
         PetDefinition definition = petId == null || petId.isBlank()
                 ? null
                 : petRegistry.get(petId);
+        if (de.aetherion.aethermobs.pet.NekoBond.is(definition)) {
+            return null;   // no dev spawn, shop or grant hands out Neko: only /neko, only for her two owners
+        }
         if (definition != null) {
             return definition;
         }

@@ -12,7 +12,8 @@ import forge
 import render
 
 
-MODULES = ("species_isle", "species_quads", "species_ground", "species_air", "species_water", "species_dragons")
+MODULES = ("species_isle", "species_quads", "species_ground", "species_air", "species_water", "species_dragons",
+           "species_neko")
 
 
 def bodies(only=None):

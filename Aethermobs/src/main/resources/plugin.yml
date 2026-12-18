@@ -24,6 +24,10 @@ commands:
     description: Open the Aetherlex pet encyclopedia
     usage: /aetherlex
 
+  neko:
+    description: Neko
+    usage: /neko
+
   mount:
     description: Call or send away your mount
     usage: /mount [type]

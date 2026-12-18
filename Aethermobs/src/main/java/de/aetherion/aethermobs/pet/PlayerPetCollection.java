@@ -49,6 +49,12 @@ public class PlayerPetCollection {
             return;
         }
 
+        // Neko belongs to two players; for everybody else she never enters a collection, by any road.
+        if (NekoBond.is(pet)
+                && !NekoBond.allowed(owner)) {
+            return;
+        }
+
         if (pets.contains(pet)) {
             return;
         }
@@ -106,6 +112,11 @@ public class PlayerPetCollection {
         }
 
         if (!pets.contains(pet)) {
+            return false;
+        }
+
+        if (NekoBond.is(pet)
+                && !NekoBond.allowed(owner)) {
             return false;
         }
 
