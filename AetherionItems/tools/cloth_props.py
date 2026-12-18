@@ -617,10 +617,10 @@ out vec2 texCoord1;
 out vec2 texCoord2;
 
 // aetherion-cloth:begin
-// The game's own shader plus cloth that waves (round islewalk, 2026-12-18; Robb: "können wir machen, das flaggen
-// und banner so sick wehen?"). Written by AetherionItems/tools/cloth_props.py, which explains the data: a vertex
-// is cloth only if a texel next to its UV point carries the point marker; every other vertex is drawn exactly as
-// the game draws it.
+// The game's own shader plus cloth that waves (round islewalk, 2026-12-18). Written by
+// AetherionItems/tools/cloth_props.py, which explains the data: a vertex is cloth only if a texel next to its UV
+// point carries the point marker and the texel one diagonal step further out the params marker; every other vertex
+// is drawn exactly as the game draws it. Plain ASCII on purpose (GLSL 1.50's source character set).
 const float CLOTH_TAU = 6.28318531;
 
 ivec4 cloth_texel(ivec2 p, ivec2 size) {
@@ -791,6 +791,7 @@ def write_shaders():
                 assert 'gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);' in vsh, name
     os.makedirs(SHADER_DIR, exist_ok=True)
     src = shader_source()
+    assert src.isascii(), 'a core shader must be plain ASCII (GLSL 1.50 source character set)'
     if jar and os.path.exists(jar):
         with zipfile.ZipFile(jar) as z:
             for name in SHADERS:
