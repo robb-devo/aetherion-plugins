@@ -7,31 +7,34 @@ halten. gern custom prop. extrem ausrasten. das soll völlig fehl am platz und k
 eine erklärung. hab da ne idee für später." and "der tunnel, soll aber iwo cool auf der mmor main insel sein."
 
 Where: the west rim of Skyreach, the island's emptiest edge (no road, path, NPC or reason to come within a hundred
-blocks). The rim there slopes down to the south. At one spot its lip is broken: a gully two blocks wide steps down to
-the very edge of the world and turns north under the rim into a gallery cut along the cliff, a slit of sky at the
-left, the drop under it. From the rim it is one more crack in the rock; nothing marks it, nothing lights it. Only
-someone who climbs down into a crack at the edge of a floating island finds it; the gallery then leads on by itself.
+blocks). The rim there slopes down to the sea of sky. Five blocks above the edge, in the grass of the slope, the
+ground has a hole of two by two, no bigger than a fox's earth and below the eye of anyone on the slope above it. Steps
+go down through it, north and then west under the turf, to the very edge of the world, where a gallery runs north
+inside the cliff, slits of sky at the left, the drop under them. Nothing marks it, nothing lights it; only someone who
+walks the bare slope at the island's edge and looks down at their feet finds it, and the gallery then leads on.
 
-What one walks, in order (about 330 blocks):
+What one walks, in order (about 330 blocks; the mouth is a hole of two by two in the slope at -397 76 -86):
   the gallery     along the cliff face under the rim; the lip under the slit cannot be stood on
   the fissure     a cleft that bends twice, so no daylight follows
   the squeeze     five blocks one gets through only crouching
   the hall        a cave room whose floor drops three blocks (no harm); a scree of steps along its side leads back up
   the long dark   a natural passage that winds north and comes back, down seven blocks
-  the bore        dead straight and perfectly round: here the cave stops being a cave. Tallies on its walls, a faint
-                  light at its end that comes from nothing
+  the bore        dead straight, its rock polished smooth: here the cave stops being a cave. Tallies on its walls, a
+                  faint light at its end that comes from nothing
   the chair room  a cube cut in the rock: a chair facing a door set flat on the rock, a lantern gone out at its foot,
                   a wall of tallies, a glyph over the door
   the spiral      a perfect helix round a pillar, down fifteen blocks
   the corridor    ninety-four blocks straight west, square, dark stone; halfway along something stands in it, facing
                   whoever comes
   the room        white. A black seed hovers over its plinth inside two rings, a pod, a terminal, a round window that
-                  looks out of the cliff into the sky: the room lies twenty-five blocks under the gully, in the same face
+                  looks out of the cliff into the sky: the room lies twenty-five blocks under the gully, in the same face.
+                  Before the window stands the wooden chair from the tunnel's chair room, turned to the sky
 
 No sign, no text, no story. Two 3x3 pads by the room's door stay empty, three blocks of air over each, for what Robb
 wants there later. The props are secret_props.py's (AetherionItems/tools); every one is a note for props.py
 (key "secret"), placed exactly where this file measured it. check.py's "secret" rules walk it: from the rim to the
-room and back from every cell one can reach, no drop over three blocks, no water, no light near the gully.
+room and back from every cell one can reach, no drop over three blocks, no other way in, no water, no light near
+the mouth, the pads empty.
 """
 import math
 import os
@@ -568,6 +571,7 @@ def _room(w, cut, c0):
         sx, sz = mx - 0.9, mz + (-0.6 if tz < mz else 0.6)
         yaw = math.degrees(math.atan2(-(tx - sx), tz - sz))
         _note(c0, "secret_cable", (sx + tx) / 2.0, f + 1, (sz + tz) / 2.0, yaw=round(yaw, 1), flush=True)
+    _note(c0, "secret_chair", x1 + 1.5, f + 1, mz, yaw=90.0, body=((x1 + 1, f + 1, int(math.floor(mz))),))
     _note(c0, "secret_portal", x2 + 1.0, f + 1, mz, yaw=90.0, flush=True)
     _note(c0, "secret_vent", mx + 2.0, f + 1, z1 + 0.0, yaw=0.0, up=3.3, flush=True)
     _note(c0, "secret_vent", mx - 1.0, f + 1, z2 + 1.0, yaw=180.0, up=3.3, flush=True)
