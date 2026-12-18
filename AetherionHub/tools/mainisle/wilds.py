@@ -351,11 +351,15 @@ TOLL_Y = 110                                      # house, porch and the keeper'
 BAR = (-207, -221)                                # the turnpike across the path at the bridge's west head
 KEEPER = (-208, -222)                             # the keeper at the bar, in the path's north lane, facing west
 LANDING = (-209, -225, -206, -223)                # flagstones between his porch and the path: the bar's pivot, his box
+LEAD = (-214, -225, -210, -223)                   # the path's jog west of the landing
 
 
 def plan_toll(g):
     g.level(TOLL[0] - 1, TOLL[1] - 1, TOLL[2] + 1, TOLL[3] + 2, TOLL_Y, margin=2)
     g.level(*LANDING, TOLL_Y, margin=1)
+    # the path from the north-west: level with the landing where it jogs east (a step there ran half its width
+    # and left its west edge two blocks over the bank), its steps down where it runs straight
+    g.level(*LEAD, TOLL_Y, margin=2)
     _stage_site(g, KEEPER[0], KEEPER[1])
 
 

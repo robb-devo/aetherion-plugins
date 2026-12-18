@@ -924,14 +924,11 @@ def check_placing(d, rep, plist, full):
             for (x, y, z) in door.get("cells", []):
                 ways.update((x + fx * k, y + dy, z + fz * k) for k in (-1, 0, 1) for dy in (0, 1))
     blocked = []
-    for e in plist:
+    for e in plist:                              # the placer's own test (props.Rules): its body, not its skin
         if e.get("src") in PR.WALL_KEYS or e.get("src") in PR.CROSSING:
             continue
-        b = PR.world_box(e, 0.0)
-        hit = next(((x, y, z) for x in range(int(math.floor(b[0] + 0.1)), int(math.floor(b[3] - 0.1)) + 1)
-                    for y in range(int(math.floor(b[1] + 0.1)), int(math.floor(b[4] - 0.1)) + 1)
-                    for z in range(int(math.floor(b[2] + 0.1)), int(math.floor(b[5] - 0.1)) + 1)
-                    if (x, y, z) in ways), None)
+        hit = next((c for c in ((int(math.floor(px)), int(math.floor(py)), int(math.floor(pz)))
+                                for (px, py, pz) in PR.samples(e, 0.2)) if c in ways), None)
         if hit:
             blocked.append("%s in the way of a door at %d %d %d" % (tag(e), hit[0], hit[1], hit[2]))
     rep.add("props", not blocked, "props in a door's way: %d%s" % (len(blocked), lines(blocked)))
