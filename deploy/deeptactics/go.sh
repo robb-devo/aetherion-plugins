@@ -2,7 +2,7 @@
 # Round deeptactics (2026-12-18, PR 493 on top of round hollow / PR 492): the Deep's room monsters move with sense
 # between their moves (fan out, pack hit-and-run, ranged keep distance, alarm, dodge, a short readable rush), and the
 # Deep's ladder after Robb's word (floor bosses and room monsters re-tuned: F1 Combat II-III, F2 Combat IV-V, F3 more).
-# Dungeons and BossEngine jars change; every other jar of the reactor is rebuilt from the same main.
+# Dungeons, BossEngine and Items (the dungeon gear ladder) change; every other jar is rebuilt from the same main.
 #   jars:   all 17 of the reactor built from one main. Each server gets exactly those it already loads. Before anything
 #           is touched: every live jar must still be one that a recent round deployed (PREVS in lib.sh) and, held
 #           against its new one, may miss only numbered inner classes.
