@@ -41,6 +41,7 @@ import main_props
 import capital_props
 import mine_props
 import scene_props
+import secret_props
 import walk_props
 from gen_hub_props import box, face_box, tiled
 from gen_isle_props import display_for, check
@@ -161,6 +162,9 @@ CODES.update(scene_props.CODES)
 # walk_props.py, codes 9600..9659 (round islewalk: the crane's slewing head, the waving flags, ...)
 assert not set(CODES.values()) & set(walk_props.CODES.values()), 'walk codes overlap'
 CODES.update(walk_props.CODES)
+# secret_props.py, codes 9620..9649 (round islewalk: the Hollow under Skyreach's west rim, mainisle/secret.py)
+assert not set(CODES.values()) & set(secret_props.CODES.values()), 'secret codes overlap'
+CODES.update(secret_props.CODES)
 assert len(set(CODES.values())) == len(CODES), 'two models share a code'
 
 # Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
@@ -1819,6 +1823,11 @@ def main():
     lights.update(wk_lights)
     bases.update(wk_bases)
     FOOT.update(walk_props.FOOT)
+    se, se_lights, se_bases = secret_props.build(sys.modules[__name__], built)
+    built.update(se)
+    lights.update(se_lights)
+    bases.update(se_bases)
+    FOOT.update(secret_props.FOOT)
     for dest, icon in BOARDS.items():
         built['board_' + dest] = child(bases['board']['elements'], NS + 'board', {'icon': icon})
     for name, m in list(built.items()) + list(bases.items()):

@@ -39,6 +39,8 @@ ROAD_THINGS = {"minecart", "tipcart", "bridgename", "padsign", "kings_tomb", "ro
 # whose box rightly reaches into blocks: a blade in its log, a wheel on its axle, a slanting bar, a lamp on its post
 IN_BLOCKS = {"pitsaw", "kibble", "hoist", "cargo", "lamp", "signpost", "windsails", "waterwheel", "sheave", "bell",
              "pump", "tollbar", "wallmap", "kings_tomb", "cranehead", "velvet"}
+# the Hollow's flat things (secret.py, round islewalk): tallies, glyphs and frames laid on the rock or a wall
+IN_BLOCKS.add("secret_flush")
 WALL_KEYS = {"sign", "banner", "crest", "shield", "antlers", "pickrack", "plaque", "inscription", "tollboard", "hoist",
              "wallmap", "awning", "marquee", "sconce", "casinobanner"}
 
@@ -698,6 +700,23 @@ class Placer:
         self.done(n["key"])
         return e
 
+    def secret(self, n):
+        """The Hollow's things (secret.py, round islewalk): each stands where the generator measured it, at its
+        model's own scale (secret_props.SHAPES); barriers in the cells a free-standing one fills, light blocks where
+        one glows. A copy moved aside by settle() keeps the shift."""
+        w = self.w
+        dx, dy, dz = n["x"] - n["ox"], n["y"] - n["oy"], n["z"] - n["oz"]
+        e = put(w, n["model"], n["fx"] + dx, n["y"], n["fz"] + dz, yaw=n.get("yaw", 0.0), scale=n["scale"],
+                up=n.get("up", 0.0), src="secret_flush" if n.get("flush") else "secret")
+        for (bx, by, bz) in n.get("body", ()):
+            c = (bx + dx, by + dy, bz + dz)
+            if free(w, *c) and w.name(*c) != "light":
+                w.set(c[0], c[1], c[2], "barrier")
+        if n.get("glow"):
+            glow(w, e, n["glow"])
+        self.done("secret")
+        return e
+
     # ------------------------------------------------------------------------------------------ the others
     def bench(self, n):
         w = self.w
@@ -1313,6 +1332,8 @@ class Placer:
         k = n["key"]
         if k in MARKERS or k in MACHINES:
             return
+        if k == "secret":
+            return self.secret(n)
         if k in ("bench", "stonebench", "treebench"):
             return self.bench(n)
         if k == "stall":

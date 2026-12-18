@@ -3768,6 +3768,120 @@
   "foot": 0,
   "lights": []
  },
+ "secret_bones": {
+  "cmd": 9620,
+  "foot": 0.0,
+  "lights": []
+ },
+ "secret_cable": {
+  "cmd": 9635,
+  "foot": 8.0,
+  "lights": []
+ },
+ "secret_chair": {
+  "cmd": 9621,
+  "foot": -4.0,
+  "lights": []
+ },
+ "secret_core": {
+  "cmd": 9628,
+  "foot": -4.0,
+  "lights": [
+   [
+    8.0,
+    8.4,
+    8.0
+   ]
+  ]
+ },
+ "secret_core_ring": {
+  "cmd": 9629,
+  "foot": 8.0,
+  "lights": []
+ },
+ "secret_door": {
+  "cmd": 9626,
+  "foot": -11.2,
+  "lights": []
+ },
+ "secret_figure": {
+  "cmd": 9627,
+  "foot": -12.0,
+  "lights": []
+ },
+ "secret_glyph": {
+  "cmd": 9625,
+  "foot": 0.0,
+  "lights": []
+ },
+ "secret_lantern_out": {
+  "cmd": 9622,
+  "foot": 0.0,
+  "lights": []
+ },
+ "secret_panel_light": {
+  "cmd": 9633,
+  "foot": 8.0,
+  "lights": [
+   [
+    8.0,
+    -1.6,
+    8.0
+   ]
+  ]
+ },
+ "secret_pod": {
+  "cmd": 9630,
+  "foot": -4.0,
+  "lights": [
+   [
+    8.0,
+    -1.2,
+    15.2
+   ]
+  ]
+ },
+ "secret_portal": {
+  "cmd": 9636,
+  "foot": -4.0,
+  "lights": []
+ },
+ "secret_porthole": {
+  "cmd": 9632,
+  "foot": 8.0,
+  "lights": []
+ },
+ "secret_strip": {
+  "cmd": 9634,
+  "foot": 8.0,
+  "lights": []
+ },
+ "secret_tally": {
+  "cmd": 9623,
+  "foot": 0.0,
+  "lights": []
+ },
+ "secret_tally_wall": {
+  "cmd": 9624,
+  "foot": -8.0,
+  "lights": []
+ },
+ "secret_terminal": {
+  "cmd": 9631,
+  "foot": -4.0,
+  "lights": [
+   [
+    8.0,
+    15.2,
+    17.6
+   ]
+  ]
+ },
+ "secret_vent": {
+  "cmd": 9637,
+  "foot": 8.0,
+  "lights": []
+ },
  "sheave_wheel": {
   "cmd": 8457,
   "foot": 0,

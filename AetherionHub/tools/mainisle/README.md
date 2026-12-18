@@ -71,6 +71,7 @@ island): the bought map is not ours to publish.
 | `mine.py`, `farm.py`, `timber.py`, `leaps.py`, `bridges.py` | Southridge, Clucksworth, the timber yard, the four Leaps with their pads, the six bridges |
 | `border.py`, `waste.py`, `crypt.py`, `lastgate.py`, `colosseum.py` | the Borderlands (wall, waste, Crypt, Last Gate, King's Causeway) and the Colosseum |
 | `wilds.py` | the summit and the wild places |
+| `secret.py` | the Hollow: a hidden way from a crack in the west rim to a small room that belongs nowhere (no sign, no light; its models are `AetherionItems/tools/secret_props.py`, cmd 9620..9649) |
 | `streetlife.py`, `dress.py`, `props.py` | what stands before the houses; the last pass (water held, lamps seated); every lamp mark and note made a prop |
 | `interiors.py` | the rooms inside furnished by each building's role (between `dress.py` and `props.py`) |
 | `districts.py`, `isle.py` | the list of districts and the driver |
