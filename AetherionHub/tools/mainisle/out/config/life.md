@@ -64,7 +64,7 @@ day and its walks; the jar reads `quests-life.json`.
 | larder | innkeeper | inside | main 19.5 78 -231.5 (look) | 0 |
 | lark | pet keeper | inside | main -203.5 71 82.5 (look, feed_hens); home -202.5 71 81.5 (-) | 1 |
 | ledger | registrar | stays | main -1.5 79 -163.5 (ledger, count) | 0 |
-| librarian (ambient) | librarian | clerk | main 68.5 78 -150.5 (read, arrange, ledger); break 60.5 78 -175.5 (eat, look); home 67.5 78 -152.5 (-) | 2 |
+| librarian (ambient) | librarian | clerk | main 58.5 78 -149.5 (read, arrange, ledger); break 42.5 78 -153.5 (eat, look); home 67.5 78 -152.5 (-) | 2 |
 | lighthouse_keeper | lighthouse keeper | inside | main 112.5 75 -473.5 (polish, spyglass, look); home 121.5 75 -481.5 (-); light_up 110.5 75 -479.5 (light_lamp); put_out 110.5 75 -479.5 (light_lamp) | 3 |
 | liquidator | crystal liquidator | stays | main 40.5 78 -180.5 (count, polish) | 0 |
 | lost_tourist | tourist | tourist | main 55.5 78 -217.5 (read, look); sights 44.5 78 -256.5 (look, spyglass); evening 23.5 78 -231.5 (drink, chat) | 3 |

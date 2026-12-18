@@ -429,6 +429,15 @@ public final class WildlifeLooks implements Listener {
         return true;
     }
 
+    /** Vex's spot in this world as {x, z}, or null in another world. */
+    public static double[] vexSpot(World world) {
+        refreshVexCenter();
+        if (world == null || !world.getName().equalsIgnoreCase(vexWorld)) {
+            return null;
+        }
+        return new double[]{vexX, vexZ};
+    }
+
     private static void refreshVexCenter() {
         long now = System.currentTimeMillis();
         if (now - vexCacheMs < 30_000L) {

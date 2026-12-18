@@ -484,6 +484,29 @@ def lantern(cx, cz, top, k=1.0, hang=True):
     return els, (cx, (g0 + g1) / 2.0, cz)
 
 
+def texture_vars(m):
+    """A face may only name a texture variable ('#x'): the client looks a bare path up as a variable name, finds
+    none and draws the missing texture (the harbour's cog and the shipwright's boat were magenta and black,
+    2026-12-17). Every bare path a face names becomes a variable of the model's own."""
+    tx = m.setdefault('textures', {}) if any(not f.get('texture', '#').startswith('#')
+                                             for e in m.get('elements', ()) for f in e.get('faces', {}).values()) \
+        else m.get('textures', {})
+    names = {v: k for k, v in tx.items() if k != 'particle'}
+    for e in m.get('elements', ()):
+        for f in e.get('faces', {}).values():
+            t = f.get('texture', '#')
+            if t.startswith('#'):
+                continue
+            if t not in names:
+                k = 'v%d' % len(names)
+                while k in tx:
+                    k += '_'
+                tx[k] = t
+                names[t] = k
+            f['texture'] = '#' + names[t]
+    return m
+
+
 def model(textures, elements, particle=None):
     tx = dict(textures)
     tx['particle'] = particle or next(iter(textures.values()))
@@ -1795,6 +1818,7 @@ def main():
     out = dict(built)
     out.update(bases)
     for name, m in out.items():
+        texture_vars(m)
         with open(os.path.join(MODELS, name + '.json'), 'w', encoding='utf-8', newline='\n') as f:
             json.dump(m, f, indent=1)
             f.write('\n')

@@ -321,7 +321,7 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | larder | innkeeper; main 19.5 78.0 -231.5 | 1 posts, 0 walks | inside |
 | lark | pet keeper; main -203.5 71.0 82.5, home -202.5 71.0 81.5 | 2 posts, 1 walks | inside |
 | ledger | registrar; main -1.5 79.0 -163.5 | 1 posts, 0 walks | stays |
-| librarian | librarian; main 68.5 78.0 -150.5, break 60.5 78.0 -175.5, home 67.5 78.0 -152.5 | 3 posts, 2 walks | clerk |
+| librarian | librarian; main 58.5 78.0 -149.5, break 42.5 78.0 -153.5, home 67.5 78.0 -152.5 | 3 posts, 2 walks | clerk |
 | lighthouse_keeper | lighthouse keeper; main 112.5 75.0 -473.5, home 121.5 75.0 -481.5, light_up 110.5 75.0 -479.5, put_out 110.5 75.0 -479.5 | 4 posts, 3 walks | inside |
 | liquidator | crystal liquidator; main 40.5 78.0 -180.5 | 1 posts, 0 walks | stays |
 | lost_tourist | tourist; main 55.5 78.0 -217.5, sights 44.5 78.0 -256.5, evening 23.5 78.0 -231.5 | 3 posts, 3 walks | tourist |
