@@ -108,6 +108,14 @@ public class QuestProgressDisplay {
         // card is the one). Nothing else of the quest list stands top right: switching happens in the quest log
         // (Journal › Journey › Quest log). Only when nothing here runs does a quest of another place show, in full:
         // its name, whom to see, where.
+        // In the Deep (Robb 2026-12-18 11:01: "faltet die sich hier im dungeon hub zusammen ... im dungeon ... komplett
+        // weg"): inside a run no quest card at all, the run's card owns the corner; in the Undercroft one small line.
+        Calm calm = calm(player.getWorld() == null ? "" : player.getWorld().getName());
+        if (calm == Calm.HIDE) {
+            drop(bars, player);
+            drop(awayBars, player);
+            return;
+        }
         Quest quest = QuestPlace.shown(player, questManager);
         boolean errandLeads = false;
         try {
@@ -133,11 +141,13 @@ public class QuestProgressDisplay {
             drop(awayBars, player);
             return;
         }
-        BossBar card = getOrCreateBar(awayBars, player, HudTop.Tier.HINT, 0);
+        // folded: a calm status line (never the gilded mission card), else the one card in full
+        BossBar card = getOrCreateBar(awayBars, player, calm == Calm.FOLD ? HudTop.Tier.STATUS : HudTop.Tier.HINT, 0);
         BarSync.style(card, BarStyle.SOLID);
         BarSync.visible(card, true);
         BarSync.title(card, BarChrome.legacy(BarChrome.Family.QUEST, BarChrome.Icon.HINT_AWAY,
-                de.aetherion.core.api.JournalText.t(awayText(player, questManager, away))));
+                de.aetherion.core.api.JournalText.t(calm == Calm.FOLD ? foldedText(player, questManager, away.get(0))
+                        : awayText(player, questManager, away))));
         BarSync.progress(card, 0.0);
         BarSync.color(card, BarColor.WHITE);
     }
@@ -167,6 +177,62 @@ public class QuestProgressDisplay {
                 + QuestLog.area(player, pick.getId());
         rows.add("§7" + where);
         return String.join(" §8¦ ", rows);
+    }
+
+    /** How loud the quest card may be in a world. */
+    enum Calm {
+        NORMAL, FOLD, HIDE
+    }
+
+    /**
+     * {@code quest-card.hide-worlds} (default: the Deep's run worlds, {@code aedun_*}, and the floor servers' world
+     * {@code deep}) shows no quest card; {@code quest-card.fold-worlds} (default: the Undercroft) folds it to one line.
+     * A name ending in {@code *} is a prefix.
+     */
+    static Calm calm(String world) {
+        AetherionQuests plugin = AetherionQuests.getInstance();
+        List<String> hide = List.of("deep", "aedun_*");
+        List<String> fold = List.of("deep_undercroft");
+        if (plugin != null && plugin.getConfig() != null) {
+            if (plugin.getConfig().isList("quest-card.hide-worlds")) {
+                hide = plugin.getConfig().getStringList("quest-card.hide-worlds");
+            }
+            if (plugin.getConfig().isList("quest-card.fold-worlds")) {
+                fold = plugin.getConfig().getStringList("quest-card.fold-worlds");
+            }
+        }
+        return calm(world, hide, fold);
+    }
+
+    static Calm calm(String world, List<String> hide, List<String> fold) {
+        if (matches(world, hide)) {
+            return Calm.HIDE;
+        }
+        return matches(world, fold) ? Calm.FOLD : Calm.NORMAL;
+    }
+
+    private static boolean matches(String world, List<String> names) {
+        if (world == null || names == null) {
+            return false;
+        }
+        String w = world.toLowerCase(java.util.Locale.ROOT);
+        for (String name : names) {
+            if (name == null || name.isBlank()) {
+                continue;
+            }
+            String n = name.trim().toLowerCase(java.util.Locale.ROOT);
+            if (n.endsWith("*") ? w.startsWith(n.substring(0, n.length() - 1)) : w.equals(n)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The quest of another place folded to one small line: its title (a tick once it is ready), nothing else. */
+    static String foldedText(Player player, QuestManager questManager, Quest quest) {
+        boolean ready = questManager.getQuestState(player, quest) == QuestState.READY;
+        String title = strip(de.aetherion.quests.lang.LangPack.questTitle(player, quest.getId(), quest.getTitle()));
+        return (ready ? "§a✔ §7" : "§7") + title;
     }
 
     private static int width(String legacy) {

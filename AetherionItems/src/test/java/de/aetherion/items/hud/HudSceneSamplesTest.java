@@ -384,6 +384,13 @@ class HudSceneSamplesTest {
             HudTop.show(away, elsewhereCard, HudTop.Tier.HINT);
             scenes.add(paint("quest_away", panel, carrier, away));
             HudTop.hide(away, elsewhereCard);
+            Player below = player(other, 10.5, 60.0, 10.5, 90f);
+            BossBar folded = BossBar.bossBar(legacy.deserialize(BarChrome.legacy(BarChrome.Family.QUEST,
+                    BarChrome.Icon.HINT_AWAY, "§a✔ §7The Captain's Fall")),
+                    0f, BossBar.Color.WHITE, BossBar.Overlay.PROGRESS);
+            HudTop.show(below, folded, HudTop.Tier.STATUS);
+            scenes.add(paint("quest_folded", panel, carrier, below));
+            HudTop.hide(below, folded);
             Player idle = player(isle, 46.5, 90.0, 520.5, 120f);
             BossBar next = BossBar.bossBar(legacy.deserialize(BarChrome.legacy(BarChrome.Family.QUEST,
                     BarChrome.Icon.QUEST, "§fTalk to Sergeant Vex §8• §e↗ §7120m")),
