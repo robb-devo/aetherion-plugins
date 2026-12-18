@@ -23,8 +23,12 @@ public final class Notes {
     private Notes() {
     }
 
+    /** Legacy text; "§x§r§r§g§g§b§b" hex colours too (the gate titles' gradients). */
+    private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.builder().character('§')
+            .hexColors().useUnusualXRepeatedCharacterHexFormat().build();
+
     public static Component text(String legacy) {
-        return LegacyComponentSerializer.legacySection().deserialize(legacy == null ? "" : legacy);
+        return LEGACY.deserialize(legacy == null ? "" : legacy);
     }
 
     public static void feed(Player player, BarChrome.Icon icon, String title, TextColor accent, List<String> rows,

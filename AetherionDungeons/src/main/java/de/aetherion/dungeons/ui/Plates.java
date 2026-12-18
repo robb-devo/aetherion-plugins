@@ -32,17 +32,19 @@ public final class Plates {
         private final float view;
         private final int lineWidth;
         private final boolean fixed;
+        private final boolean bright;
         private final Function<Player, String> text;
         private final Map<String, TextDisplay> shown = new HashMap<>();
         private final Map<UUID, String> reads = new HashMap<>();
 
-        private Plate(Location at, float scale, float view, int lineWidth, boolean fixed,
+        private Plate(Location at, float scale, float view, int lineWidth, boolean fixed, boolean bright,
                       Function<Player, String> text) {
             this.at = at;
             this.scale = scale;
             this.view = view;
             this.lineWidth = lineWidth;
             this.fixed = fixed;
+            this.bright = bright;
             this.text = text;
         }
 
@@ -82,6 +84,9 @@ public final class Plates {
                 d.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
                 d.setLineWidth(lineWidth);
                 d.setViewRange(view);
+                if (bright) {
+                    d.setBrightness(new Display.Brightness(15, 15));
+                }
                 d.setTransformation(new Transformation(new Vector3f(), new Quaternionf(),
                         new Vector3f(scale, scale, scale), new Quaternionf()));
                 d.text(Notes.text(wording));
@@ -115,14 +120,21 @@ public final class Plates {
 
     /** A plate that turns to its reader. */
     public Plate add(Location at, float scale, float view, int lineWidth, Function<Player, String> text) {
-        Plate plate = new Plate(at, scale, view, lineWidth, false, text);
+        Plate plate = new Plate(at, scale, view, lineWidth, false, false, text);
         plates.add(plate);
         return plate;
     }
 
     /** A plate that hangs on a wall, facing the way {@code at} looks. */
     public Plate wall(Location at, float scale, float view, int lineWidth, Function<Player, String> text) {
-        Plate plate = new Plate(at, scale, view, lineWidth, true, text);
+        Plate plate = new Plate(at, scale, view, lineWidth, true, false, text);
+        plates.add(plate);
+        return plate;
+    }
+
+    /** A title on a wall, facing the way {@code at} looks, in its own light (a gate's name over its arch). */
+    public Plate title(Location at, float scale, float view, int lineWidth, Function<Player, String> text) {
+        Plate plate = new Plate(at, scale, view, lineWidth, true, true, text);
         plates.add(plate);
         return plate;
     }
