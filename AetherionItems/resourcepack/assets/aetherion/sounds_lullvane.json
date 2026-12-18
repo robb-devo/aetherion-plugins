@@ -816,6 +816,60 @@
       }
     ]
   },
+  "npc.key.bamboo": {
+    "sounds": [
+      {
+        "attenuation_distance": 10,
+        "name": "aetherion:npc/key/bamboo",
+        "preload": true
+      }
+    ]
+  },
+  "npc.key.book": {
+    "sounds": [
+      {
+        "attenuation_distance": 10,
+        "name": "aetherion:npc/key/book",
+        "preload": true
+      }
+    ]
+  },
+  "npc.key.cherry": {
+    "sounds": [
+      {
+        "attenuation_distance": 10,
+        "name": "aetherion:npc/key/cherry",
+        "preload": true
+      }
+    ]
+  },
+  "npc.key.felt": {
+    "sounds": [
+      {
+        "attenuation_distance": 10,
+        "name": "aetherion:npc/key/felt",
+        "preload": true
+      }
+    ]
+  },
+  "npc.key.oak": {
+    "sounds": [
+      {
+        "attenuation_distance": 10,
+        "name": "aetherion:npc/key/oak",
+        "preload": true
+      }
+    ]
+  },
+  "npc.key.space": {
+    "sounds": [
+      {
+        "attenuation_distance": 10,
+        "name": "aetherion:npc/key/space",
+        "preload": true
+      }
+    ]
+  },
   "npc.talk.page": {
     "sounds": [
       {
@@ -826,28 +880,76 @@
   "npc.talk_bright": {
     "sounds": [
       {
-        "name": "aetherion:npc/talk_bright"
+        "attenuation_distance": 10,
+        "name": "aetherion:npc/key/cherry",
+        "pitch": 1.2
+      },
+      {
+        "attenuation_distance": 10,
+        "name": "aetherion:npc/key/oak",
+        "pitch": 1.2
+      },
+      {
+        "attenuation_distance": 10,
+        "name": "aetherion:npc/key/bamboo",
+        "pitch": 1.2
       }
     ]
   },
   "npc.talk_gruff": {
     "sounds": [
       {
-        "name": "aetherion:npc/talk_gruff"
+        "attenuation_distance": 10,
+        "name": "aetherion:npc/key/felt",
+        "pitch": 0.8
+      },
+      {
+        "attenuation_distance": 10,
+        "name": "aetherion:npc/key/space",
+        "pitch": 0.8
+      },
+      {
+        "attenuation_distance": 10,
+        "name": "aetherion:npc/key/bamboo",
+        "pitch": 0.8
       }
     ]
   },
   "npc.talk_old": {
     "sounds": [
       {
-        "name": "aetherion:npc/talk_old"
+        "attenuation_distance": 10,
+        "name": "aetherion:npc/key/felt",
+        "pitch": 0.9
+      },
+      {
+        "attenuation_distance": 10,
+        "name": "aetherion:npc/key/book",
+        "pitch": 0.9
+      },
+      {
+        "attenuation_distance": 10,
+        "name": "aetherion:npc/key/cherry",
+        "pitch": 0.9
       }
     ]
   },
   "npc.talk_warm": {
     "sounds": [
       {
-        "name": "aetherion:npc/talk_warm"
+        "attenuation_distance": 10,
+        "name": "aetherion:npc/key/cherry",
+        "pitch": 1.0
+      },
+      {
+        "attenuation_distance": 10,
+        "name": "aetherion:npc/key/felt",
+        "pitch": 1.0
+      },
+      {
+        "attenuation_distance": 10,
+        "name": "aetherion:npc/key/bamboo",
+        "pitch": 1.0
       }
     ]
   },
