@@ -734,6 +734,37 @@ public final class RankBadgeService implements Listener {
         }));
     }
 
+    /**
+     * After a wipe: the hub shows the chat badge from {@code badges/<uuid>.txt} and runs without this plugin, so a
+     * wiped player must keep the special rank pill there. Writes a fresh badge (special rank pill, level 1), or
+     * removes the file when the player has no special rank. Called by the wipe after it swept the other shared files.
+     */
+    public void resetSharedBadge(UUID playerId) {
+        if (sharedDir == null || playerId == null) {
+            return;
+        }
+        File dir = new File(sharedDir.getParentFile(), "badges");
+        File target = new File(dir, playerId + ".txt");
+        try {
+            Rank extra = extraFor(playerId);
+            if (extra == null || !isDisplayableExtra(playerId, extra.group())) {
+                Files.deleteIfExists(target.toPath());
+                return;
+            }
+            String prefix = RankGlyphs.enabled()
+                    ? RankGlyphs.cosmetic(extra.group()) + RankGlyphs.level(1) + " §f"
+                    : composePrefix(extra.group(), "", false);
+            if (!dir.isDirectory() && !dir.mkdirs() && !dir.isDirectory()) {
+                return;
+            }
+            File temp = new File(dir, playerId + ".tmp");
+            Files.writeString(temp.toPath(), prefix, StandardCharsets.UTF_8);
+            Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException | RuntimeException ex) {
+            plugin.getLogger().warning("Could not reset the badge of " + playerId + ": " + ex.getMessage());
+        }
+    }
+
     private File sharedRanksDir() {
         try {
             File transfer = de.aetherion.core.network.ServerNames.snapshotDir(

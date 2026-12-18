@@ -53,7 +53,7 @@ public final class PlayerWipeService {
     }
 
     /** Shared folders whose files are per player (named {@code <uuid>…}). */
-    private static final List<String> SHARED_AREAS = List.of("transfer", "progress", "tutorial", "lang", "badges");
+    private static final List<String> SHARED_AREAS = List.of("transfer", "progress", "tutorial", "lang");
     private PlayerWipeService() {
     }
 
@@ -252,6 +252,15 @@ public final class PlayerWipeService {
                 }
                 removed += PlayerWipes.deleteNamed(new File(shared, area).toPath(), prefix, 5);
             }
+        }
+        // the hub's chat badge: reset, but a special rank pill stays (the hub runs without Items)
+        try {
+            RankBadgeService ranks = plugin.ranks();
+            if (ranks != null) {
+                ranks.resetSharedBadge(id);
+            }
+        } catch (RuntimeException ex) {
+            plugin.getLogger().warning("DEV wipe: badge not reset: " + ex.getMessage());
         }
         try {
             for (File server : PlayerWipes.backends()) {
