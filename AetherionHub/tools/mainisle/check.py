@@ -928,8 +928,11 @@ def check_props(d, rep):
             onroad.append((x, y, z))
     rep.add("props", not onroad, "barrier or post cells on a road: %d%s" % (
         len(onroad), " at " + groups(np.array(onroad), 16, 30) if onroad else ""))
-    # every barrier belongs to a prop
+    # every barrier belongs to a prop, or is a hidden chest's cell (hidden.py: the chest stands on it in the game)
     bar = d.where(d.lut(lambda b, s: b == "barrier"))
+    chests = set(tuple(c["cell"]) for c in d.isle["marks"].get("chests", []))
+    if chests and len(bar):
+        bar = np.array([c for c in bar if tuple(int(v) for v in c) not in chests]).reshape(-1, 3)
     stray = 0
     if len(bar):
         pos = np.array([[e["x"], e["y"] + e["lift"], e["z"]] for e in plist]) if plist else np.zeros((0, 3))

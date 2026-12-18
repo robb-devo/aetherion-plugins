@@ -74,8 +74,8 @@ SPOTS = [
      dict(mark="greenwell", r=(4, 11))),
     ("heronmere", "UNCOMMON", "out in Heronmere's reeds, on a hummock among the mangroves past the Heron Stand",
      "thicket", dict(mark="heron_stand", r=(7, 26), leaves=6)),
-    ("whisper_grotto", "RARE", "a crack in a hillside deep in the Whisperwood, behind a curtain of vines: a little "
-     "cave", "grotto", dict(mark="moss_glade", r=(10, 90))),
+    ("whisper_grotto", "RARE", "a crack behind a curtain of vines in the rocky slope where the Whisperwood climbs "
+     "toward Skyreach: a little cave", "grotto", dict(mark="moss_glade", r=(10, 90))),
     ("cape", "EPIC", "Whisper Cape: a dark slot in the ground between the bushes, steps down into a little cave",
      "pit", dict(mark="vista_cape", r=(4, 50))),
     ("toadstools", "COMMON", "the Toadstool Ring: behind the great caps at its edge", "behind",
@@ -88,8 +88,6 @@ SPOTS = [
      dict(mark="hive_yard", r=(3, 9))),
     ("shoulder", "EPIC", "the shoulder of Skyreach: a crack in the rock under the cairn, behind vines", "grotto",
      dict(mark="shoulder_cairn", r=(4, 34))),
-    ("cluck_shed", "COMMON", "the open stable shed at the far end of Clucksworth's lane, beside the hay", "room",
-     dict(building=97, walls=0, near=1)),
 ]
 
 
@@ -152,6 +150,11 @@ class Finder:
                for (nx, ny, nz) in self.notes):
             return False                                                # a piece of furniture, a prop's note
         return True
+
+    def noted(self, x, y, z):
+        """A note (a prop to come, a stage) stands in this cell."""
+        return any(int(math.floor(nx)) == x and int(math.floor(nz)) == z and abs(ny - y) < 2
+                   for (nx, ny, nz) in self.notes)
 
     def ground(self, x, z, top=None, natural=False):
         """The feet cell over the highest floor of the column (below `top`), or None over water. natural: the
@@ -233,8 +236,12 @@ class Finder:
                             else:
                                 want = "south" if cz > z else "north"
                             dx, dz = DIRS[want]
-                            if self.soft(x + dx, y, z + dz) and self.soft(x + dx, y + 1, z + dz):
+                            if self.soft(x + dx, y, z + dz) and self.soft(x + dx, y + 1, z + dz) and \
+                                    not self.noted(x + dx, y, z + dz):
                                 face = want
+                            fx, fz = DIRS[face]
+                            if self.noted(x + fx, y, z + fz):           # a prop will stand there: no way in
+                                continue
                             best = (score, (x, y, z), face)
         if best is None:
             return None, "building #%s: no free corner off its door" % building
@@ -474,7 +481,14 @@ def place(w, g, log=print):
                 w.set(x, yy, z, "air")
         w.set(x, y, z, "barrier")
         f.taken.append(cell)
-        rows.append({"id": cid, "cell": [x, y, z], "kind": kind, "facing": face, "how": how, "why": why})
+        row = {"id": cid, "cell": [x, y, z], "kind": kind, "facing": face, "how": how, "why": why}
+        if len(got) > 2:                                                # where one comes in (for the pictures)
+            plan = got[2]
+            door = plan.get("slot") or plan.get("mouth")
+            if door is not None:
+                row["door"] = list(door)
+                row["inward"] = plan["inward"]
+        rows.append(row)
     w.marks["chests"] = rows
     kinds = {}
     for r in rows:
