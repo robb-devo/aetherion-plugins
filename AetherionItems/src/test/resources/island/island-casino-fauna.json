@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "boards": [
+    {"id": "lullvane", "name": "Notice Board", "pool": "lullvane", "at": [21.5, 78.0, -150.5], "yaw": 180.0, "w": 1.6, "h": 1.8}
+  ],
+  "casino": [
+    {"id": "slots_1", "kind": "slots", "cell": [30, 78, -128], "facing": "south"},
+    {"id": "slots_2", "kind": "SLOTS", "cell": [32, 78, -128], "facing": "south", "note": "unknown keys are passed over"},
+    {"id": "roulette_1", "kind": "roulette", "cell": [44, 78, -126], "facing": "west"},
+    {"id": "slots_1", "kind": "slots", "cell": [34, 78, -128], "facing": "south"},
+    {"id": "dice_1", "kind": "dice", "cell": [36, 78, -128], "facing": "south"},
+    {"id": "slots_3", "kind": "slots", "cell": [30, 78], "facing": "south"},
+    {"id": "slots_4", "kind": "slots", "cell": [38, 78, -128], "facing": "up"},
+    {"id": "slots_5", "kind": "slots", "cell": [30, 78, -128], "facing": "north"},
+    {"id": "has space", "kind": "slots", "cell": [40, 78, -128], "facing": "south"},
+    "not an object"
+  ],
+  "fauna": [
+    {"id": "clucksworth_hens", "kind": "CHICKEN", "count": 4, "at": [-196.5, 66.0, 182.5], "radius": 7.0, "variant": null, "baby": 1},
+    {"id": "meadow_sheep", "kind": "sheep", "count": 5, "at": [-150.0, 70.0, 210.0], "radius": 10.0, "variant": ["white", "white", "gray", "brown"], "baby": 2},
+    {"id": "stable_horses", "kind": "HORSE", "count": 3, "at": [80.5, 72.0, -40.5], "radius": 9.0, "variant": "chestnut/white_dots", "baby": 0},
+    {"id": "harbour_cats", "kind": "CAT", "count": 2, "at": [40.5, 64.0, -260.5], "radius": 6.0, "variant": "british_shorthair", "baby": 0},
+    {"id": "fox_den", "kind": "FOX", "count": 2, "at": [-300.0, 80.0, 40.0], "radius": 8.0, "variant": "snow", "baby": 0},
+    {"id": "pond_frogs", "kind": "FROG", "count": 3, "at": [10.0, 63.0, 120.0], "radius": 5.0, "variant": "warm", "baby": 1},
+    {"id": "skyreach_goats", "kind": "GOAT", "count": 3, "at": [-380.0, 140.0, -60.0], "radius": 12.0, "variant": null},
+    {"id": "dune_camels", "kind": "CAMEL", "count": 2, "at": [100.0, 64.0, 100.0], "radius": 8.0, "variant": null, "baby": 0},
+    {"id": "llamas", "kind": "LLAMA", "count": 2, "at": [110.0, 64.0, 100.0], "radius": 8.0, "variant": null, "baby": 0},
+    {"id": "zombies", "kind": "ZOMBIE", "count": 2, "at": [120.0, 64.0, 100.0], "radius": 8.0},
+    {"id": "villagers", "kind": "VILLAGER", "count": 2, "at": [130.0, 64.0, 100.0], "radius": 8.0},
+    {"id": "too_many", "kind": "PIG", "count": 40, "at": [140.0, 64.0, 100.0], "radius": 8.0},
+    {"id": "bad_variant", "kind": "WOLF", "count": 2, "at": [150.0, 64.0, 100.0], "radius": 8.0, "variant": "purple"},
+    {"id": "meadow_sheep", "kind": "COW", "count": 2, "at": [160.0, 64.0, 100.0], "radius": 8.0}
+  ],
+  "chests": [
+    {"id": "mill_loft", "cell": [-190, 70, 175], "kind": "COMMON", "facing": "north"}
+  ]
+}

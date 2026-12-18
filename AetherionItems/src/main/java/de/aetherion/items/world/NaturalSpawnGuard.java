@@ -348,6 +348,10 @@ public final class NaturalSpawnGuard implements Listener, Runnable {
     }
 
     private static boolean isProtectedEntity(Entity entity) {
+        // the island's herds keep their own circles, away from arenas and the Borderlands (round islewalk)
+        if (IslandFauna.isHerd(entity)) {
+            return true;
+        }
         try {
             if (de.aetherion.core.AetherEntities.isSystemOwned(entity)
                     || de.aetherion.core.AetherEntities.isBoss(entity)) {

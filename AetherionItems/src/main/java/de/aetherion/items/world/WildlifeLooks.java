@@ -204,7 +204,8 @@ public final class WildlifeLooks implements Listener {
         }
         int count = 0;
         for (Entity entity : chunk.getEntities()) {
-            if (entity instanceof Animals && entity.isValid() && !(entity instanceof Player)) {
+            if (entity instanceof Animals && entity.isValid() && !(entity instanceof Player)
+                    && !IslandFauna.isHerd(entity)) {
                 count++;
             }
         }
@@ -1177,6 +1178,10 @@ public final class WildlifeLooks implements Listener {
 
     private boolean eligible(LivingEntity entity) {
         if (entity == null || !entity.isValid() || entity.isDead()) {
+            return false;
+        }
+        // the island's herds are scenery nobody can hurt: no HP label, no tier, not counted or culled here
+        if (IslandFauna.isHerd(entity)) {
             return false;
         }
         if (!(entity instanceof Mob)) {

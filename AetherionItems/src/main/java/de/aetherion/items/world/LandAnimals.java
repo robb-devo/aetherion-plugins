@@ -192,7 +192,9 @@ public final class LandAnimals implements Listener {
     /** Ours: a keeper's, a pet's, a boss's, a player's, the staff's, or a vanilla one its zone allows. */
     private boolean kept(LivingEntity entity, Settings now) {
         PersistentDataContainer data = entity.getPersistentDataContainer();
+        // the island's herds are ours whatever the keepers list says (round islewalk)
         if (data.has(AetherKeys.PET_ENTITY, PersistentDataType.BYTE)
+                || IslandFauna.isHerd(entity)
                 || AetherEntities.isSystemOwned(entity)
                 || WildlifeLooks.isLessonMob(entity)
                 || data.has(placedKey, PersistentDataType.BYTE)) {

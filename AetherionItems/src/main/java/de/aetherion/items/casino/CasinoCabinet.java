@@ -155,7 +155,7 @@ public final class CasinoCabinet implements Listener {
             player.sendMessage("§cNeed 1×2 air where it stands.");
             return;
         }
-        build(origin, front);
+        build(origin, front, null);
         Location at = origin.clone().add(0.5, 1.0, 0.5);
         player.playSound(at, Sound.BLOCK_ANVIL_PLACE, 0.35f, 1.35f);
         player.playSound(at, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.5f, 1.4f);
@@ -175,6 +175,12 @@ public final class CasinoCabinet implements Listener {
         event.setCancelled(true);
         Player player = event.getPlayer();
         if (isAnchor(player.getInventory().getItemInMainHand()) && player.isSneaking()) {
+            if (CasinoProps.islandSpot(event.getRightClicked()) != null) {
+                // the island's file puts it back at once: it is moved in island.json, not with the anchor
+                player.sendMessage("§7This machine stands by the island's island.json (spot §f"
+                        + CasinoProps.islandSpot(event.getRightClicked()) + "§7).");
+                return;
+            }
             despawn(event.getRightClicked());
             player.playSound(player.getLocation(), Sound.BLOCK_STONE_BREAK, 0.7f, 0.8f);
             player.sendMessage("§ePacked up the slot machine.");
@@ -264,6 +270,14 @@ public final class CasinoCabinet implements Listener {
         return true;
     }
 
+    /** Drops a machine from the registry (its pieces were taken away by {@link IslandCasino}). */
+    static void forget(String id) {
+        if (id != null) {
+            MACHINES.remove(id);
+            SEATS.values().removeIf(id::equals);
+        }
+    }
+
     private static void removeMachine(String id, Location near) {
         World world = near.getWorld();
         Machine machine = MACHINES.remove(id);
@@ -291,7 +305,7 @@ public final class CasinoCabinet implements Listener {
         Entity closest = null;
         double best = 10.0;
         for (Entity entity : player.getNearbyEntities(10, 10, 10)) {
-            if (!isCabinet(entity)) {
+            if (!isCabinet(entity) || CasinoProps.islandSpot(entity) != null) {
                 continue;
             }
             double distance = entity.getLocation().distanceSquared(player.getLocation());
@@ -445,12 +459,13 @@ public final class CasinoCabinet implements Listener {
 
     // ── build ───────────────────────────────────────────────────────────────
 
-    private static void build(Location origin, BlockFace front) {
+    /** Builds a machine at {@code origin} facing {@code front}; {@code machineId} null: a new one (the DEV anchor). */
+    static void build(Location origin, BlockFace front, String machineId) {
         World world = origin.getWorld();
         if (world == null) {
             return;
         }
-        String id = CasinoProps.newId();
+        String id = machineId != null ? machineId : CasinoProps.newId();
         float yaw = CasinoProps.yawOf(front);
 
         // Body
@@ -550,7 +565,7 @@ public final class CasinoCabinet implements Listener {
 
     // ── registry ────────────────────────────────────────────────────────────
 
-    private static void register(Entity entity) {
+    static void register(Entity entity) {
         if (!isCabinet(entity)) {
             return;
         }
@@ -652,7 +667,7 @@ public final class CasinoCabinet implements Listener {
             }
         }
         for (int i = 0; i < origins.size(); i++) {
-            build(origins.get(i), fronts.get(i));
+            build(origins.get(i), fronts.get(i), null);
         }
     }
 
@@ -674,7 +689,11 @@ public final class CasinoCabinet implements Listener {
             }
             animateReels(machine, now);
             animateBulbs(machine, now);
-            animateLabel(machine, now);
+            if ((now / 2) % 2 == 0) {
+                // the sign's glint steps a letter every four ticks (was a text packet every second tick); this
+                // runs every second tick on odd or even ticks alike, so the test halves the run count, not now
+                animateLabel(machine, now);
+            }
             animateScreen(machine, now);
             animateTopper(machine, now);
         }
@@ -766,7 +785,7 @@ public final class CasinoCabinet implements Listener {
         if (!(CasinoProps.entity(machine.label) instanceof TextDisplay label)) {
             return;
         }
-        label.text(labelText(now / 2, machine.mode));
+        label.text(labelText(now / 4, machine.mode));
     }
 
     private static Component labelText(int phase, Mode mode) {
