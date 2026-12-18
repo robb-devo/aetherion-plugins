@@ -5,7 +5,8 @@ Hammer", the Borderlands, the Crypt, the harbour's ships, the lighthouse and Clu
 capital far too full, houses without interiors, NPCs in a heap doing nothing real, stalls without traders, broken
 paths, odd block boats at Tackle, foreign animals and pets everywhere, crawlers on high walls, a Shabby Mine that
 underwhelms. This polish answers his list and what a search along it found. Branch `claude/mainisle-polish` (the
-work branches capital, harbour, interiors, life, mine, server and paths merged); **nobody has seen it in a client**.
+work branches capital, harbour, interiors, life, mine, server and paths merged; PR #471). **Live since 2026-12-17
+10:46 CET** (round `islepolish`, below); nobody has seen it in a client yet.
 
 | File | What changed |
 |---|---|
@@ -42,3 +43,13 @@ Rehearsed on a fake network: the dry run, the whole round, `rollback.sh --all` (
 patched files back byte for byte; the Mining crew keys and moved players stay by design), a failing mmo-r start
 (rolls itself back to exactly the state before, the other six untouched) and a second run (refused).
 `rollback.sh --server <alias> | --pack | --all` only on Robb's word.
+
+**Ran 2026-12-17 10:40 to 10:46 CET** (Robb's go 10:31 CET): main `a945e8ba`, all seven OK, no rollback, nobody
+online. Served pack `858d78fe` (was `70f1dcb4`). mmo-r: 11 editor NPCs gone, 4,095 chunks replaced, 1,661 props and
+223 seats in, 8 of 9 player files on the island and none in a new wall, `npcs.yml` 11 values, `areas.yml` 4,
+`pet-habitats.yml` 5, the Mining crew 7 keys; WorldDecor 2,425 props in `world`, the people's day 60 NPCs. mmo-i and
+mmo-m lost 12 editor NPCs each, the others had none. Errors: only Essentials' known "unsupported server version".
+The light pass was **skipped**: `forceload query` found 4 force loaded chunks of the world's own, and the pass never
+lets go of chunks it did not force. The server lights each chunk of the island when it is first loaded (graft.py
+writes them with `isLightOn 0`). The Shabby Mine's crew logs nothing at start: it stands up when a player loads its
+chunks and warns only if a spot is not free.
