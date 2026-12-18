@@ -972,9 +972,7 @@ public final class TalkUx implements Listener {
         for (Player p : audience) {
             field.show(p);
             bark.viewers.add(p.getUniqueId());
-            if (!GuestSpeakers.silent(id)) {
-                NpcPresence.blip(p, id, 0.16f);
-            }
+            NpcPresence.blip(p, id, 0.16f);
             if (plate) {
                 markers.quiet(p, id, life + 3);
             }
@@ -1648,8 +1646,7 @@ public final class TalkUx implements Listener {
                 s.acc -= 1.0;
             }
             if (s.shown != before) {
-                // a silent guest (the notice board, round islewalk) types without a voice
-                if (voiceBlips && tick - s.lastBlip >= 2 && !GuestSpeakers.silent(s.npcId)) {
+                if (voiceBlips && tick - s.lastBlip >= 2) {
                     for (int i = before; i < s.shown; i++) {
                         if (Character.isLetterOrDigit(TalkText.visibleCharAt(s.current, i))) {
                             NpcPresence.blip(player, s.npcId, 0.13f);

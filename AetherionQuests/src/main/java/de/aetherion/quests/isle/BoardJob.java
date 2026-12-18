@@ -17,7 +17,9 @@ import java.util.regex.Pattern;
  * only), so the tests check the real file against the repository's own item, NPC and recipe lists.
  *
  * <p>Where a job ends is fixed by its kind, the same for every job: a delivery at the person it is for, a find at the
- * place, and whatever is brought or proved (gather, craft, kill) back at the board.
+ * place, and whatever is brought or proved (gather, craft, kill) back at the board. A craft job counts what is made
+ * from the moment it is taken, as a quest's craft goal does, and the things made stay with the player: the board
+ * wants to know that the work was done, the goods are the crafter's own.
  */
 public final class BoardJob {
 
@@ -29,7 +31,7 @@ public final class BoardJob {
         KILL,
         /** Hand {@code amount} of {@code item} to the NPC {@code npc}. */
         DELIVER,
-        /** Make {@code amount} by {@code recipe}, then hand them ({@code item}) in at the board. */
+        /** Make {@code amount} by {@code recipe} (counted from the take on, kept by the player), then report. */
         CRAFT,
         /** Reach the {@code place}: done on the spot. */
         FIND;
@@ -66,8 +68,8 @@ public final class BoardJob {
     }
 
     private static final Pattern ID = Pattern.compile("[a-z0-9_]+");
-    /** The longest hook that still reads as one line on the board's card. */
-    static final int HOOK_MAX = 64;
+    /** The longest hook that still reads as one line on the board's card (about as wide as a quest card's). */
+    static final int HOOK_MAX = 48;
 
     private final String id;
     private final String pool;
@@ -183,8 +185,9 @@ public final class BoardJob {
         if (amount < 1 || amount > 64) {
             out.add(at + "amount " + amount + " is not 1 to 64");
         }
-        if (coins < 1 || coins > 400 || exp < 0 || exp > 200) {
-            out.add(at + "pays coins 1 to 400 and exp 0 to 200 (side errands pay 120 to 250 coins)");
+        if (coins < 1 || coins > 250 || exp < 0 || exp > 150) {
+            out.add(at + "pays coins 1 to 250 and exp 0 to 150 (side errands pay 120 to 250 coins, small quests 60 to"
+                    + " 180 coins and 70 to 130 EXP)");
         }
         switch (kind) {
             case GATHER, DELIVER -> {
@@ -195,9 +198,6 @@ public final class BoardJob {
             case CRAFT -> {
                 if (recipe == null || registry != null && !registry.recipe(recipe)) {
                     out.add(at + "recipe " + recipe + " is not in the Recipe Book");
-                }
-                if (item == null || registry != null && !registry.item(item)) {
-                    out.add(at + "item " + item + " (what is handed in) is no vanilla item and no Items id");
                 }
             }
             case KILL -> {

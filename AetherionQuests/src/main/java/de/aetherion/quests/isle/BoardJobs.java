@@ -37,8 +37,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
@@ -308,37 +306,39 @@ public final class BoardJobs implements Listener {
         return was;
     }
 
-    /** The held job, if it ends at the board, comes in now: null when it was done and paid, else what is missing. */
+    /**
+     * The held job, if it ends at the board, comes in now: null when it was done and paid, else what is missing. A
+     * gather job hands its goods over (from the bag first, then the Stash, as a quest's hand-in does); a kill or craft
+     * job only reports: the count since it was taken is the proof, and what was made stays with the player.
+     */
     public String handIn(Player player, BoardJob job) {
         BoardLedger ledger = ledger(player);
         if (job == null || !job.id().equals(ledger.held()) || !job.endsAtBoard()) {
             return "That job isn't yours to hand in.";
         }
-        int have = job.kind() == BoardJob.Kind.KILL ? 0 : count(player, job.item());
         switch (job.kind()) {
             case GATHER -> {
+                int have = count(player, job.item());
                 if (have < job.amount()) {
-                    return "Not yet: you carry " + have + " of " + job.amount() + " " + job.what() + ".";
+                    return "You have " + have + " of " + job.amount() + " " + job.what() + " (bag and Stash).";
+                }
+                if (!takeItems(player, job.item(), job.amount())) {
+                    return "You have fewer than " + job.amount() + " " + job.what() + ".";
                 }
             }
             case CRAFT -> {
                 if (ledger.count() < job.amount()) {
-                    return "Not yet: " + ledger.count() + " of " + job.amount() + " made since you took it.";
-                }
-                if (have < job.amount()) {
-                    return "Bring the " + job.amount() + " " + job.what() + " you made; you carry " + have + ".";
+                    return ledger.count() + " of " + job.amount() + " made since you took the job.";
                 }
             }
             case KILL -> {
                 if (ledger.count() < job.amount()) {
-                    return "Not yet: " + ledger.count() + " of " + job.amount() + " " + job.what() + ".";
+                    return ledger.count() + " of " + job.amount() + " " + job.what() + " so far.";
                 }
             }
             default -> {
+                return "That job isn't handed in here.";
             }
-        }
-        if (job.kind() != BoardJob.Kind.KILL && !takeItems(player, job.item(), job.amount())) {
-            return "Not yet: you carry fewer than " + job.amount() + " " + job.what() + ".";
         }
         finish(player, job, false);
         return null;
@@ -394,7 +394,7 @@ public final class BoardJobs implements Listener {
 
     // ------------------------------------------------------------------ progress
 
-    /** How far the job is: carried (gather, deliver), counted since taken (kill, craft), 0 for a find. */
+    /** How far the job is: carried in bag and Stash (gather, deliver), counted since taken (kill, craft), 0 for a find. */
     public int progress(Player player, BoardJob job) {
         return switch (job.kind()) {
             case GATHER, DELIVER -> Math.min(job.amount(), count(player, job.item()));
@@ -510,66 +510,21 @@ public final class BoardJobs implements Listener {
 
     // ------------------------------------------------------------------ items
 
-    /** How many of {@code item} the player carries (a vanilla item only when it is no Items item of that kind). */
+    /**
+     * How many of {@code item} the player has, in the bag and in the Stash: the quests' own count
+     * ({@link de.aetherion.quests.util.PlayerItems}, Robb 2026-12-15: hand-ins draw from the Stash too).
+     */
     static int count(Player player, String item) {
-        int n = 0;
-        PlayerInventory inv = player.getInventory();
-        for (ItemStack stack : inv.getStorageContents()) {
-            if (matches(stack, item)) {
-                n += stack.getAmount();
-            }
-        }
-        if (matches(inv.getItemInOffHand(), item)) {
-            n += inv.getItemInOffHand().getAmount();
-        }
-        return n;
+        return de.aetherion.quests.util.PlayerItems.count(player, item);
     }
 
-    /** Takes {@code amount} of {@code item}; nothing is taken when the player carries fewer. */
+    /** Takes {@code amount} of {@code item}, the bag first, then the Stash; nothing is taken when there are fewer. */
     static boolean takeItems(Player player, String item, int amount) {
         if (count(player, item) < amount) {
             return false;
         }
-        int left = amount;
-        PlayerInventory inv = player.getInventory();
-        ItemStack[] contents = inv.getStorageContents();
-        for (int i = 0; i < contents.length && left > 0; i++) {
-            ItemStack stack = contents[i];
-            if (!matches(stack, item)) {
-                continue;
-            }
-            int take = Math.min(left, stack.getAmount());
-            stack.setAmount(stack.getAmount() - take);
-            contents[i] = stack.getAmount() <= 0 ? null : stack;
-            left -= take;
-        }
-        inv.setStorageContents(contents);
-        if (left > 0) {
-            ItemStack off = inv.getItemInOffHand();
-            if (matches(off, item)) {
-                int take = Math.min(left, off.getAmount());
-                off.setAmount(off.getAmount() - take);
-                inv.setItemInOffHand(off.getAmount() <= 0 ? null : off);
-                left -= take;
-            }
-        }
-        return left <= 0;
-    }
-
-    private static boolean matches(ItemStack stack, String item) {
-        if (stack == null || stack.getType().isAir() || item == null) {
-            return false;
-        }
-        String custom;
-        try {
-            custom = de.aetherion.items.economy.Signatures.idOf(stack);
-        } catch (LinkageError | RuntimeException ex) {
-            custom = null;
-        }
-        if (BoardJob.vanilla(item)) {
-            return custom == null && stack.getType() == Material.getMaterial(item);
-        }
-        return item.equalsIgnoreCase(custom);
+        de.aetherion.quests.util.PlayerItems.remove(player, item, amount);
+        return true;
     }
 
     // ------------------------------------------------------------------ the delivery (DialogManager#offerTopics)

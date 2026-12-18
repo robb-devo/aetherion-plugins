@@ -72,15 +72,6 @@ public final class GuestSpeakers {
         return speaker == null || speaker.displayName() == null ? id : speaker.displayName();
     }
 
-    /** The voice a guest without a voice gives (the notice board, round islewalk): it types without blips. */
-    public static final String SILENT = "silent";
-
-    /** True for a guest that types without a voice ({@link #SILENT}). */
-    public static boolean silent(String id) {
-        TalkAccess.Speaker speaker = get(id);
-        return speaker != null && SILENT.equalsIgnoreCase(speaker.voice());
-    }
-
     /** Voice id to use for this NPC's blips (guests borrow a named voice), else the id itself. */
     public static String voiceOf(String id) {
         TalkAccess.Speaker speaker = get(id);
