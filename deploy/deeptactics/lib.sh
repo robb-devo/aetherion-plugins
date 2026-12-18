@@ -18,7 +18,7 @@ ORDER="${ORDER:-mmod mmod1 mmod2 mmod3 mmor mmoc mmot mmoi mmom hub}"
 ALL_PLUGINS="AetherionCore AetherionItems AetherionQuests AetherMobs BossEngine AetherionMining AetherionForaging AetherionFarming AetherionFishing AetherionDungeons AetherionBeta AetherionHub AetherionPit AetherionGuilds AetherionTutorial SamuraiBoss AetherionGnomon"
 # the one chat line every server shows before it restarts (Robb 2026-12-11: restart at once, players or not, after
 # one short line; Core's ChatGate keeps clickable lines in the chat; game text is English)
-NOTICE='tellraw @a {"text":"Network restart: dungeon update (smarter monsters in the Deep). Back in a few minutes.","color":"gold","clickEvent":{"action":"copy_to_clipboard","value":"Restart"}}'
+NOTICE='tellraw @a {"text":"Network restart: dungeon update (smarter monsters, retuned floors). Back in a few minutes.","color":"gold","clickEvent":{"action":"copy_to_clipboard","value":"Restart"}}'
 # the rounds before this one, newest first: every live jar must still be one of their jars (a hash in their
 # jars.sha256), so nothing deployed since by another hand is overwritten unseen. liftfix (2026-12-17 21:11) put all 17
 # jars of main c1d89207 on every backend, hubmap (21:22) those of main b14af020 on the hub. After these, every other

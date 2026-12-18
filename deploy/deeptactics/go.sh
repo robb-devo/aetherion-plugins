@@ -1,12 +1,14 @@
 #!/bin/bash
 # Round deeptactics (2026-12-18, PR 493 on top of round hollow / PR 492): the Deep's room monsters move with sense
-# between their moves (fan out, pack hit-and-run, ranged keep distance, alarm, dodge, a short readable rush). Only the
-# Dungeons jar changes; every other jar of the reactor is rebuilt from the same main.
+# between their moves (fan out, pack hit-and-run, ranged keep distance, alarm, dodge, a short readable rush), and the
+# Deep's ladder after Robb's word (floor bosses and room monsters re-tuned: F1 Combat II-III, F2 Combat IV-V, F3 more).
+# Dungeons and BossEngine jars change; every other jar of the reactor is rebuilt from the same main.
 #   jars:   all 17 of the reactor built from one main. Each server gets exactly those it already loads. Before anything
 #           is touched: every live jar must still be one that a recent round deployed (PREVS in lib.sh) and, held
 #           against its new one, may miss only numbered inner classes.
 #   pack:   unchanged.
-#   config: unchanged (floors.yml's new tactics.* keys come from the jar's defaults; tactics.enabled: false turns it off).
+#   config: unchanged (floors.yml's new tactics.*, ladder.* and recommend.* keys come from the jar's defaults; the
+#           floor bosses' numbers are code values in BossEngine unless a live config sets curve.health.<id>).
 # One chat line on every server first, then each backend restarts at once, players or not (Robb 2026-12-11): mmo-d and
 # its floor servers first, then mmo-r, the hub last; the proxy keeps running. A backend that does not come up right
 # gets its old jars back on its own and the backends after it are left as they are. Backups: backups/<name>.
@@ -136,6 +138,8 @@ names "$(J AetherMobs)" 'de/aetherion/aethermobs/listener/HabitatDiscovery.class
 # this round (PR 493): the monsters' tactics
 has_class "$(J AetherionDungeons)" 'de/aetherion/dungeons/run/mob/Tactics.class' || need "the Dungeons jar has no Tactics (not this round's main)"
 names "$(J AetherionDungeons)" 'floors.yml' 'slot-spread-degrees' || need "the Dungeons jar's floors.yml has no tactics section"
+names "$(J AetherionDungeons)" 'floors.yml' 'ladder: {health-x: 5.2, hit-x: 6.3}' || need "the Dungeons jar's floors.yml has not Robb's ladder (2026-12-18)"
+names "$(J BossEngine)" 'de/aetherion/bossengine/combat/BossCurve.class' 'dungeon_sovereign' || need "the BossEngine jar has no BossCurve entry for the Sovereign"
 # the round's own files
 python3 -c 'import ast,sys; [ast.parse(open(p).read()) for p in sys.argv[1:]]' "$ST/surface.py" \
   || need "a bundle script is broken"
