@@ -54,7 +54,7 @@ final class FaunaRules {
             EntityType.PARROT, EntityType.TURTLE, EntityType.BEE));
 
     /**
-     * Never, whatever the file says. Robb (2026-12-18): "ICH WILL KEIN KAMEL SEHEN XD"; the llamas and the armadillo
+     * Never, whatever the file says (Robb, 2026-12-18: "ICH WILL KEIN KAMEL SEHEN XD"); the llamas and the armadillo
      * belong to the same deserts and badlands, and the island has none.
      */
     static final Set<EntityType> NEVER = Collections.unmodifiableSet(EnumSet.of(

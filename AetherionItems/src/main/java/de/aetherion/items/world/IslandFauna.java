@@ -135,7 +135,16 @@ public final class IslandFauna implements Listener {
         }
     }
 
-    /** {@code island-fauna} in config.yml; every key optional. */
+    /**
+     * {@code island-fauna} in config.yml; every key optional, none needed:
+     * <pre>
+     * island-fauna:
+     *   enabled: true           # false: no herds (the file is still read and logged)
+     *   hold-range: 0           # blocks from a player to a herd's home; 0 = the world's view distance, 48..128
+     *   sight-range: 48         # a spot nearer a player who looks its way counts as seen (animals' tracking range)
+     *   comeback-minutes: 3     # one that died anyway (the void, /kill) is replaced after this
+     * </pre>
+     */
     record Settings(boolean enabled, double holdRange, double sightRange, int comebackTicks) {
         static Settings read(ConfigurationSection section) {
             if (section == null) {
