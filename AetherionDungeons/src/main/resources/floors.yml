@@ -22,6 +22,38 @@ nameplate:
   lift: 0.25
   bar-cells: 12
 
+# How monsters move between their moves (2026-12-18, Robb: "die Gegner ein bisschen geiler machen"; run.mob.Tactics).
+# Ticks unless named otherwise. The run picks each monster's target (no vanilla targeting): an alarm first (a player
+# who hit it or a friend near it), the pack the weakest player within 10 blocks, everyone else the nearest.
+tactics:
+  enabled: true
+  think-ticks: 5
+  # melee kinds swing inside engage-range and let go again beyond disengage-range; on the way in they fan out round
+  # the target (slot-radius from it, slot-spread-degrees apart) instead of queueing on one line
+  engage-range: 3.0
+  disengage-range: 5.0
+  slot-radius: 2.4
+  slot-spread-degrees: 65
+  # a grunt whose blow landed steps back now and then before it comes again
+  backstep: {chance: 0.3, ticks: 15}
+  # melee kinds without a dash of their own: from min to max range a short crouch (red streak on the ground, windup)
+  # and a throw of the last metres; no hit of its own, the swing follows
+  rush: {min-range: 3.5, max-range: 6.5, windup: 10, push: 0.85, lift: 0.22, cooldown: 100, chance: 0.4}
+  # the pack circles at orbit, darts in for a bite (dart-ticks at most), peels off after it (retreat-ticks)
+  pack: {orbit: 4.5, orbit-min-ticks: 30, orbit-max-ticks: 70, dart-ticks: 40, retreat-ticks: 18, speed: 1.15}
+  # ranged kinds stay between near and far (keep is where they go), strafing and turning every strafe-ticks
+  ranged: {near: 5.0, far: 12.0, keep: 8.5, strafe-ticks: 40, speed: 1.15}
+  # casters the same, and when a friend of theirs stands close they stand behind it, seen from the target
+  caster: {near: 4.5, far: 11.0, keep: 7.5, behind: 3.0}
+  # ranged kinds, casters and the pack hop off a blade that hit them (once per cooldown)
+  dodge: {cooldown: 60, push: 0.6, lift: 0.32}
+  # a hit alarms every monster of the room within radius: they go for the attacker for ticks
+  alarm: {radius: 14.0, ticks: 100}
+  # a grunt, ranged kind or caster under health-share falls back to the nearest friend once
+  regroup: {health-share: 0.3, ticks: 50}
+  # stuck for ticks while it wants to move: it hops toward the target
+  stuck: {ticks: 30, push: 0.5, lift: 0.45}
+
 # The moves' numbers. Ticks unless named otherwise; power is in blows (1.0 = the kind's plain blow).
 moves:
   lunge:         {cooldown: 100, windup: 18, min-range: 3.0, max-range: 9.0, power: 1.4, speed: 1.1, dash-ticks: 9, reach: 1.6}

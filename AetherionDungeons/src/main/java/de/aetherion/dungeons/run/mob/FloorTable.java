@@ -28,6 +28,8 @@ public final class FloorTable {
     public final float plateViewRange;
     public final float plateLift;
     public final int plateCells;
+    /** How monsters move between their moves (floors.yml {@code tactics}). */
+    public final Tactics.Spec tactics;
     private final List<String> problems = new ArrayList<>();
     private final Map<String, String> german = new HashMap<>();
 
@@ -39,6 +41,7 @@ public final class FloorTable {
         plateViewRange = (float) root.getDouble("nameplate.view-range");
         plateLift = (float) root.getDouble("nameplate.lift");
         plateCells = Math.max(4, root.getInt("nameplate.bar-cells"));
+        tactics = Tactics.Spec.read(root);
         ConfigurationSection words = root.getConfigurationSection("german");
         if (words != null) {
             for (String english : words.getKeys(false)) {

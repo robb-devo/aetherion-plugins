@@ -46,6 +46,8 @@ import java.util.function.Consumer;
 public final class Monsters {
 
     private final MoveKit kit;
+    private final Tactics tactics;
+    private int age;
     private final NamespacedKey hpKey;
     private final NamespacedKey maxKey;
     private final Map<UUID, Monster> alive = new HashMap<>();
@@ -53,6 +55,7 @@ public final class Monsters {
 
     public Monsters(MoveKit kit) {
         this.kit = kit;
+        this.tactics = new Tactics(kit);
         this.hpKey = new NamespacedKey(kit.plugin, "dungeon_hp");
         this.maxKey = new NamespacedKey(kit.plugin, "dungeon_max_hp");
     }
@@ -130,6 +133,8 @@ public final class Monsters {
             if (thing) {
                 mob.setAI(false);
                 mob.setInvisible(true);
+            } else if (kit.table.tactics.on()) {
+                Tactics.tame(mob);
             }
         });
         Mob mob = (Mob) spawned;
@@ -235,6 +240,7 @@ public final class Monsters {
         if (!monster.alive() || damage <= 0.0) {
             return 0.0;
         }
+        tactics.hurt(monster, attacker, all(), age);
         double taken = damage * (1.0 - Math.max(0.0, Math.min(0.9, monster.hardened)));
         for (String id : monster.kind.moves()) {
             Move move = Moves.of(id);
@@ -343,8 +349,10 @@ public final class Monsters {
 
     /** Every tick. */
     public void tick(int age) {
+        this.age = age;
         List<Player> living = kit.host.living();
-        for (Monster monster : all()) {
+        List<Monster> everyone = all();
+        for (Monster monster : everyone) {
             if (!monster.alive()) {
                 died(monster, false);
                 continue;
@@ -352,19 +360,21 @@ public final class Monsters {
             if (monster.thing) {
                 continue;
             }
-            brain(monster, living, age);
+            brain(monster, living, everyone, age);
         }
         if (age % 10 == 0) {
             harden();
         }
     }
 
-    private void brain(Monster monster, List<Player> living, int age) {
-        if (age % 10 == 0 || monster.target == null || !living.contains(monster.target)) {
-            monster.target = nearest(monster, living);
-            if (monster.action == null) {
-                monster.mob.setTarget(monster.target);
-            }
+    /** The monster's plain blow landed on a player. */
+    public void struck(Monster monster) {
+        tactics.struck(monster, age);
+    }
+
+    private void brain(Monster monster, List<Player> living, List<Monster> everyone, int age) {
+        if ((age + monster.stagger) % 10 == 0 || monster.target == null || !living.contains(monster.target)) {
+            monster.target = tactics.choose(monster, living, age);
         }
         List<String> ids = monster.kind.moves();
         for (int i = 0; i < ids.size(); i++) {
@@ -393,6 +403,7 @@ public final class Monsters {
             return;
         }
         if (monster.target == null || ids.isEmpty() || age % 4 != 0) {
+            steer(monster, everyone, age);
             return;
         }
         double distance = monster.mob.getLocation().distance(monster.target.getLocation());
@@ -412,24 +423,18 @@ public final class Monsters {
                 return;
             }
         }
+        steer(monster, everyone, age);
     }
 
-    private Player nearest(Monster monster, List<Player> living) {
-        Player best = null;
-        double bestSq = Double.MAX_VALUE;
-        Location at = monster.mob.getLocation();
-        for (Player player : living) {
-            if (player.getWorld() != at.getWorld()) {
-                continue;
-            }
-            double sq = player.getLocation().distanceSquared(at);
-            if (sq < bestSq) {
-                bestSq = sq;
-                best = player;
-            }
+    private void steer(Monster monster, List<Monster> everyone, int age) {
+        try {
+            tactics.steer(monster, everyone, age);
+        } catch (RuntimeException e) {
+            // a thought that broke falls back to the plain chase
+            monster.mob.setTarget(monster.target);
         }
-        return best;
     }
+
 
     /** Monsters near a standing banner shrug off a share of every hit. */
     private void harden() {

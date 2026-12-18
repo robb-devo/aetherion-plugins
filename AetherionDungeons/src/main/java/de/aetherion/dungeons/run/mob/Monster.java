@@ -31,6 +31,21 @@ public final class Monster {
     public final Map<String, Object> notes = new HashMap<>();
     public boolean dead;
 
+    // what Tactics keeps on a monster between its thoughts
+    Player alarm;
+    int alarmUntil;
+    int dodgeAt;
+    int rushAt;
+    Tactics.Mode mode = Tactics.Mode.NONE;
+    int modeUntil;
+    int orbit = 1;
+    int strafeFlip;
+    int stuck;
+    org.bukkit.Location lastSpot;
+    boolean regrouped;
+    Monster friend;
+    final int stagger;
+
     public Monster(Mob mob, MonsterKind kind, int room, double health) {
         this.mob = mob;
         this.kind = kind;
@@ -38,6 +53,7 @@ public final class Monster {
         this.maxHealth = health;
         this.health = health;
         this.cooldown = new int[kind.moves().size()];
+        this.stagger = Math.floorMod(mob.getUniqueId().hashCode(), 20);
     }
 
     public boolean alive() {
