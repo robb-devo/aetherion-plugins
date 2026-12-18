@@ -518,8 +518,8 @@ def _room(w, cut, c0):
     _note(c0, "secret_core", mx, f + 1, mz, yaw=0.0, body=core_body, glow=15)
     import secret_props as SP
     _note(c0, "secret_core_ring", mx, f + 1, mz, yaw=0.0, up=SP.CORE_Y)
-    _note(c0, "secret_pod", x1 + 1.5, f + 1, z1 + 0.5, yaw=0.0, glow=11,
-          body=[(x1 + 1, f + y, z1) for y in (1, 2, 3)])
+    _note(c0, "secret_pod", x1 + 1.5, f + 1, z1 + 1.0, yaw=0.0, glow=11,
+          body=[(x1 + 1, f + y, z1 + 1) for y in (1, 2, 3)])
     _note(c0, "secret_terminal", x1 + 1.5, f + 1, z2 + 0.5, yaw=180.0, glow=10, body=[(x1 + 1, f + 1, z2)])
     _note(c0, "secret_porthole", x1 + 0.0, (WINDOW[2] + WINDOW[3]) // 2, (WINDOW[0] + WINDOW[1]) / 2.0 + 0.5,
           yaw=-90.0, up=0.5, flush=True)
@@ -528,8 +528,6 @@ def _room(w, cut, c0):
     for px in (mx - 1.0, mx + 2.0):                                      # the strips where floor meets wall
         _note(c0, "secret_strip", px, f + 1, z1 + 0.0, yaw=0.0, flush=True)
         _note(c0, "secret_strip", px, f + 1, z2 + 1.0, yaw=180.0, flush=True)
-    for pz in (z1 + 1.5, z2 - 0.5):
-        _note(c0, "secret_strip", x2 + 1.0, f + 1, pz, yaw=90.0, flush=True)
     # the cables from the plinth to the pod and to the terminal
     for (tx, tz) in ((x1 + 1.5, z1 + 1.4), (x1 + 1.5, z2 - 0.4)):
         sx, sz = mx - 0.9, mz + (-0.6 if tz < mz else 0.6)

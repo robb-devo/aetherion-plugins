@@ -1281,6 +1281,22 @@ def check_secret(d, rep):
              and math.dist((p["x"], p["y"], p["z"]), (mx, my, mz)) < 20]
     rep.add("secret", not near and not props, "light within 24 blocks of the mouth, things within 20: %d, %d" % (
         len(near), len(props)))
+    # the two pads by the room's door stay empty for what comes later: a floor, three cells of air, no thing
+    things = []
+    path = os.path.join(d.out, "props.json")
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as fh:
+            things = json.load(fh)["props"]
+    full = []
+    for (px1, py1, pz1, px2, py2, pz2) in m.get("pads", ()):
+        bad = [(x, y, z) for x in range(px1, px2 + 1) for z in range(pz1, pz2 + 1)
+               for y in range(py1, py2 + 1) if d.name(x, y, z) != "air"]
+        bad += [(x, py1 - 1, z) for x in range(px1, px2 + 1) for z in range(pz1, pz2 + 1) if d.free(x, py1 - 1, z)]
+        bad += [(e["x"], e["y"], e["z"]) for e in things if px1 - 0.25 <= e["x"] <= px2 + 1.25
+                and pz1 - 0.25 <= e["z"] <= pz2 + 1.25 and py1 - 1 <= e["y"] <= py2 + 1]
+        full += bad
+    rep.add("secret", not full and len(m.get("pads", ())) > 0, "the empty pads by the room's door: %d, %s" % (
+        len(m.get("pads", ())), "clear" if not full else "not clear at %s" % full[:6]))
     rep.add("secret", True, "the Hollow: mouth %d %d %d, room %d %d %d, %s blocks on its plan" % (
         mx, my, mz, m["room"][0], m["room"][1], m["room"][2], m.get("length")), must=False)
 
