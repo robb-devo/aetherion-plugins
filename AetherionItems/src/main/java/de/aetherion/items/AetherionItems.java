@@ -470,6 +470,8 @@ public class AetherionItems extends JavaPlugin {
                 getServer().getPluginManager().registerEvents(new de.aetherion.items.casino.CasinoCabinet(), this));
         startSafely("Casino roulette tables", () ->
                 getServer().getPluginManager().registerEvents(new de.aetherion.items.casino.RouletteCabinet(), this));
+        // Lucky Vince's machines where the island's island.json puts them (round islewalk); no file, no machines
+        startSafely("Island casino", () -> de.aetherion.items.casino.IslandCasino.start(this));
     }
 
     private void registerFarmStations() {

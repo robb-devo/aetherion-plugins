@@ -65,6 +65,11 @@ public final class RouletteCabinet implements Listener {
     private static final float BALL_Y_POCKET = 0.0425f;
     private static final float BALL_Y_TRACK = 0.005f;
     private static final float IDLE_SPEED = 0.017f;
+    /**
+     * The idle wheel moves one step in this many ticks and the client glides through it: fifteen displays sent
+     * every second tick were a lot of packets for a wheel nobody plays (round islewalk, the tables back on the island).
+     */
+    private static final int IDLE_EVERY = 10;
     private static final double WHEEL_Y = 0.845;
     private static final int HISTORY = 6;
     private static final Color BOARD_BG = Color.fromARGB(150, 8, 6, 10);
@@ -146,7 +151,7 @@ public final class RouletteCabinet implements Listener {
             player.sendMessage("§cNeed 1×2 air where it stands.");
             return;
         }
-        build(origin, front);
+        build(origin, front, null);
         Location at = origin.clone().add(0.5, 0.9, 0.5);
         player.playSound(at, Sound.BLOCK_ANVIL_PLACE, 0.35f, 1.2f);
         player.playSound(at, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.45f, 0.85f);
@@ -166,6 +171,12 @@ public final class RouletteCabinet implements Listener {
         event.setCancelled(true);
         Player player = event.getPlayer();
         if (isAnchor(player.getInventory().getItemInMainHand()) && player.isSneaking()) {
+            if (CasinoProps.islandSpot(event.getRightClicked()) != null) {
+                // the island's file puts it back at once: it is moved in island.json, not with the anchor
+                player.sendMessage("§7This table stands by the island's island.json (spot §f"
+                        + CasinoProps.islandSpot(event.getRightClicked()) + "§7).");
+                return;
+            }
             despawn(event.getRightClicked());
             player.playSound(player.getLocation(), Sound.BLOCK_STONE_BREAK, 0.7f, 0.8f);
             player.sendMessage("§ePacked up the roulette table.");
@@ -216,6 +227,14 @@ public final class RouletteCabinet implements Listener {
         return true;
     }
 
+    /** Drops a table from the registry (its pieces were taken away by {@link IslandCasino}). */
+    static void forget(String id) {
+        if (id != null) {
+            TABLES.remove(id);
+            SEATS.values().removeIf(id::equals);
+        }
+    }
+
     private static void removeTable(String id, Location near) {
         World world = near.getWorld();
         Table table = TABLES.remove(id);
@@ -241,7 +260,7 @@ public final class RouletteCabinet implements Listener {
         Entity closest = null;
         double best = 10.0;
         for (Entity entity : player.getNearbyEntities(10, 10, 10)) {
-            if (!isCabinet(entity)) {
+            if (!isCabinet(entity) || CasinoProps.islandSpot(entity) != null) {
                 continue;
             }
             double distance = entity.getLocation().distanceSquared(player.getLocation());
@@ -387,12 +406,13 @@ public final class RouletteCabinet implements Listener {
 
     // ── build ───────────────────────────────────────────────────────────────
 
-    private static void build(Location origin, BlockFace front) {
+    /** Builds a table at {@code origin} facing {@code front}; {@code machineId} null: a new one (the DEV anchor). */
+    static void build(Location origin, BlockFace front, String machineId) {
         World world = origin.getWorld();
         if (world == null) {
             return;
         }
-        String id = CasinoProps.newId();
+        String id = machineId != null ? machineId : CasinoProps.newId();
         float yaw = CasinoProps.yawOf(front);
 
         // Stand
@@ -510,7 +530,7 @@ public final class RouletteCabinet implements Listener {
 
     // ── registry ────────────────────────────────────────────────────────────
 
-    private static void register(Entity entity) {
+    static void register(Entity entity) {
         if (!isCabinet(entity)) {
             return;
         }
@@ -597,7 +617,7 @@ public final class RouletteCabinet implements Listener {
             }
         }
         for (int i = 0; i < origins.size(); i++) {
-            build(origins.get(i), fronts.get(i));
+            build(origins.get(i), fronts.get(i), null);
         }
     }
 
@@ -622,7 +642,7 @@ public final class RouletteCabinet implements Listener {
                 spinFrame(table, now);
             } else if (table.spinPending) {
                 landBall(table);
-            } else if (now % 2 == 0) {
+            } else if (now % IDLE_EVERY == 0) {
                 idleFrame(table);
             }
             if (now % 2 == 0) {
@@ -636,11 +656,11 @@ public final class RouletteCabinet implements Listener {
     }
 
     private static void idleFrame(Table table) {
-        table.wheelAngle = wrap(table.wheelAngle + IDLE_SPEED * 2);
-        turnWheel(table, 2);
+        table.wheelAngle = wrap(table.wheelAngle + IDLE_SPEED * IDLE_EVERY);
+        turnWheel(table, IDLE_EVERY);
         if (CasinoProps.entity(table.ball) instanceof Display ball) {
             CasinoProps.animate(ball, ballShape(POCKET_RADIUS, BALL_Y_POCKET,
-                    table.wheelAngle + pocketAngle(table.restPocket)), 2);
+                    table.wheelAngle + pocketAngle(table.restPocket)), IDLE_EVERY);
         }
     }
 
