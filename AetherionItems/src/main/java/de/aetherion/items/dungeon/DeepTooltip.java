@@ -188,7 +188,7 @@ public final class DeepTooltip {
         }
         List<String> lore = new ArrayList<>(meta.getLore());
         boolean had = lore.removeIf(ENTRY_NOTE::equals);
-        boolean wanted = Boolean.TRUE.equals(PLACE.get()) && levelled(itemId, type, stats);
+        boolean wanted = false; // no entry line any more: surface gear counts as it is in the Deep
         if (wanted) {
             lore.add(ENTRY_NOTE);
         }

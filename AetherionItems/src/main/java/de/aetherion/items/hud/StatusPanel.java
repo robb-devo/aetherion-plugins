@@ -177,25 +177,39 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
 
     @Override
     public void blank(Player player) {
-        // a spectator sees no HUD; on a film camera the film's frame stands round the picture
+        // a spectator sees no HUD (no bars, no radar); on a film camera the film's frame stands round the picture, and
+        // a ghost of the Deep still gets the death scroll, the place card, what is said and the revive bar
+        // (2026-12-18: the death screen never showed because this drew nothing for a spectator)
         int film = HudStage.filmAge(player);
-        if (film < 0) {
+        HudStage.Scroll scroll = HudStage.scroll(player);
+        HudStage.Caption caption = HudStage.caption(player);
+        HudStage.Banner banner = scroll != null ? null : HudStage.banner(player);
+        boolean focus = de.aetherion.core.api.HudFocus.current(player) != null;
+        if (film < 0 && scroll == null && caption == null && banner == null && !focus) {
             carrier.show(player, Component.empty());
             return;
         }
+        long tick = org.bukkit.Bukkit.getCurrentTick();
         HudPen pen = new HudPen();
-        ScreenArt.film(pen, film, -1);
-        // a film's lines: the caption over the lower shade (the HUD's own round redraws it while it writes itself)
-        HudStage.Caption caption = HudStage.caption(player);
-        boolean moving = caption != null && ScreenArt.caption(pen, caption.speaker(), caption.text(),
-                org.bukkit.Bukkit.getCurrentTick() - caption.since(), caption.ticks());
-        // a place named during a film (2026-12-05: the card was only drawn outside films, so "Anker Harbour" over
-        // the boat and "Morningbell" over the flight in never showed as a card at all)
-        HudStage.Banner banner = HudStage.banner(player);
-        if (banner != null && ScreenArt.banner(pen, banner.title(), banner.subtitle(),
-                org.bukkit.Bukkit.getCurrentTick() - banner.since(), banner.burst())) {
+        boolean moving = false;
+        if (film >= 0) {
+            ScreenArt.film(pen, film, -1);
+        }
+        if (scroll != null && ScreenArt.scroll(pen, scroll, (int) (tick - scroll.since()))) {
             moving = true;
         }
+        // a place named during a film (2026-12-05: the card was only drawn outside films, so "Anker Harbour" over
+        // the boat and "Morningbell" over the flight in never showed as a card at all)
+        if (banner != null && ScreenArt.banner(pen, banner.title(), banner.subtitle(),
+                (int) (tick - banner.since()), banner.burst())) {
+            moving = true;
+        }
+        // a film's lines: the caption over the lower shade (the HUD's own round redraws it while it writes itself)
+        if (caption != null && ScreenArt.caption(pen, caption.speaker(), caption.text(),
+                (int) (tick - caption.since()), caption.ticks())) {
+            moving = true;
+        }
+        HudSlots.focus(pen, player);
         carrier.show(player, pen.build());
         if (moving && gliding.add(player.getUniqueId())) {
             org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {

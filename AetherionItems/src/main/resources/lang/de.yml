@@ -1800,6 +1800,7 @@ patterns:
   - {en: "Trade value: {0} coins", de: "§8Handelswert: §6{0} Münzen"}
   - {en: "Type: {0}", de: "§8Typ: §f{0}"}
   - {en: "Infused: Dungeon Core {0}/{1}", de: "§dInfundiert: Dungeon-Kern §f{0}§8/{1}"}
+  - {en: "Dungeon Item · +{0}% in the Deep", de: "§6Dungeon-Item §8· §f+{0}% §7in der Tiefe"}
   - {en: "Unidentified overworld weapon.", de: "§7Unidentifiziert: Oberwelt-Waffe."}
   - {en: "Unidentified overworld helmet.", de: "§7Unidentifiziert: Oberwelt-Helm."}
   - {en: "Unidentified overworld chestplate.", de: "§7Unidentifiziert: Oberwelt-Brustplatte."}
