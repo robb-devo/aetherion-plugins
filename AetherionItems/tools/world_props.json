@@ -682,6 +682,11 @@
   "foot": 0,
   "lights": []
  },
+ "crane_head": {
+  "cmd": 9600,
+  "foot": 0,
+  "lights": []
+ },
  "crane_rope": {
   "cmd": 9536,
   "foot": 0,

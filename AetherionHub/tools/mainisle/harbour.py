@@ -63,6 +63,8 @@ PLOTS = {
 PARTY = []                                      # neighbours that share a wall (west one first)
 MARKET = (-4, -294, 17, -270)                   # the harbour market, where two warehouses and their yards stood
 BOATHOUSE = (95, -312, 103, -303)               # on piles over the water before the warehouse
+CRANE_HOLD_DZ = -7.0                            # the crane's hook takes the cog's crates this far out from the gable
+CRANE_LANDING = (72, 91)                        # the quay's x where the crane sets them down and its passage: no heaps
 # the market's three keepers (their live NPCs: QuestNPCRegistry), each two cells before her stall, facing as it does;
 # the stalls stand round the well in a U open to the quay: (npc, stall kind, stall x, z, facing, wares note, x, z)
 STALLS = (("stall_crumb", "stall_bakery", -2, -285, "east", "breadwares", -2, -288),
@@ -507,7 +509,8 @@ def shed(w, t, lot):
 
 def crane(w, t, lot):
     """The Great Crane: a gate of stone across the quay, a timber house above it that steps out over the water,
-    the jib under its gable. Carts pass through; the load goes up from the lighter below."""
+    its crane's slewing head on the north gable's peak. Carts pass through; the load goes up from the lighter below
+    and the cog's hold and comes down on the quay west of the house (scenes.py "cog")."""
     c = lot.canvas(w, t.y)
     W, D = lot.w, lot.d                     # 11 x 8: local z = D - 1 is the quay's edge, beyond it the water
     G, ST = 7, 5
@@ -529,24 +532,15 @@ def crane(w, t, lot):
             c.set(x, 5, z, "air")
         for z in (3, D - 3):
             c.set(x, 6, z, slab("stone_brick", top=True))
-    # the jib: two beams out of the gable, tied and strutted, the chain and its hook over the water
-    top = b.fy(4)
-    mx = W // 2
-    zf = D - 1 + 2                                                      # the jettied gable's face
-    for x in (mx - 1, mx + 1):
-        for z in range(zf - 2, zf + 7):
-            c.set(x, top + 2, z, "dark_oak_log[axis=z]")
-        c.set(x, top + 1, zf + 1, stair("dark_oak", "north", top=True))
-        c.set(x, top + 1, zf + 2, slab("dark_oak", top=True))
-    for z in (zf + 3, zf + 6):
-        c.set(mx, top + 2, z, "dark_oak_log[axis=x]")
-    for z in range(zf + 1, zf + 6):                                     # a little roof over the wheel's rope
-        c.set(mx, top + 3, z, slab("deepslate_tile"))
-        for x in (mx - 1, mx + 1):
-            c.set(x, top + 3, z, slab("deepslate_tile")) if z < zf + 4 else None
-    # no chain of blocks from the jib (round islelife): the scene "cog" hangs its own rope and hook there and swings
-    # the crates out of the cog's hold (scenes.py, SCENES.md)
-    kit.note(c, "cargo", mx, 6, zf + 5, hook=True)
+    # the crane's head (round islewalk; Robb, 2026-12-18: the rope swung sideways "by magic", he wants a crane that
+    # really turns, on the house's roof or its ledge): the fixed jib under the gable is gone. A slewing head stands on
+    # the north gable's peak, a prop (walk_props.crane_head) the scene "cog" turns between the cog's hold and the
+    # quay; its hook hangs straight down from the sheave (scenes.py, SCENES.md). At rest it looks over the berth.
+    mx, gz = W // 2, D                                                  # the ridge's line; the gable wall's row
+    ry = b.fy(4)
+    while c.name(mx, ry + 1, gz) != "air" and ry < b.fy(4) + 24:
+        ry += 1
+    kit.note(c, "cranehead", mx, ry, gz, hold_dz=CRANE_HOLD_DZ)
     kit.note(c, "stage", -3, 1, 3, name="crane_hand", facing="west")
     kit.lamp(c, 0, 4, 1, "wall", back="east")
     kit.lamp(c, W - 1, 4, 1, "wall", back="west")
@@ -842,6 +836,8 @@ def dressing(w, c0, log=print):
             continue
         if SLIP_X[0] - 3 <= x <= SLIP_X[1] + 2:                          # the slip (the scene's boat slides off it)
             continue
+        if CRANE_LANDING[0] - 2 <= x <= CRANE_LANDING[1]:                # the crane's landing and its gate's passage
+            continue
         for (key, dx, dz) in heaps[k % len(heaps)]:
             if streetlife.apart(w, x + dx, -300 + dz, 1):
                 kit.note(c0, key, x + dx, Y + 1, -300 + dz, face="north", optional=True)
@@ -897,7 +893,7 @@ def boats(w, c0):
     for (x, z, face, turn) in ((10, -305, "east", 4), (60, -305, "west", -6), (110, -305, "east", 8),
                                (-43, -309, "north", 6), (-35, -308, "south", -4)):
         kit.note(c0, "mooredboat", x, SEA + 1, z, face=face, turn=turn)
-    kit.note(c0, "lighter", 85, SEA + 1, -308, face="east")
+    kit.note(c0, "lighter", 83, SEA + 1, -310, face="east")              # under the crane's hook at rest
 
 
 # ------------------------------------------------------------------------------------------------ the build

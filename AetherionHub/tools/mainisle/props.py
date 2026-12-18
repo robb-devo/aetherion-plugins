@@ -14,11 +14,18 @@ Offsets are in the model's own frame, as in the Morningbell toolkit's decor.py: 
 model's +z, which looks along the note's `face`.
 """
 import math
+import os
+import sys
 
 import land  # noqa: F401  (sets the toolkit path)
 import decor
 import kit
 import plan as P
+
+ITEMS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "AetherionItems",
+                                      "tools"))
+if ITEMS not in sys.path:
+    sys.path.append(ITEMS)
 
 FREE = set(kit.STANDS_IN)
 CROPS = {"wheat", "carrots", "potatoes", "beetroots"}
@@ -29,7 +36,7 @@ OPP = kit.OPP
 ROAD_THINGS = {"minecart", "tipcart", "bridgename", "padsign", "kings_tomb", "rowboat", "mooredboat", "lighter"}
 # whose box rightly reaches into blocks: a blade in its log, a wheel on its axle, a slanting bar, a lamp on its post
 IN_BLOCKS = {"pitsaw", "kibble", "hoist", "cargo", "lamp", "signpost", "windsails", "waterwheel", "sheave", "bell",
-             "pump", "tollbar", "wallmap", "kings_tomb"}
+             "pump", "tollbar", "wallmap", "kings_tomb", "cranehead"}
 WALL_KEYS = {"sign", "banner", "crest", "shield", "antlers", "pickrack", "plaque", "inscription", "tollboard", "hoist",
              "wallmap", "awning"}
 
@@ -353,7 +360,7 @@ DEST = {
     "Whisper Cape": ("cape", (-312, -424)), "Moss's Glade": ("glade", (-290, -311)),
     "Mirror Mere": ("mere", (252, -132)), "Bloomfield": ("bloomfield", (196, -340)),
     "Eastwood": ("eastwood", (215, -195)), "The Greenwell": ("greenwell", (-336, 58)),
-    "The Sedge": ("sedge", (-211, 227)), "The Colosseum": ("colosseum", (60, 196)),
+    "Heronmere": ("sedge", (-211, 227)), "The Colosseum": ("colosseum", (60, 196)),
     "mine": ("southridge", (92, 122)), "leap": None, "lullvane": ("lullvane", (19, -160)),
     "mill": ("mill", (-232, 106)),
     # the city's lettered boards (ways.py): the Deepgate under the Scholars' Hall, the harbour, the Colosseum's foot
@@ -546,7 +553,7 @@ SIMPLE = {
     # the wilds
     "trollbones": ("troll_bones", 1.4, "floor", {}),
     "tollbox": ("toll_box", 1.1, "floor", dict(post=1)),
-    "tollbar": ("toll_bar", 1.0, "floor", dict(post=1)),
+    "tollbar": ("toll_bar", 1.3, "floor", {}),          # its posts' chains are the toll's own (wilds.toll)
     "roadtools": ("road_tools", 1.1, "floor", {}),
     "eeltraps": ("eel_trap", 1.1, "floor", {}),
     "scarecrow": ("scarecrow", 1.0, "floor", {}),
@@ -951,6 +958,31 @@ class Placer:
             return self.done("cargo")
         return self.simple(n, "cargo", 1.25, "floor", dict(body=((0, 0, 0),)))
 
+    def cranehead(self, n):
+        """The Great Crane's slewing head (walk_props.crane_head, round islewalk) on the crane house's north gable: its
+        post's foot on the ridge's top, at rest looking over the berth (the cog's hatch HOLD_DZ blocks out from the
+        gable, west of the post, where the hook takes her crates). The entry keeps the post's foot ("pivot") and the
+        rest yaw for scenes.py, whose scene "cog" turns the head and takes this prop."""
+        import walk_props as WP
+        w = self.w
+        x, y, z = n["x"], n["y"], n["z"]
+        st = w.get(x, y, z)
+        top = y + (0.5 if "_slab" in st and "type=top" not in st and "type=double" not in st else 1.0)
+        px, py, pz = x + 0.5, top + 0.05, z + 0.5
+        r = WP.CRANE_REACH
+        dz = float(n.get("hold_dz", -7.0))
+        dx = -math.sqrt(max(0.0, r * r - dz * dz))                     # the berth lies west of the post
+        rest = round(math.degrees(math.atan2(-dx, dz)), 2)
+        (cx, cy, cz), s = WP.SHAPES["crane_head"]
+        a = math.radians(rest)
+        fx, fz = px - math.sin(a) * cz, pz + math.cos(a) * cz            # the model's middle, out along the jib
+        e = put(w, "crane_head", fx, y, fz, yaw=rest, scale=s, up=(py + cy) - y - 8.0 / 16.0 * s, src="cranehead")
+        e["pivot"] = [px, round(py, 3), pz]
+        e["rest"] = rest
+        e["hold"] = [round(px + dx, 3), round(pz + dz, 3)]
+        e["view"] = FAR
+        self.done("cranehead")
+
     def kibble(self, n):
         w = self.w
         x, y, z = n["x"], n["y"], n["z"]
@@ -1284,6 +1316,8 @@ class Placer:
             return self.hoist(n)
         if k == "cargo":
             return self.cargo(n)
+        if k == "cranehead":
+            return self.cranehead(n)
         if k == "kibble":
             return self.kibble(n)
         if k == "cage":
