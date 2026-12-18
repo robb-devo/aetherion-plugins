@@ -1,6 +1,4 @@
-package de.aetherion.items.command;
-
-import de.aetherion.items.social.PartyService;
+package de.aetherion.core.social;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -13,6 +11,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 
+/**
+ * {@code /party}: one party for the whole network (Core's {@link PartyBook}); Items registers it on the game servers,
+ * Core itself on the hub (2026-12-18, Robb: "einfach netzwerk weit connected"). {@code add} is {@code invite}; the
+ * names offered are friends online anywhere first, then everyone else online in the network.
+ */
 public final class PartyCommand implements CommandExecutor, TabCompleter {
 
     private final PartyService parties;
@@ -33,7 +36,7 @@ public final class PartyCommand implements CommandExecutor, TabCompleter {
         }
         String action = args[0].toLowerCase(Locale.ROOT);
         switch (action) {
-            case "invite" -> {
+            case "invite", "add" -> {
                 if (args.length < 2) {
                     player.sendMessage("§e/party invite <player>");
                     return true;
@@ -84,7 +87,7 @@ public final class PartyCommand implements CommandExecutor, TabCompleter {
     }
 
     private void usage(Player player) {
-        player.sendMessage("§e/party invite <player> §7- invite, max 4");
+        player.sendMessage("§e/party invite <player> §7- invite, max 4 §8(or /party add)");
         player.sendMessage("§e/party accept §7- take an invite");
         player.sendMessage("§e/party deny §7- skip it");
         player.sendMessage("§e/party leave §7- walk away");
@@ -92,6 +95,25 @@ public final class PartyCommand implements CommandExecutor, TabCompleter {
         player.sendMessage("§e/party disband §7- leader only");
         player.sendMessage("§e/party list §7- who is in");
         player.sendMessage("§8Dungeon starts pull the whole party.");
+    }
+
+    /** Friends online anywhere first (Robb: "freunde, werden auch gern ... vorgeschlagen"), then the rest of the network. */
+    static List<String> inviteNames(Player player, String prefix) {
+        PartyBook.Party party = PartyBook.of(player.getUniqueId());
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        java.util.List<String> everyone = new java.util.ArrayList<>(FriendCommands.onlineFriends(player));
+        everyone.addAll(Presence.onlineNames());
+        for (String name : everyone) {
+            if (name == null || name.equalsIgnoreCase(player.getName())
+                    || !name.toLowerCase(Locale.ROOT).startsWith(prefix)) {
+                continue;
+            }
+            if (party != null && party.members.stream().anyMatch(id -> name.equalsIgnoreCase(party.nameOf(id)))) {
+                continue;
+            }
+            out.add(name);
+        }
+        return List.copyOf(out);
     }
 
     private Player findPlayer(String name) {
@@ -117,16 +139,24 @@ public final class PartyCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
             String prefix = args[0].toLowerCase(Locale.ROOT);
-            return Stream.of("invite", "accept", "deny", "leave", "kick", "disband", "list", "help")
+            return Stream.of("invite", "add", "accept", "deny", "leave", "kick", "disband", "list", "help")
                     .filter(option -> option.startsWith(prefix))
                     .toList();
         }
-        if (args.length == 2 && (args[0].equalsIgnoreCase("invite") || args[0].equalsIgnoreCase("kick"))) {
+        if (args.length == 2 && sender instanceof Player player) {
             String prefix = args[1].toLowerCase(Locale.ROOT);
-            return Bukkit.getOnlinePlayers().stream()
-                    .map(Player::getName)
-                    .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(prefix))
-                    .toList();
+            String sub = args[0].toLowerCase(Locale.ROOT);
+            if (sub.equals("kick")) {
+                PartyBook.Party party = parties.partyOf(player);
+                if (party == null) {
+                    return List.of();
+                }
+                return party.members.stream().filter(id -> !id.equals(player.getUniqueId())).map(party::nameOf)
+                        .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(prefix)).toList();
+            }
+            if (sub.equals("invite") || sub.equals("add")) {
+                return inviteNames(player, prefix);
+            }
         }
         return List.of();
     }

@@ -53,7 +53,7 @@ public final class Mailbox {
         }
         Player here = Bukkit.getPlayer(to);
         if (here != null && here.isOnline()) {
-            here.sendMessage(line);
+            hand(here, line);
             return;
         }
         File folder = dir;
@@ -70,6 +70,61 @@ public final class Mailbox {
                     java.nio.file.StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException | RuntimeException ignored) {
             tmp.delete();
+        }
+    }
+
+    /** Marks a note (a card under the compass, in the reader's language) instead of a chat line. */
+    static final String NOTE = "\u0001note\n";
+
+    /**
+     * A note under the compass for a player, here or on another server (a friend request, its answer): a title and a
+     * line, each in both languages; the reader's server picks theirs.
+     */
+    public static void note(UUID to, String titleEn, String titleDe, String lineEn, String lineDe) {
+        if (to == null) {
+            return;
+        }
+        String body = NOTE + clean(titleEn) + "\n" + clean(titleDe) + "\n" + clean(lineEn) + "\n" + clean(lineDe);
+        Player here = Bukkit.getPlayer(to);
+        if (here != null && here.isOnline()) {
+            hand(here, body);
+            return;
+        }
+        send(to, body);
+    }
+
+    private static String clean(String text) {
+        return text == null ? "" : text.replace('\n', ' ');
+    }
+
+    /** One line or note handed to a player on this server. */
+    static void hand(Player player, String text) {
+        if (!text.startsWith(NOTE)) {
+            player.sendMessage(text);
+            return;
+        }
+        String[] parts = text.substring(NOTE.length()).split("\n", -1);
+        boolean german = false;
+        de.aetherion.core.api.LangAccess lang = de.aetherion.core.api.AetherServices.lang();
+        try {
+            german = lang != null && lang.german(player);
+        } catch (RuntimeException ignored) {
+            // English then
+        }
+        String title = parts.length > (german ? 1 : 0) ? parts[german ? 1 : 0] : "";
+        String line = parts.length > (german ? 3 : 2) ? parts[german ? 3 : 2] : "";
+        boolean shown = false;
+        try {
+            shown = de.aetherion.core.api.HudNotes.whisper(player, de.aetherion.core.api.BarChrome.Icon.ARROW,
+                    net.kyori.adventure.text.Component.text(title, net.kyori.adventure.text.format.NamedTextColor.WHITE),
+                    net.kyori.adventure.text.format.NamedTextColor.GRAY,
+                    line.isEmpty() ? List.of() : List.of(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
+                            .legacySection().deserialize(line)), 160);
+        } catch (RuntimeException | LinkageError ignored) {
+            // no notes here: the line below
+        }
+        if (!shown) {
+            player.sendMessage("§7" + title + (line.isEmpty() ? "" : " §8· §7" + line));
         }
     }
 
@@ -103,7 +158,7 @@ public final class Mailbox {
                 Bukkit.getScheduler().runTask(core, () -> {
                     Player who = Bukkit.getPlayer(id);
                     if (who != null) {
-                        lines.forEach(who::sendMessage);
+                        lines.forEach(line -> hand(who, line));
                     }
                 });
             }

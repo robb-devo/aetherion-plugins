@@ -58,9 +58,11 @@ public final class MainCommandRouter implements Listener {
      */
     private static final List<String> DEFAULT_FORCE_MAIN = List.of(
             "bazaar", "bz", "aetherbazaar", "ah", "auction", "auctionhouse", "aetherah");
-    /** From the hub only: island commands go to mmo-r first, whose island link carries on to the isles. */
-    private static final List<String> HUB_ISLANDS = List.of(
-            "island", "is", "insel", "guild", "g", "gilde", "friend", "friends", "freund", "freunde");
+    /**
+     * From the hub only: island commands go to mmo-r first, whose island link carries on to the isles. Not /friend:
+     * the hub answers it itself since 2026-12-18 (Core's IslandLink).
+     */
+    private static final List<String> HUB_ISLANDS = List.of("island", "is", "insel", "guild", "g", "gilde");
     private static final Set<String> FOREIGN_OWNERS = Set.of("AetherionHub", "AetherionDungeons");
     /**
      * Plugins whose own labels are never taken where they run: the tutorial answers {@code /tutorial} itself on the
