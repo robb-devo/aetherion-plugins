@@ -45,7 +45,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * stark ... und vielleicht noch irgendwie einen coolen Skill").
  *
  * <ul>
- *   <li><b>Pounce</b>: every two seconds she leaps at what her owner is fighting (the foe they last hit, or a foe
+ *   <li><b>Pounce</b>: every 15 seconds she leaps at what her owner is fighting (the foe they last hit, or a foe
  *   close by that has them as its target) and swipes it: a small hit, 2 plus 0.03 per pet level.</li>
  *   <li><b>Nine Lives</b>: once every ten minutes a hit from a foe that would kill her owner leaves them at 30 % of
  *   their health instead. Like Second Chance, never against a fall, the void or a kill command (falls stay
@@ -56,7 +56,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class NekoSkill implements Listener {
 
-    private static final long POUNCE_EVERY = 40L;
+    private static final long POUNCE_EVERY = 300L; // once every 15 s (Robb 2026-12-18: every 2 s was too much)
     private static final long FIGHT_MEMORY = 200L;
     private static final double REACH = 8.0;
     private static final double NEAR = 5.0;
