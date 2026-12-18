@@ -772,7 +772,7 @@ lobby. Hub and Fishing left mmo-d on 10-20 (jars in `plugins.bak-pre-mmod-cleanu
 there Dungeons registers `/spawn` and `/hub` itself and sends players back to the main world. StressBots left mmo-r and mmo-d on 10-19 (jar in the ship backup, data folder kept).
 Old Farming left mmo-d on 10-19 (it piled ~283k ambient mobs into one chunk).
 
-## The Stash replaces the sacks (2026-12-15, cloud session, branch `claude/stash`, NOT live)
+## The Stash replaces the sacks (2026-12-15, cloud session, PR #461 merged 40bcfffe, LIVE round `curvestash`)
 
 Robb 2026-12-15: the backpacks (Hypixel-like sacks) go; in their place a Stash in the Journal under Storage, laid
 out like the skill pages (every category, click one, a page of its resources), led to by the red thread on mmo-r,
@@ -6039,7 +6039,7 @@ in the repository). Second pass the same day: Fable runs at effort xhigh, builds
 map with strict areas, a block audit for anything out of place, the felling rule for trees, props reused or redone);
 tale chests are dropped.
 
-## The combat curve (2026-12-15, cloud session, branch `claude/combat-curve`, NOT merged, NOT live)
+## The combat curve (2026-12-15, cloud session, PR #462 merged f0398627, LIVE round `curvestash`)
 
 Robb after the Dixtroy run: the Hollow Sun's set without boosters made the Hollow Sun easy, yet the cheapest armour
 with a few boosters beat its numbers. The whole curve, its numbers and the calculator: [COMBAT_CURVE.md](COMBAT_CURVE.md).
@@ -6058,9 +6058,19 @@ with a few boosters beat its numbers. The whole curve, its numbers and the calcu
 - A booster only fits where it raises something (Lapis on Simple armour, no Health: refused, not in the tooltip's
   "Fits" line, not on Ansel's shelf on Morningbell). The tutorial's first Oak booster on the Simple Sword: Crit Damage
   38 -> 39.4 (was 42.5).
-- **Deploy (on Robb's typed go):** Items on the six MMO backends, BossEngine on hub, mmo-t, mmo-r, mmo-d, mmo-c,
-  Tutorial where it is loaded, then restart them; no pack change. Before it, check the live `plugins/BossEngine/config.yml` for `damage.reference-health`
-  or `curve.health` lines (they would override the code values).
+- **Overrides:** `curve.health.<id>` and `damage.reference-health.<id>` in the live `plugins/BossEngine/config.yml`
+  would beat the code values; at the round's starts every BossEngine logged the code values (no override live).
+- **LIVE 2026-12-15 17:28-17:35 CET, round `curvestash`, all seven OK** (Robb's typed go 17:20 CET; #460, #461 and
+  #462 merged as one round, main `f0398627` = the joint trial that passed the full reactor tests). Jars only, all 17
+  from `f0398627` (Core `a26da37d`, Items `4ba3ee8b`, Quests `5a9bd659`, BossEngine `51e23974`, Tutorial `1383b682`),
+  no pack. Nobody online, only the known Essentials line. Proofs at start: Items "Stash: the old sack data is gone"
+  and "Stash on: 5 categories, 138 resources" on the six MMO backends; BossEngine "[Proof] Boss curve" (Hollow Sun
+  70,000) and "[Proof] Boss damage" on hub, mmo-t/r/d/c. The same round carried #460 (Items `MobZoneService`: a
+  Borderlands monster within 64 blocks of a player or hunting one is never tidied away, the zone stays alive while
+  a player is on the land, spider weight 3 -> 7). Bundle `deploy/curvestash` on branch `claude/curvestash-deploy`
+  (never merged; expected surface misses = the 20 old sack classes; a stop waits out 23:52-00:01 so a boot never
+  runs across Paper's midnight log turn). Rollback only on Robb's word: `staging/curvestash/rollback.sh --server
+  <alias> | --all`. Not seen in-game.
 
 ## The new main island (2026-12-16; built in the cloud, wired in on the PC, round `mainisle`)
 
