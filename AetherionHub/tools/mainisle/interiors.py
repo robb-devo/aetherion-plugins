@@ -1011,7 +1011,7 @@ def furnish(w, g, log=print):
     budget = Budget(w)
     signs = {(n["x"], n["z"]): n.get("text") for n in notes if n.get("key") == "sign"}
     held = [(n["x"], n["y"], n["z"], n.get("key")) for n in notes if n.get("key") not in PR.MARKERS
-            and n.get("key") != "sign"]
+            and n.get("key") not in PR.UP_HIGH]
     held += [(m["x"], m["y"], m["z"], "lamp") for m in getattr(w, "lamps", [])]
     jobs = [Job(w, rec, signs, held, stages) for rec in recs]
     for job in jobs:

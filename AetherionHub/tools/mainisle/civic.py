@@ -210,8 +210,55 @@ def casino(w, t, lot):
             c.set(x, y, z, ("stripped_dark_oak_log[axis=%s]" % ("z" if y in (2, 10) else "y")) if frame
                   else "calcite")
     kit.note(c, "wallmap", x + 1, 3, z0 + 1, facing="east", size=7)
+    dress_casino(w, c, W, xa, xb, zf, mid)
     kit.note(c, "stage", mid, 1, D + 2, name="vince", facing="south")
     return b
+
+
+SLOT_BANKS = (3, 4, 5, 21, 22, 23)     # x of the slot cabinets on the back wall (its windows are at 2, 10, 11, 20)
+ROULETTES = ((6, 8), (20, 8))          # (x, z) of the roulette tables, in the gables' bays
+
+
+def dress_casino(w, c, W, xa, xb, zf, mid):
+    """Lucky Vince's dressed as what it is (2026-12-18, Robb on the walk: "das haus, das soll ein casino sein. er is
+    ein casino inhaber xD ... das darf richtig heftig edel sein"). Out front a red carpet from the hall through the
+    porch into the court between two velvet ropes, each from a porch post to a gilded lamp of three lanterns; the
+    house's name in gold over the door, an urn of clipped box and a gilded sconce each side of it, the house's banner
+    on each gable's middle post. Inside a red carpet bordered in black from wall to wall, gilded sconces, and the
+    places of the house's machines: two banks of three slot cabinets on the back wall between its windows, a roulette
+    table in each gable's bay. The Items plugin sets those from island.json's casino marks (w.marks["casino"]); their
+    cells stay bare floor with two cells of air."""
+    machines = [("slots_%d" % (i + 1), "slots", x, 1) for i, x in enumerate(SLOT_BANKS)]
+    machines += [("roulette_%d" % (i + 1), "roulette", x, z) for i, (x, z) in enumerate(ROULETTES)]
+    bare = {(x, z) for (_, _, x, z) in machines}
+    hall = {(x, z) for x in range(1, W - 1) for z in range(1, zf + 1)
+            if c.name(x, 1, z) == "air" and c.name(x, 2, z) == "air" and c.name(x, 0, z) != "air"}
+    for (x, z) in sorted(hall - bare):
+        door = mid - 1 <= x <= mid + 1 and z == zf                       # the runner goes on through the door
+        edge = any((x + dx, z + dz) not in hall for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        c.set(x, 1, z, "black_carpet" if edge and not door else "red_carpet")
+    for z in range(zf + 1, zf + 5):                                       # the porch and two cells of the court
+        for x in range(mid - 1, mid + 2):
+            if c.name(x, 1, z) == "air" and c.name(x, 0, z) != "air":
+                c.set(x, 1, z, "red_carpet")
+    kit.note(c, "marquee", mid, 5, zf + 1, face="south")
+    for x in (xa, xb):
+        kit.note(c, "planter", x, 1, zf + 1, face="south")
+        kit.note(c, "sconce", x, 3, zf + 1, face="south")
+        kit.note(c, "sconce", x, 3, zf - 1, face="north")                # the same inside
+        kit.note(c, "velvet", x, 1, zf + 3, face="west")                 # from the porch post out (+x: the front)
+        kit.note(c, "casinolamp", x, 1, zf + 4, face="south")
+    for x in (6, W - 7):
+        kit.note(c, "casinobanner", x, 9, zf + 3, face="south")          # on the jettied gable's middle post
+    for x in (7, mid, W - 6):
+        kit.note(c, "sconce", x, 3, 1, face="south")                     # the back wall, between its windows
+    marks = []
+    for (mid_, kind, x, z) in machines:
+        assert (x, z) in hall, "casino: no floor and room for %s at %d/%d" % (mid_, x, z)
+        kit.note(c, kind, x, 1, z, face="south")
+        wx, wy, wz = c.at(x, 1, z)
+        marks.append({"id": mid_, "kind": kind, "cell": [wx, wy, wz], "facing": kit.turn_dir("south", c.rot)})
+    w.marks["casino"] = marks
 
 
 SCHOOL = kit.Style("school", ASHLAR, "polished_tuff", "stripped_dark_oak", kit.WHITE,

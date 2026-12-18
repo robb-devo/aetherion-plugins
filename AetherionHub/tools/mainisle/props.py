@@ -38,13 +38,18 @@ ROAD_THINGS = {"minecart", "tipcart", "bridgename", "padsign", "kings_tomb", "ro
                "tollbar"}
 # whose box rightly reaches into blocks: a blade in its log, a wheel on its axle, a slanting bar, a lamp on its post
 IN_BLOCKS = {"pitsaw", "kibble", "hoist", "cargo", "lamp", "signpost", "windsails", "waterwheel", "sheave", "bell",
-             "pump", "tollbar", "wallmap", "kings_tomb", "cranehead"}
+             "pump", "tollbar", "wallmap", "kings_tomb", "cranehead", "velvet"}
 WALL_KEYS = {"sign", "banner", "crest", "shield", "antlers", "pickrack", "plaque", "inscription", "tollboard", "hoist",
-             "wallmap", "awning"}
+             "wallmap", "awning", "marquee", "sconce", "casinobanner"}
 
 # notes that are places, not things
 MARKERS = {"door", "stage", "memory", "padring", "horse", "stable", "curio", "paintstone", "trollprint", "deepgate",
            "crew"}
+# the places of Lucky Vince's machines (civic.dress_casino): the Items plugin sets the slot cabinets and roulette
+# tables there from island.json's casino marks; the notes only keep the room's furniture off them
+MACHINES = {"slots", "roulette"}
+# what hangs on a wall above a head: a room's furniture may stand under it (interiors keeps no floor free for it)
+UP_HIGH = {"sign", "sconce", "marquee", "casinobanner"}
 
 # two sit on a bench, one on the Proctor's chair: (right, front) of the model's middle at scale 1
 decor.SEATS.update({"town_bench": ((-0.47, 0.0), (0.47, 0.0)), "stone_bench": ((-0.47, 0.0), (0.47, 0.0)),
@@ -105,7 +110,7 @@ NOT_FULL = FREE | CROPS | {"water", "barrier", "chain", "light", "ladder", "rail
 # sawyers' tally desk, set down a block too low onto the water when its note's floor was the pond)
 WET_FLOORS = {"water", "lava", "bubble_column", "seagrass", "tall_seagrass", "kelp", "kelp_plant"}
 # what may cross other things' boxes: lines strung over a street, ropes, the boats' mooring lines
-CROSSING = {"bunting", "laundry", "line", "rope", "ropes", "garland"}
+CROSSING = {"bunting", "laundry", "line", "rope", "ropes", "garland", "velvet"}
 RAILS = {"rail", "powered_rail", "detector_rail", "activator_rail"}
 SEATS = {"bench", "stonebench", "treebench", "seat", "chair", "stool"}
 
@@ -612,6 +617,13 @@ SIMPLE = {
     "tackwares": ("wares_tack", 1.0, "floor", dict(body=((0, 0, 0),))),
     "aletable": ("ale_table", 1.0, "floor", dict(body=((0, 0, 0),))),
     "oarrack": ("oar_rack", 1.0, "wall", {}),
+    # Lucky Vince's (civic.dress_casino, round islewalk)
+    "marquee": ("casino_marquee", 1.0, "wall", dict(glow=12)),
+    "casinolamp": ("casino_lamp", 1.0, "floor", dict(glow=15, post=2)),
+    "velvet": ("velvet_post", 1.0, "floor", {}),       # its post one cell back, its rope to the cell before it
+    "planter": ("casino_planter", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "sconce": ("gold_sconce", 1.0, "wall", dict(glow=11)),
+    "casinobanner": ("casino_banner", 1.0, "wall", {}),
 }
 # boats on the water: (model, scale, her waterline in the model's px). The note is the cell over the water at her
 # middle; "face" is where her bow points, "turn" a few degrees more.
@@ -1299,7 +1311,7 @@ class Placer:
 
     def place(self, n):
         k = n["key"]
-        if k in MARKERS:
+        if k in MARKERS or k in MACHINES:
             return
         if k in ("bench", "stonebench", "treebench"):
             return self.bench(n)
@@ -1558,7 +1570,7 @@ class Rules:
                     # one standing in the other's footprint (a thin lamp inside a signpost's spread of boards)
                     ab = max(1e-6, (b[3] - b[0]) * (b[5] - b[2]))
                     ao = max(1e-6, (ob[3] - ob[0]) * (ob[5] - ob[2]))
-                    if ix * iz > 0.5 * min(ab, ao) and iy > 0.25:
+                    if ix * iz > 0.5 * min(ab, ao) and iy - 0.4 > 0.25:          # 0.4: the boxes' margins
                         return o
         return None
 
