@@ -96,10 +96,11 @@ class Cutter:
         self.w = w
         self.left = {}
         self.cut = set()                                                 # every cell made open, for the record
+        self.mine = set()                                                # every block the Hollow laid (it may cut them)
 
     def ok(self, x, y, z):
         n = self.w.name(x, y, z)
-        if n in CUT_OK or n.split("[")[0] in CUT_OK:
+        if n in CUT_OK or n.split("[")[0] in CUT_OK or (x, y, z) in self.mine:
             return True
         self.left[n] = self.left.get(n, 0) + 1
         return False
@@ -114,12 +115,14 @@ class Cutter:
         if self.w.inside(x, y, z) and ((x, y, z) in self.cut or self.ok(x, y, z)):
             self.w.set(x, y, z, state)
             self.cut.discard((x, y, z))
+            self.mine.add((x, y, z))
 
     def solid(self, x, y, z, state="andesite"):
         """Rock back where a cut went too far (a roof, a wall the squeeze needs)."""
         if self.w.inside(x, y, z) and self.w.name(x, y, z) in OPEN:
             self.w.set(x, y, z, state)
             self.cut.discard((x, y, z))
+            self.mine.add((x, y, z))
 
 
 def plan(g):
@@ -159,7 +162,7 @@ def build(w, g, log=print):
         "gully": [face[GULLY[0]], GULLY[0], face[GULLY[0]] + 7, GULLY[1]],   # x1, z1, x2, z2 open to the sky
         "fissure": [FISSURE[0][0] + 0.5, LEDGE_Y + 1.0, FISSURE[0][2] + 0.5],
         "squeeze": [SQUEEZE[0], LEDGE_Y, SQUEEZE[2], SQUEEZE[1], LEDGE_Y + 1, SQUEEZE[2]],
-        "room": [(ROOM[0] + ROOM[1]) / 2.0 + 0.5, ROOM[4] + 1.0, (ROOM[2] + ROOM[3]) / 2.0 + 0.5],
+        "room": [ROOM[1] - 0.5, ROOM[4] + 1.0, (ROOM[2] + ROOM[3]) / 2.0 + 0.5],    # inside the door
         "pads": [[px, ROOM[4] + 1, pz, px + 2, ROOM[4] + 3, pz + 2] for (px, pz) in PADS],
         "window": [-400, WINDOW[2], WINDOW[0], -400, WINDOW[3], WINDOW[1]],
         "box": [min(xs) - 2, min(ys) - 2, min(zs) - 2, max(xs) + 2, max(ys) + 2, max(zs) + 2],
@@ -253,8 +256,10 @@ def _gallery(w, cut, face):
 
 
 def _tube(w, cut, pts, width, height, seed):
-    """A natural passage along pts [(x, floor block, z), ...] (cell coordinates): a smoothed line, each column
-    within its width of the line cut from the floor of its nearest point to a vaulted roof, all a little uneven."""
+    """A natural passage along pts [(x, floor block, z), ...] (cell coordinates): a smoothed line; every column
+    within a body's width of it (never less than 1.2 blocks to each side, so it never pinches shut) is cut from the
+    floor of its nearest point of the line to a vaulted roof at least three blocks up, a little uneven, wider here
+    and there."""
     samples = []
     for i in range(len(pts) - 1):
         (x0, f0, z0), (x1, f1, z1) = pts[i], pts[i + 1]
@@ -277,12 +282,13 @@ def _tube(w, cut, pts, width, height, seed):
     for x in range(x1, x2 + 1):
         for z in range(z1, z2 + 1):
             d, i = tree.query((x + 0.5, z + 0.5))
-            half = width / 2.0 + (value(x, z, 4.0, 4100 + seed) - 0.5) * 1.2
+            half = max(1.2, width / 2.0 + (value(x, z, 4.0, 4100 + seed) - 0.5) * 1.2)
             if d > half:
                 continue
             floor = int(round(samples[i][2]))
             q = min(1.0, d / max(half, 0.5))
-            roof = floor + max(3, int(round(height * (1.0 - 0.35 * q * q) + (value(x, z, 3.0, 4200 + seed) - 0.5) * 1.6)))
+            roof = floor + max(3, int(round(height * (1.0 - 0.35 * q * q)
+                                            + (value(x, z, 3.0, 4200 + seed) - 0.5) * 1.6)))
             for y in range(floor + 1, roof + 1):
                 cut.air(x, y, z)
             _floor(w, cut, x, floor, z, 13 + seed)
@@ -317,7 +323,7 @@ def _hall(w, cut, c0):
             if q > 1.0:
                 continue
             floor = LEDGE_Y if x < HALL_DROP else LEDGE_Y - 3
-            if z in RAMP_Z and x in RAMP:
+            if z <= RAMP_Z[1] and x in RAMP:                              # the scree, and the hall's north edge with it
                 floor = RAMP[x]
             roof = LEDGE_Y + 3 + max(0, int(round(3.4 * (1.0 - q) + (value(x, z, 2.5, 4303) - 0.5) * 1.4)))
             for y in range(floor + 1, roof + 1):
@@ -348,8 +354,9 @@ def _line(w, cut, cells, mapping=None, default="polished_andesite"):
                 st = mapping(p, n)
                 if st is None:
                     continue
-            if n in CUT_OK or n.startswith("polished_"):
+            if n in CUT_OK or p in cut.mine:
                 w.set(p[0], p[1], p[2], st)
+                cut.mine.add(p)
 
 
 def _bore(w, cut, c0):

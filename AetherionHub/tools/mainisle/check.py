@@ -1105,10 +1105,190 @@ def check_windows(d, rep):
             len(later), ", ".join("%s %d" % kv for kv in sorted(why.items(), key=lambda kv: -kv[1]))), must=False)
 
 
+# ------------------------------------------------------------------------------------------------- the Hollow
+class Walker:
+    """A player's moves through the blocks: a stand is a column and its floor surface in half blocks (a bottom slab
+    is a half), with room to crouch over it (1.5 blocks); from a stand one walks into a side column at the same
+    height or half a block up, jumps a whole block up where the head room takes it, or steps off and falls to the
+    next floor below. secret.py's way is walked with it (check_secret)."""
+
+    def __init__(self, d):
+        self.d = d
+        self.free = d.open
+        self.slab = d.lut(lambda b, s: b.endswith("_slab") and "type=bottom" in s)
+        self.wet = d.lut(lambda b, s: b in ("water", "lava", "bubble_column") or "waterlogged=true" in s)
+
+    def clear(self, x, z, lo, hi):
+        """Nothing to bump into from half lo up to half hi (the floor's own slab half excepted)."""
+        d = self.d
+        for y in range(lo // 2, (hi + 1) // 2):
+            if not d.inside(x, y, z):
+                continue
+            i = d.id(x, y, z)
+            if self.free[i] or self.wet[i]:
+                continue
+            if self.slab[i] and 2 * y + 1 <= lo:
+                continue
+            return False
+        return True
+
+    def floor_at(self, x, z, s):
+        """True if half s is a floor surface in column x z."""
+        d = self.d
+        if s % 2:
+            y = (s - 1) // 2
+            return d.inside(x, y, z) and bool(self.slab[d.id(x, y, z)])
+        y = s // 2 - 1
+        if not d.inside(x, y, z):
+            return False
+        i = d.id(x, y, z)
+        return not self.free[i] and not self.slab[i] and not self.wet[i]
+
+    def land(self, x, z, s, low):
+        """Where one falls to in column x z from half s: the first floor at or below it (None above half low)."""
+        for t in range(s, low - 1, -1):
+            if self.floor_at(x, z, t):
+                return t
+        return None
+
+    def stand(self, x, z, s):
+        return self.floor_at(x, z, s) and self.clear(x, z, s, s + 3)
+
+    def moves(self, x, z, s, low):
+        """(next stand or None, fall in halves) for each side: None with a fall means the drop has no floor."""
+        out = []
+        for (ax, az) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, nz = x + ax, z + az
+            if self.clear(nx, nz, s, s + 3):
+                t = self.land(nx, nz, s, low)
+                out.append(((nx, nz, t) if t is not None else None, s - t if t is not None else 99))
+                continue
+            for up in (1, 2):
+                t = s + up
+                if self.stand(nx, nz, t) and (up == 1 or self.clear(x, z, s, s + 6)):
+                    out.append(((nx, nz, t), 0))
+                    break
+        return out
+
+
+def check_secret(d, rep):
+    """The Hollow (secret.py): one way from the mouth on the rim to the room at its end and back from everywhere on
+    it; no drop of more than three blocks and no edge over nothing; no water; no other way in (every stand on the
+    way has rock over it, the gully apart); no light near the mouth; long."""
+    m = d.isle["marks"].get("secret")
+    if not m:
+        rep.add("secret", True, "no Hollow in this window", must=False)
+        return
+    W = Walker(d)
+    x1, y1, z1, x2, y2, z2 = m["box"]
+    g = m["gully"]
+    gx1, gz1, gx2, gz2 = min(g[0], g[2]) - 2, min(g[1], g[3]) - 2, max(g[0], g[2]) + 3, max(g[1], g[3]) + 2
+    low = 2 * y1
+
+    def node(v):
+        x, z, y = int(math.floor(v[0])), int(math.floor(v[2])), int(math.floor(v[1]))
+        for s in (2 * y, 2 * y - 1, 2 * y + 1, 2 * y - 2):
+            if W.stand(x, z, s):
+                return (x, z, s)
+        return None
+
+    def covered(x, z, s):
+        for y in range(s // 2 + 1, min(d.y0 + d.sy, s // 2 + 60)):
+            if not d.free(x, y, z):
+                return True
+        return False
+
+    def in_gully(x, z):
+        return gx1 <= x <= gx2 and gz1 <= z <= gz2
+
+    start, room = node(m["mouth"]), node(m["room"])
+    rep.add("secret", start is not None and room is not None, "the Hollow's mouth %s and room %s are stands" % (
+        start, room))
+    if start is None or room is None:
+        return
+    seen, edges, todo = {start: 0}, {}, [start]
+    exits, drops, voids = set(), set(), set()
+    k = 0
+    while k < len(todo):
+        n = todo[k]
+        k += 1
+        nx = []
+        for (t, fall) in W.moves(n[0], n[1], n[2], low):
+            if t is None:
+                if not in_gully(n[0], n[1]):
+                    voids.add(n)
+                continue
+            if fall > 6 and not in_gully(n[0], n[1]):
+                drops.add((n, t))
+            inside = x1 <= t[0] <= x2 and z1 <= t[1] <= z2 and low <= t[2] <= 2 * y2
+            if not inside or not (covered(*t) or in_gully(t[0], t[1])):
+                if not in_gully(n[0], n[1]):
+                    exits.add(t)
+                continue
+            if not covered(*t) and not in_gully(n[0], n[1]) and not in_gully(t[0], t[1]):
+                exits.add(t)
+                continue
+            nx.append(t)
+            if t not in seen:
+                seen[t] = seen[n] + 1
+                todo.append(t)
+        edges[n] = nx
+    back = {start}
+    rev = {}
+    for a, bs in edges.items():
+        for b in bs:
+            rev.setdefault(b, []).append(a)
+    todo = [start]
+    while todo:
+        n = todo.pop()
+        for a in rev.get(n, ()):
+            if a not in back:
+                back.add(a)
+                todo.append(a)
+    d.secret_walk = (seen, edges)
+    stuck = [n for n in seen if n not in back]
+    reach = room in seen or any(abs(n[0] - room[0]) + abs(n[1] - room[1]) <= 1 and abs(n[2] - room[2]) <= 1
+                                for n in seen)
+    rep.add("secret", reach, "the room is reached from the mouth: %s, %d moves on the shortest way (%d stands)" % (
+        "yes" if reach else "NO", seen.get(room, -1), len(seen)))
+    rep.add("secret", seen.get(room, 0) >= 150, "the way is long: %d moves from the mouth to the room" % seen.get(
+        room, -1))
+    rep.add("secret", not stuck, "stands with no way back to the mouth: %d%s" % (
+        len(stuck), ": " + ", ".join("%d %s %d" % (n[0], n[2] / 2.0, n[1]) for n in stuck[:8]) if stuck else ""))
+    rep.add("secret", not drops and not voids, "drops of more than three blocks: %d, edges over nothing: %d%s" % (
+        len(drops), len(voids), ": " + ", ".join("%d %s %d" % (n[0], n[2] / 2.0, n[1])
+                                                for n in (list(voids) + [a for a, b in drops])[:8])
+        if drops or voids else ""))
+    rep.add("secret", not exits, "other ways in or out (a stand under the sky away from the gully): %d%s" % (
+        len(exits), ": " + ", ".join("%d %s %d" % (n[0], n[2] / 2.0, n[1]) for n in list(exits)[:8]) if exits else ""))
+    wet = []
+    for y in range(y1, y2 + 1):
+        if not (d.y0 <= y < d.y0 + d.sy):
+            continue
+        sl = np.asarray(d.bl[y - d.y0, max(0, z1 - d.z0):z2 - d.z0 + 1, max(0, x1 - d.x0):x2 - d.x0 + 1])
+        zz, xx = np.nonzero(W.wet[sl])
+        wet += [(int(x) + max(x1, d.x0), y, int(z) + max(z1, d.z0)) for z, x in zip(zz, xx)]
+    rep.add("secret", not wet, "water or lava in the Hollow: %d%s" % (len(wet), " at " + groups(wet) if wet else ""))
+    mx, my, mz = m["mouth"]
+    lit = d.lut(lambda b, s: b in LIGHTS or b == "light")
+    near = []
+    for y in range(int(my) - 16, int(my) + 17):
+        for z in range(int(mz) - 24, int(mz) + 25):
+            for x in range(int(mx) - 24, int(mx) + 25):
+                if d.inside(x, y, z) and lit[d.id(x, y, z)]:
+                    near.append((x, y, z))
+    props = [p for p in d.isle.get("notes", []) if p.get("key") == "secret"
+             and math.dist((p["x"], p["y"], p["z"]), (mx, my, mz)) < 20]
+    rep.add("secret", not near and not props, "light within 24 blocks of the mouth, things within 20: %d, %d" % (
+        len(near), len(props)))
+    rep.add("secret", True, "the Hollow: mouth %d %d %d, room %d %d %d, %s blocks on its plan" % (
+        mx, my, mz, m["room"][0], m["room"][1], m["room"][2], m.get("length")), must=False)
+
+
 CHECKS = [("blocks", check_blocks), ("loose", check_loose), ("trees", check_trees), ("water", check_water), ("roads", check_roads),
           ("stages", check_stages), ("lamps", check_lamps), ("marks", check_marks), ("arena", check_arena),
           ("pets", check_pets), ("props", check_props), ("interiors", check_interiors), ("paths", check_paths),
-          ("windows", check_windows)]
+          ("windows", check_windows), ("secret", check_secret)]
 
 
 def check_life(d, rep):
