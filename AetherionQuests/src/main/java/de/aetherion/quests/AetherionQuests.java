@@ -504,6 +504,21 @@ public final class AetherionQuests extends JavaPlugin {
                 de.aetherion.quests.isle.IsleErrands.get().forget(id);
             }
         });
+        // Round islewalk: the notice boards' daily jobs and the hidden chests of the main island's island.json
+        // (the generator writes it into the world folder; no file, nothing happens).
+        de.aetherion.quests.isle.BoardJobs.start(this);
+        de.aetherion.quests.isle.NoticeBoards.start(this);
+        de.aetherion.quests.isle.IslandChests.start(this);
+        de.aetherion.core.wipe.PlayerWipes.register("notice-board", id -> {
+            if (de.aetherion.quests.isle.BoardJobs.get() != null) {
+                de.aetherion.quests.isle.BoardJobs.get().forget(id);
+            }
+        });
+        de.aetherion.core.wipe.PlayerWipes.register("island-chests", id -> {
+            if (de.aetherion.quests.isle.IslandChests.get() != null) {
+                de.aetherion.quests.isle.IslandChests.get().forget(id);
+            }
+        });
         // The quest log (Journal › Journey › Quest log): every quest by area and strand.
         questLog = new de.aetherion.quests.ui.QuestLog(this);
         Bukkit.getPluginManager().registerEvents(questLog, this);
@@ -577,6 +592,15 @@ public final class AetherionQuests extends JavaPlugin {
 
         if (de.aetherion.quests.isle.IsleErrands.get() != null) {
             de.aetherion.quests.isle.IsleErrands.get().stop();
+        }
+        if (de.aetherion.quests.isle.NoticeBoards.get() != null) {
+            de.aetherion.quests.isle.NoticeBoards.get().stop();
+        }
+        if (de.aetherion.quests.isle.BoardJobs.get() != null) {
+            de.aetherion.quests.isle.BoardJobs.get().stop();
+        }
+        if (de.aetherion.quests.isle.IslandChests.get() != null) {
+            de.aetherion.quests.isle.IslandChests.get().stop();
         }
         if (questLog != null) {
             questLog.closeAll();

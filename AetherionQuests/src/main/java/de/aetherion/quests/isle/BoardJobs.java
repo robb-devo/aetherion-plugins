@@ -340,7 +340,8 @@ public final class BoardJobs implements Listener {
                 return "That job isn't handed in here.";
             }
         }
-        finish(player, job, false);
+        // no one speaks at the board: its done line stands in the note
+        finish(player, job, true);
         return null;
     }
 
