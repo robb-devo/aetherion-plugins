@@ -163,7 +163,7 @@ gull_angler:
   from: "derived"
   at: [-69.5, 63.0, -364.5]
   yaw: -90.0
-  posts: [main, break, home]
+  posts: [main, home]
   lines:
     - "Shh. They can hear you, you know."
     - "Best bite's at first light."
@@ -237,7 +237,7 @@ harbour_cooper:
   from: "people.py"
   at: [119.5, 65.0, -269.5]
   yaw: 0.0
-  posts: [main, break, home]
+  posts: [main, home]
   lines:
     - "Salt fish travels in my barrels, all the way past the reef."
     - "Hot iron, cold water, a hiss and it is tight."

@@ -492,6 +492,13 @@ REST_HAND = {
     "dust": "item:IRON_SHOVEL",             # the road mender held a block of gravel
     "shanty_busker": "prop:lute",           # he plays the lute; a goat horn is no lute
     "timber_clerk": "prop:ledger",          # a clerk with a log in his hand
+    "dockhand": "prop:rope",                # an ink sac (his quest's emblem; the badge keeps it)
+    "lark": "prop:feed_scoop",              # the pet keeper held a snowball
+    "quarry_broker": "prop:ledger",         # a cobblestone in the hand of the man who writes the stone deals
+    "isle_clerk": "prop:ledger",            # a sapling
+    "rook": "prop:coin_purse",              # the chess hustler's stakes, not a bone
+    "slag_poet": "prop:quill",              # a lump of raw iron
+    "vince": "prop:coin_purse",             # the casino host held a clock
 }
 # "own": the NPC's own goods (an ambient keeper's hand, else what its profile holds)
 ACTS.update(people.ACTS)                                  # version 2: the new works (the recruits' drill)
@@ -2752,8 +2759,10 @@ def fit_acts(I, L, out_dir):
     und alles sinn machen"): every work of every post is kept only where its thing stands in front of the post
     (acts.py). Where the thing stands beside or behind the post within reach (Temper's anvil at his left hand, a stall
     keeper's stall at her back) the post gets a work facing ("work_yaw", "work_acts"): the NPC turns to it for those
-    works and back afterwards. A chat needs somebody near at the same hours. A post left with no work looks about.
-    Also writes the plan's rest hands (REST_HAND). Returns (kept, dropped, turned, calm, hands)."""
+    works and back afterwards. Where it stands a few steps off (no door between, at most ten cells: the fishmonger's
+    table behind her stage) the post also gets the way there ("work_way", work_spot): LifeWork walks over for those
+    works and back. A chat needs somebody near at the same hours. A post left with no work looks about. Also writes
+    the plan's rest hands (REST_HAND). Returns (kept, dropped, turned, stepped, calm, hands)."""
     import acts as A
     props = []
     path = os.path.join(out_dir, "props.json")

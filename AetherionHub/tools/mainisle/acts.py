@@ -262,9 +262,12 @@ class Things:
                     cats.add("counter_block")
             if k <= REACH["water"] and any(self.d.name(x, y, z) == "water" for y in (fy - 2, fy - 1, fy)):
                 cats.add("water")
-        if "counter_block" in cats:
+        sky = self._sky(at)
+        if "counter_block" in cats and not sky:
+            # a waist-high top of blocks is a counter or a table under a roof; out under the open sky it is a wall, a
+            # parapet, a fountain's rim (round islewalk: no work in the street): a stall or an outdoor table is a prop
             cats.update(("counter", "table"))
-        if self._sky(at):
+        if sky:
             cats.add("sky")
         if self._floor(at, yaw):
             cats.add("floor")
@@ -329,7 +332,8 @@ class Things:
                 for y in (fy - 1, fy, fy + 1):
                     name = self.d.name(x, y, z)
                     cats.update(cat for pre, cat in BLOCKS if name == pre)
-                if not self.d.free(x, fy, z) and self.d.free(x, fy + 1, z) and not _floorish(self.d.name(x, fy, z)):
+                if not self.d.free(x, fy, z) and self.d.free(x, fy + 1, z) and not _floorish(self.d.name(x, fy, z)) \
+                        and not self._sky(at):
                     cats.update(("counter", "table"))
                 if any(self.fits(a, cats) for a in acts):
                     cand.append((dist, x, z))

@@ -3,7 +3,6 @@
 # The lands are outlines that share the whole island between them (each grows from its district's circle
 # until it meets its neighbour; a town reaches half as far as a wood), with 24 blocks of sea round the
 # shore, so no block of the island reads Wilderness. On top: the four Leaps and the Colosseum as circles,
-# Heronmere (the marsh pond behind Clucksworth) as an ellipse,
 # the Borderlands as an outline along the Long Watch and the rim, the Crypt as a box under y 55, the
 # summit as a circle from y 180 up. names_at() in places.py redraws the plate's own rule to prove it.
 places:
@@ -1825,34 +1824,6 @@ places:
     radius: 22.0
     points:
     - 346.0 -211.0
-  heronmere:
-    name: Heronmere
-    world: world
-    points:
-    - -171.0 226.0
-    - -172.1 231.7
-    - -175.4 237.0
-    - -180.7 241.6
-    - -187.5 245.1
-    - -195.5 247.3
-    - -204.0 248.0
-    - -212.5 247.3
-    - -220.5 245.1
-    - -227.3 241.6
-    - -232.6 237.0
-    - -235.9 231.7
-    - -237.0 226.0
-    - -235.9 220.3
-    - -232.6 215.0
-    - -227.3 210.4
-    - -220.5 206.9
-    - -212.5 204.7
-    - -204.0 204.0
-    - -195.5 204.7
-    - -187.5 206.9
-    - -180.7 210.4
-    - -175.4 215.0
-    - -172.1 220.3
   the_borderlands:
     name: The Borderlands
     world: world
