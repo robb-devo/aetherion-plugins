@@ -50,6 +50,13 @@ public final class PetHead {
         String id =
                 petId.toLowerCase();
 
+        if (NekoBond.is(id)) {
+            ItemStack icon = de.aetherion.aethermobs.pet.body.ForgedBodies.icon(id);
+            if (icon != null) {
+                return icon;
+            }
+        }
+
         return switch (id) {
 
             case "zombie" ->
@@ -319,7 +326,7 @@ public final class PetHead {
             case "shroomling" ->
                     hashed("fe4f60079a5e5cc37f28542681ef790a974ed9a1b50f618f40019452c196199b");
 
-            case "cat" ->
+            case "cat", "neko" ->
                     hashed("88eb2b52adcf8bfe846191e74940be098fe5799ee03d94eefb7056620c9975a2");
 
             case "iron_golem" ->

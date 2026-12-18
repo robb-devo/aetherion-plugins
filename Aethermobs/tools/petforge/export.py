@@ -97,6 +97,59 @@ def model_json(body, part, size, texture):
     return {"textures": {"0": texture, "particle": texture}, "elements": elements}, shift
 
 
+def icon_json(body, names, size, texture):
+    """One item model for menus: the named parts (a head with its ears, a collar) put together where they sit on
+    the body at rest, turned three-quarters towards the viewer. Parts must hang on bones without a rest turn."""
+    parts = [body.get(n) for n in names]
+    root = parts[0].bone
+
+    def offset(bone):
+        x = y = z = 0.0
+        while bone is not None and bone is not root:
+            if any(abs(v) > 1e-9 for v in bone.rest):
+                raise ValueError("%s: icon parts need bones without a rest turn (%s)" % (body.id, bone.name))
+            x, y, z = x + bone.pivot[0], y + bone.pivot[1], z + bone.pivot[2]
+            bone = bone.parent
+        if bone is None:
+            raise ValueError("%s: icon part outside the first part's bone" % body.id)
+        return x, y, z
+
+    placed = []
+    lo = np.array([1e9] * 3)
+    hi = -lo
+    for part in parts:
+        ox, oy, oz = offset(part.bone)
+        for c in part.cuboids:
+            x0, y0, z0, x1, y1, z1 = c.box
+            g = c.inflate
+            box = (x0 + ox - g, y0 + oy - g, z0 + oz - g, x1 + ox + g, y1 + oy + g, z1 + oz + g)
+            placed.append((c, box, (ox, oy, oz)))
+            lo = np.minimum(lo, box[:3])
+            hi = np.maximum(hi, box[3:])
+    mid = (lo + hi) / 2.0
+    k = 16.0 / size
+    elements = []
+    for c, box, (ox, oy, oz) in placed:
+        frm = [8 + box[i] - mid[i] for i in range(3)]
+        to = [8 + box[3 + i] - mid[i] for i in range(3)]
+        faces = {}
+        for d, face in c.faces.items():
+            x, y = face.rect
+            faces[d] = {"uv": [_r(x * k), _r(y * k), _r((x + face.w) * k), _r((y + face.h) * k)], "texture": "#0"}
+        el = {"from": [_r(v) for v in frm], "to": [_r(v) for v in to], "faces": faces}
+        if c.rot:
+            axis, deg, origin = c.rot
+            el["rotation"] = {"origin": [_r(8 + origin[0] + ox - mid[0]), _r(8 + origin[1] + oy - mid[1]),
+                                         _r(8 + origin[2] + oz - mid[2])], "axis": axis, "angle": _r(deg)}
+        elements.append(el)
+    span = float((hi - lo).max())
+    scale = _r(min(1.0, 13.0 / span))
+    view = {"rotation": [18, -32, 0], "translation": [0, 0, 0], "scale": [scale, scale, scale]}
+    return {"textures": {"0": texture, "particle": texture}, "elements": elements,
+            "display": {"gui": view, "fixed": view,
+                        "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.4, 0.4, 0.4]}}}
+
+
 def write(bodies, clean=True):
     codes = load_codes()
     catalog = {"version": 1, "material": MATERIAL.upper(), "species": {}}
@@ -172,6 +225,15 @@ def write(bodies, clean=True):
             if part.min_rarity:
                 item["min"] = part.min_rarity
             entry["parts"].append(item)
+        icon = getattr(body, "icon", None)
+        if icon:
+            model = icon_json(body, icon, size, tex_ref)
+            with open(os.path.join(folder, "icon.json"), "w", encoding="utf-8", newline="\n") as f:
+                json.dump(model, f, separators=(",", ":"))
+            seen_models.add((body.id, "icon.json"))
+            code = code_for(codes, "%s/icon" % body.id)
+            icons.append([code, "aetherion:item/pet/%s/icon" % body.id])
+            entry["icon"] = code
         catalog["species"][body.id] = entry
     with open(CODES, "w", encoding="utf-8", newline="\n") as f:
         json.dump(codes, f, indent=1, sort_keys=True)
@@ -183,7 +245,7 @@ def write(bodies, clean=True):
         registry = json.load(f)
     registry[MATERIAL] = sorted(icons)
     with open(ICONS, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(registry, f, indent=1)
+        json.dump(registry, f, indent=2)
         f.write("\n")
     if clean:
         # models of parts that no longer exist would stay in the pack for ever

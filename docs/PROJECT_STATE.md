@@ -1769,6 +1769,27 @@ rarities, habitats, the rig and the gaits stay as they were; what changed is wha
 - **Open**: rarity looks beyond the shiny atlas and the effects (a crest or the like per rarity is not modelled),
   menu icons are still heads, German pet texts.
 
+## Neko, a hidden pet for two players (2026-12-18, branch `claude/neko-pet`)
+
+Robb's wish for Nicki: her black-and-white cat as a pet. Only `/neko` brings her, and only for two accounts.
+- **Bond**: `pet/NekoBond` holds the two account ids as SHA-256 of `"lullvane-neko:" + uuid` (public repo). No rank,
+  permission or console bypass. Guards: `PlayerPetCollection.addPet/equipPet` refuse her for anybody else (covers
+  catches, loads, grants), dev `/pet spawn|pose|equip`, `giveShopPet`, `spawnDevPet` and `PetAccess.spawnWild` refuse
+  the id, and `/neko` is hidden from other players' command list and answers like an unknown command.
+- **Hidden**: `PetRegistry.registerHidden`: `get("neko")` works (saves load), `getAll()` leaves her out (no spawn
+  table, Aetherlex, parade, shop, PetAccess catalog). No first-catch EXP or Aetherlex entry.
+- **Look**: petforge `species_neko.py` (tuxedo coat, white bib/paws/muzzle/tail tip, black chin spot, yellow-green
+  slit eyes, violet collar with a glowing crescent charm, three moon-green motes on the orbit role). Codes
+  21571..21603 (`neko/icon` = menu icon: `export.py` now writes `<id>/icon.json` for a body with `icon` parts, the
+  catalog carries `icon`, `ForgedBodies.icon(id)`, `PetHead` uses it for Neko). BodyFx element MOON.
+- **Stats**: MYTHIC inside, rarity line "Neko" in her own colour (#C6DC4A, `NekoBond.LEGACY` reads hex). Core =
+  percent on ALL stats everywhere (`PetDefinition.everywhereAura`, `PetStatProvider.getMultiplier`): roll 12.0-12.6,
+  so about +12 % at level 1 and +24 % at level 100.
+- **Skill** (`pet/skill/NekoSkill`): Pounce every 2 s at the foe her owner last hit (10 s memory, 8 blocks) or a
+  foe within 5 blocks targeting them, 2 + 0.03 x level damage; Nine Lives: once per 10 min (player PDC) a lethal hit
+  from a foe leaves the owner at 30 % health; never falls/void/kill, honours `NO_SET_SAVE`, Second Chance first.
+- **The pack must match the jar** (new pet models + gui_icons).
+
 ## One HUD for the network (2026-11-29, PC session, branch `claude/hud-manager`)
 
 Robb (11-29): too much stacked in the boss bars at the top; at most one thing up there (boss HP, tutorial progress

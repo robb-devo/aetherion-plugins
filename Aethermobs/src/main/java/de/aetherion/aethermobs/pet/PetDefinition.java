@@ -33,6 +33,7 @@ public class PetDefinition {
     private DungeonAura dungeonAura;
     private boolean randomCoreStat;
     private boolean shopExclusive;
+    private boolean everywhereAura;
 
     public enum DungeonAura {
         NONE,
@@ -204,7 +205,19 @@ public class PetDefinition {
     }
 
     public boolean isPercentBonus() {
-        return getDungeonAura() != DungeonAura.NONE;
+        return getDungeonAura() != DungeonAura.NONE || everywhereAura;
+    }
+
+    /**
+     * The core roll is a percent on every stat, inside and outside dungeons (Neko). Not a dungeon pet: the spawn
+     * type stays as it is.
+     */
+    public boolean isEverywhereAura() {
+        return everywhereAura;
+    }
+
+    public void setEverywhereAura(boolean everywhereAura) {
+        this.everywhereAura = everywhereAura;
     }
 
     public boolean isDungeonPet() {

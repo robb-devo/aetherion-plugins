@@ -1944,6 +1944,42 @@ public class PetFactory {
         return cat;
     }
 
+    /*
+     * =========================================================
+     * NEKO (hidden, two owners only, see NekoBond)
+     * =========================================================
+     */
+
+    /**
+     * Nicki's cat. Mythic inside, "Neko" on every rarity line. Her core is a percent on ALL stats, everywhere:
+     * about +12 % at level 1, about +24 % at level 100 (Robb: "10, 20, 25 % Stat Increase für alles").
+     */
+    public PetDefinition createNeko() {
+
+        PetDefinition neko =
+                new PetDefinition(
+                        NekoBond.ID,
+                        "Neko",
+                        ItemCapability.DAMAGE
+                );
+
+        neko.setSpawnType(
+                PetSpawnType.SURFACE
+        );
+
+        neko.setEverywhereAura(
+                true
+        );
+
+        neko.setSpawnWeight(
+                0.0
+        );
+
+        addRarity(neko, NekoBond.RARITY, 12.0, 12.6, MYTHIC);
+
+        return neko;
+    }
+
     public PetDefinition createIronGolem() {
 
         PetDefinition golem =

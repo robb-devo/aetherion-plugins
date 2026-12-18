@@ -364,6 +364,11 @@ public enum PetSkill {
     HACKER_BREACH(
             "Protocol Hijack",
             "Extends reach and briefly turns nearby hostiles into allies. Bosses immune."
+    ),
+
+    NEKO_NINE_LIVES(
+            "Nine Lives",
+            "Pounces on your foes. Once every 10 min, a deadly hit leaves you at 30% health."
     );
 
 
@@ -1363,6 +1368,9 @@ public enum PetSkill {
 
             case "hacker" ->
                     HACKER_BREACH;
+
+            case "neko" ->
+                    NEKO_NINE_LIVES;
 
             default ->
                     NONE;
