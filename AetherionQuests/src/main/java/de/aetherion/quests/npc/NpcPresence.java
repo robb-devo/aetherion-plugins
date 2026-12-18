@@ -154,7 +154,7 @@ public final class NpcPresence {
     }
 
     /**
-     * One stroke from the speaker's mouth, to this listener only, on the Voice/Speech slider. Out of earshot (another
+     * One stroke from the speaker's mouth, to this listener only, on the master volume (a Voice/Speech slider at 0 % silenced it). Out of earshot (another
      * world, farther than {@link #VOICE_RANGE}, nowhere to be found) it is not sent at all.
      */
     private static void play(Player player, Location at, NpcVoice.Stroke stroke) {
@@ -162,7 +162,7 @@ public final class NpcPresence {
                 || at.distanceSquared(player.getLocation()) > VOICE_RANGE * VOICE_RANGE) {
             return;
         }
-        player.playSound(at.clone().add(0.0, 1.6, 0.0), stroke.key(), SoundCategory.VOICE, stroke.volume(),
+        player.playSound(at.clone().add(0.0, 1.6, 0.0), stroke.key(), SoundCategory.MASTER, stroke.volume(),
                 stroke.pitch());
     }
 

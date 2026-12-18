@@ -572,7 +572,7 @@ public final class HubGreeter implements Listener {
      * the NPCs on the islands, with the pack's soft key strokes (aetherion:npc.key.*, AetherionItems/tools/
      * gen_npc_voice.py) instead of note-block ticks and bips: a stroke on a new word, a loop's rest after each, never
      * the same key twice in a row, a little pitch wobble; a sentence closes on the soft space bar, quieter and lower
-     * (higher for a question). From his seat to this player only, on the Voice/Speech slider; the keys fade out ten
+     * (higher for a question). From his seat to this player only, on the master volume (a Voice/Speech slider at 0 % silenced it); the keys fade out ten
      * blocks away. The islands' fuller rhythm is Quests' NpcVoice (these are its warm keys and volume); Pit does not
      * depend on Quests.
      */
@@ -624,7 +624,7 @@ public final class HubGreeter implements Listener {
         talk.lastKey = key;
         talk.lastStroke = ticks;
         float wobble = 1.0f + (ThreadLocalRandom.current().nextFloat() * 2.0f - 1.0f) * 0.035f;
-        player.playSound(seat, key, SoundCategory.VOICE, volume, pitch * wobble);
+        player.playSound(seat, key, SoundCategory.MASTER, volume, pitch * wobble);
     }
 
     private void render(Player player, Talk talk) {
