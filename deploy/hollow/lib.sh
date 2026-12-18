@@ -249,7 +249,7 @@ world_of() { # world_of <server dir>: its main world folder (level-name)
   local n; n=$(grep -E '^level-name=' "$1/server.properties" 2>/dev/null | head -1 | cut -d= -f2- | tr -d '\r')
   echo "$1/${n:-world}"
 }
-GRAFTED_MARK=.islewalk-grafted
+GRAFTED_MARK=.hollow-grafted
 graft_dry() { python3 -I "$SG/graft.py" --world "$1" --stage "$SG" --backup "$ST/graft-dry-backup"; }
 # graft_lines <file>: the dry run's or the apply's summary (no per-region lines)
 graft_lines() { grep -E '^(chunks:|shared chunks:|decor.json:|scenes.json:|island.json:|dry run:|APPLIED:)|cannot be grafted' "$1" | san | cut -c1-220; }

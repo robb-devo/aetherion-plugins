@@ -129,7 +129,7 @@ names "$(J BossEngine)" 'de/aetherion/bossengine/instance/HollowSunDirector.clas
 names "$(J AetherionItems)" 'de/aetherion/items/dungeon/CallingAbilities.class' 'onCallingKey' || need "the Items jar has no Sneak+F calling (not this round's main)"
 names "$(J AetherionItems)" 'de/aetherion/items/menu/AetherionManagerListener.class' 'dungeonMapOrFallback' && need "the Items jar still swaps the journal for the Dungeon Map"
 names "$(J AetherionDungeons)" 'de/aetherion/dungeons/run/Run.class' 'deathScreen' || need "the Dungeons jar has no death screen"
-has_class "$(J AetherionCore)" 'de/aetherion/core/social/FriendCommands.class' || need "the Core jar has no FriendCommands (older than the islewalk round)"
+has_class "$(J AetherionCore)" 'de/aetherion/core/social/FriendCommands.class' || need "the Core jar has no FriendCommands (older than round islewalk)"
 # round deepgear (PR 491)
 names "$(J AetherionItems)" 'de/aetherion/items/dungeon/DungeonLadder.class' 'dungeonItemBuff' || need "the Items jar has no Dungeon Item buff (not this round's main)"
 names "$(J AetherionItems)" 'de/aetherion/items/hud/StatusPanel.class' 'HudFocus' || need "the Items jar's StatusPanel does not draw for ghosts"
