@@ -21,7 +21,12 @@ sha256sum -c --quiet SHA256SUMS || { echo "PREP: bundle files damaged (SHA256SUM
 [ -f stage.tar.gz ] || { echo "PREP: stage.tar.gz is missing (the island's stage from the PC)"; exit 1; }
 sha256sum -c --quiet stage.sha256 || { echo "PREP: stage.tar.gz is not the round's stage (stage.sha256)"; exit 1; }
 rm -rf stage
-tar xzf stage.tar.gz --no-same-owner || { echo "PREP: stage.tar.gz could not be unpacked"; exit 1; }
+# the stage's files lie under stage/ in the tarball, or at its top (round questplaces packs them so): both go to stage/
+if tar tzf stage.tar.gz | grep -q '^stage/'; then
+  tar xzf stage.tar.gz --no-same-owner || { echo "PREP: stage.tar.gz could not be unpacked"; exit 1; }
+else
+  mkdir stage && tar xzf stage.tar.gz -C stage --no-same-owner || { echo "PREP: stage.tar.gz could not be unpacked"; exit 1; }
+fi
 [ -f stage/manifest.json ] && [ -f stage/graft.py ] && [ -d stage/region ] || { echo "PREP: the stage has no manifest, graft.py or region/"; exit 1; }
 echo "PREP: stage ok ($(ls stage/region | grep -c '\.mca$') region files, $(du -sh stage | cut -f1))"
 . "$DEST/lib.sh"
