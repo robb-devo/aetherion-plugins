@@ -13,20 +13,20 @@ day and its walks; the jar reads `quests-life.json`.
 | bookie | bookie | stays | main 60.5 78 -129.5 (ledger) | 0 |
 | booster_tutor | smith | smith | main 37.5 78 -94.5 (hammer, sharpen); home 37.5 78 -90.5 (-) | 1 |
 | chicken_keeper | hen keeper | worker | main -174.5 71 110.5 (feed_hens, look); work -174.5 71 115.5 (feed_hens); break -183.5 71 83.5 (eat, look); home -171.5 71 70.5 (-) | 5 |
-| citizen_captain (ambient) | retired captain | citizen | main -56.5 78 -216.5 (read, look); break -4.5 78 -197.5 (eat, look); evening 19.5 78 -237.5 (drink, chat); home -57.5 78 -216.5 (-) | 6 |
+| citizen_captain (ambient) | retired captain | citizen | main -56.5 78 -216.5 (read, look); break -4.5 78 -197.5 (eat, look); evening 23.5 78 -239.5 (drink, chat); home -57.5 78 -216.5 (-) | 6 |
 | citizen_gardener (ambient) | gardener | citizen | main -30.5 78 -114.5 (look); break -30.5 78 -153.5 (eat, look); sights 29.5 79 -157.5 (look); home -27.5 78 -113.5 (-) | 5 |
 | citizen_mason (ambient) | stonemason | citizen | main -7.5 78 -114.5 (hammer, look, eat); break 35.5 79 -157.5 (look); sights 36.5 79 -150.5 (look); home -3.5 78 -113.5 (-) | 5 |
 | citizen_scribe (ambient) | scribe | citizen | main -58.5 78 -184.5 (read, ledger, look); break -30.5 78 -153.5 (eat, look); home -58.5 78 -191.5 (-) | 3 |
-| citizen_widow (ambient) | townswoman | citizen | main -36.5 78 -203.5 (look, eat); break 1.5 78 -191.5 (eat, look); evening 23.5 78 -239.5 (drink, chat); home -31.5 78 -202.5 (-) | 6 |
+| citizen_widow (ambient) | townswoman | citizen | main -36.5 78 -203.5 (look, eat); break 1.5 78 -191.5 (eat, look); evening 20.5 78 -239.5 (drink, chat); home -31.5 78 -202.5 (-) | 6 |
 | court_water (ambient) | water carrier | worker | main 27.5 78 -158.5 (draw, look); break 37.5 78 -158.5 (look); home 6.5 78 -114.5 (-) | 2 |
 | craft_carpenter (ambient) | carpenter | worker | main 87.5 78 -168.5 (saw, hammer, carry); break 62.5 78 -176.5 (eat, look); evening 25.5 78 -239.5 (drink, chat); home 83.5 78 -169.5 (-) | 4 |
-| craft_cooper (ambient) | cooper | worker | main -31.5 78 -195.5 (hammer, carry, saw); break -4.5 78 -197.5 (eat, look); evening 21.5 78 -237.5 (drink, chat); home -32.5 78 -191.5 (-) | 4 |
-| crane_hand | crane hand | worker | main 93.5 65 -297.5 (carry, sack); work 87.5 65 -300.5 (carry, look); break 72.5 65 -275.5 (eat, look); home 73.5 65 -272.5 (-) | 5 |
+| craft_cooper (ambient) | cooper | worker | main -31.5 78 -195.5 (hammer, carry, saw); break -4.5 78 -197.5 (eat, look); evening 19.5 78 -237.5 (drink, chat); home -32.5 78 -191.5 (-) | 4 |
+| crane_hand | crane hand | worker | main 93.5 65 -297.5 (carry, sack); work 99.5 65 -295.5 (carry, look); break 72.5 65 -275.5 (eat, look); home 73.5 65 -272.5 (-); crane 80.5 65 -296.5 (look) | 6 |
 | customs_officer (ambient) | customs officer | clerk | main 75.5 65 -287.5 (ledger, count, look); break 59.5 65 -271.5 (eat, look); home 71.5 65 -282.5 (-) | 2 |
 | dock_scaler | fish scaler | worker | main -24.5 65 -297.5 (gut_fish, look); work -32.5 65 -289.5 (gut_fish); break 4.5 65 -280.5 (drink, look); home 74.5 65 -269.5 (-) | 5 |
-| dockhand | dock hand | worker | main 10.5 65 -297.5 (carry, sack); work 8.5 65 -301.5 (sack, carry); break 6.5 65 -282.5 (drink, look); home 74.5 65 -270.5 (-) | 5 |
+| dockhand | dock hand | worker | main 10.5 65 -297.5 (carry, sack); work 8.5 65 -301.5 (sack, carry); break 6.5 65 -282.5 (drink, look); home 74.5 65 -270.5 (-); landing 77.5 65 -300.5 (carry) | 6 |
 | dust | road mender | worker | main 27.5 72 -57.5 (sweep, carry); break 16.5 78 -96.5 (eat, look); home 64.5 78 -92.5 (-) | 2 |
-| egon | harbour steward | inside | main 40.5 65 -331.5 (look, spyglass); home 65.5 65 -271.5 (-) | 1 |
+| egon | harbour steward | inside | main 40.5 65 -331.5 (look, spyglass); home 65.5 65 -271.5 (-); make_fast 71.5 65 -300.5 (make_fast); cast_off 71.5 65 -300.5 (make_fast) | 3 |
 | farmer | farmer and stable keeper | inside | main -183.5 71 128.5 (sack, carry, look); home -184.5 71 109.5 (-) | 1 |
 | farmhand (ambient) | farmhand | worker | main -185.5 71 117.5 (carry, look); break -205.5 71 101.5 (drink, look); home -207.5 71 155.5 (-) | 2 |
 | fence | fence | stays | main -56.5 78 -127.5 (count, look) | 0 |
@@ -44,7 +44,7 @@ day and its walks; the jar reads `quests-life.json`.
 | gull_rower_b (ambient) | fisherwoman | boat | main -75.5 65 -379.5 (mend_net, look); home -104.5 67 -352.5 (-); jetty -60.5 64 -372.5 (look); boat -60.5 64 -372.5 (look, haul_net); catch -87.5 67 -369.5 (carry); smokehouse -87.5 67 -369.5 (gut_fish) | 10 |
 | harbour_cooper (ambient) | cooper | worker | main 119.5 65 -269.5 (hammer, carry, saw); home 114.5 65 -270.5 (-) | 1 |
 | harbour_publican (ambient) | tavern keeper | publican | main 55.5 65 -289.5 (serve, polish, count) | 0 |
-| harbourmaster | harbourmaster | inside | main 22.5 65 -285.5 (ledger); home 20.5 65 -282.5 (-) | 1 |
+| harbourmaster | harbourmaster | inside | main 22.5 65 -285.5 (ledger); home 20.5 65 -282.5 (-); berth 73.5 65 -298.5 (ledger) | 2 |
 | hermit | hermit | inside | main -289.5 70 -310.5 (read); home -294.5 70 -312.5 (look); light_fire -285.5 70 -310.5 (look); tune -285.5 70 -310.5 (music) | 4 |
 | isle_clerk | isle clerk | stays | main 58.5 78 -195.5 (ledger, read) | 0 |
 | journeyman (ambient) | journeyman smith | nightshift | main 37.5 78 -96.5 (hammer, sharpen); work 34.5 78 -97.5 (sharpen, hammer); home 51.5 78 -114.5 (-) | 3 |
@@ -56,8 +56,8 @@ day and its walks; the jar reads `quests-life.json`.
 | keep_cobbler (ambient) | cobbler | shop | main -33.5 78 -166.5 (hammer, arrange, serve); evening 10.5 78 -90.5 (drink, chat); home -30.5 78 -168.5 (-) | 3 |
 | keep_jeweller (ambient) | jeweller | shop | main 23.5 78 -202.5 (polish, arrange, count); evening 25.5 78 -235.5 (drink, chat); home 17.5 78 -201.5 (-) | 3 |
 | keep_potter (ambient) | potter | shop | main -25.5 78 -151.5 (arrange, serve, polish); evening 11.5 78 -92.5 (drink, chat); home -22.5 78 -146.5 (-) | 3 |
-| keep_saddler (ambient) | saddler | shop | main -57.5 78 -149.5 (arrange, polish, serve); home -50.5 78 -146.5 (-) | 1 |
-| keep_tailor (ambient) | tailor | shop | main -18.5 78 -129.5 (arrange, count, serve); evening 12.5 78 -95.5 (drink, chat); home -23.5 78 -130.5 (-) | 3 |
+| keep_saddler (ambient) | saddler | shop | main -57.5 78 -149.5 (arrange, polish, serve); evening 12.5 78 -95.5 (drink, chat); home -50.5 78 -146.5 (-) | 3 |
+| keep_tailor (ambient) | tailor | shop | main -18.5 78 -129.5 (arrange, count, serve); home -23.5 78 -130.5 (-) | 1 |
 | lamp_lighter | lamplighter | lamps | main 22.5 65 -275.5 (look); home 65.5 65 -267.5 (-); lamp_01_on 35.5 68.5 -270.5 (light_lamp); lamp_01_off 35.5 68.5 -270.5 (light_lamp); lamp_02_on 35.5 68.5 -270.5 (light_lamp); lamp_02_off 35.5 68.5 -270.5 (light_lamp); lamp_03_on 28.5 68.5 -270.5 (light_lamp); lamp_03_off 28.5 68.5 -270.5 (light_lamp); lamp_04_on 29.5 71.5 -263.5 (light_lamp); lamp_04_off 29.5 71.5 -263.5 (light_lamp); lamp_05_on 22.5 65 -293.5 (light_lamp); lamp_05_off 22.5 65 -293.5 (light_lamp); lamp_06_on 23.5 65 -300.5 (light_lamp); lamp_06_off 23.5 65 -300.5 (light_lamp); lamp_07_on 12.5 65 -292.5 (light_lamp); lamp_07_off 12.5 65 -292.5 (light_lamp); lamp_08_on 8.5 65 -300.5 (light_lamp); lamp_08_off 8.5 65 -300.5 (light_lamp); lamp_09_on -2.5 65 -300.5 (light_lamp); lamp_09_off -2.5 65 -300.5 (light_lamp); lamp_10_on -7.5 65 -294.5 (light_lamp); lamp_10_off -7.5 65 -294.5 (light_lamp) | 43 |
 | lamplighter_town (ambient) | lamplighter | lamps | main 29.5 79 -149.5 (look); home 29.5 78 -114.5 (-); lamp_01_on 60.5 78 -216.5 (light_lamp); lamp_01_off 60.5 78 -216.5 (light_lamp); lamp_02_on 48.5 78 -215.5 (light_lamp); lamp_02_off 48.5 78 -215.5 (light_lamp); lamp_03_on 36.5 78 -195.5 (light_lamp); lamp_03_off 36.5 78 -195.5 (light_lamp); lamp_04_on 28.5 78 -194.5 (light_lamp); lamp_04_off 28.5 78 -194.5 (light_lamp); lamp_05_on 27.5 78 -199.5 (light_lamp); lamp_05_off 27.5 78 -199.5 (light_lamp); lamp_06_on 55.5 78 -188.5 (light_lamp); lamp_06_off 55.5 78 -188.5 (light_lamp); lamp_07_on 76.5 78 -200.5 (light_lamp); lamp_07_off 76.5 78 -200.5 (light_lamp) | 30 |
 | landlady (ambient) | landlady | publican | main 70.5 65 -268.5 (serve, count); home 67.5 65 -270.5 (-) | 1 |
@@ -79,7 +79,7 @@ day and its walks; the jar reads `quests-life.json`.
 | pet_scout | pet scout | homebody | main -169.5 71 93.5 (look); home -176.5 71 82.5 (-) | 1 |
 | quarry_broker | quarry broker | inside | main 26.5 81 105.5 (look); home 18.5 81 94.5 (look) | 1 |
 | quartermaster | quartermaster | stays | main 8.5 78 -128.5 (ledger, arrange) | 0 |
-| quay_porter (ambient) | porter | worker | main 99.5 65 -295.5 (sack, carry); break 59.5 65 -271.5 (eat, look); home 69.5 65 -270.5 (-) | 2 |
+| quay_porter (ambient) | porter | worker | main 101.5 65 -294.5 (sack, carry); break 59.5 65 -271.5 (eat, look); home 69.5 65 -270.5 (-); stack 77.5 65 -298.5 (carry) | 3 |
 | recruit_a (ambient) | recruit | drill | main 48.5 85 182.5 (drill, look); break 44.5 85 207.5 (eat, look); home 44.5 85 185.5 (look) | 2 |
 | recruit_b (ambient) | recruit | drill | main 48.5 85 187.5 (drill, look); break 44.5 85 208.5 (eat, look); home 44.5 85 186.5 (look) | 2 |
 | rivet | shipwright | inside | main 114.5 65 -287.5 (hammer, saw); home 71.5 65 -268.5 (-); hull 112.5 65 -296.5 (adze, caulk, bore) | 2 |
@@ -186,8 +186,8 @@ Where each NPC is at midnight: 75 asleep, 4 at the bar, 3 at work, 1 evening, 3 
 
 ## Left out
 
+- keep_tailor: post evening lies beyond the routine's range, dropped
 - watch_south: post change lies beyond the routine's range, dropped
-- citizen_scribe: post evening lies beyond the routine's range, dropped
 - apprentice: post main: work saw has nothing to act on (needs workbench/logs/hull), dropped
 - apprentice: post main: work hammer has nothing to act on (needs anvil/workbench/hull/table), dropped
 - citizen_captain: post main: work spyglass has nothing to act on (needs view), dropped

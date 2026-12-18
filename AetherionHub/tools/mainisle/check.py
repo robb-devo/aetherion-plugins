@@ -246,9 +246,22 @@ def check_blocks(d, rep):
                         ("containers and work blocks", lambda b: b in WORK and not (b == "anvil" and forge)),
                         ("blocks that do not belong", is_odd)):
         bad = [b for b in seen if pred(b)]
-        for b in bad:
+        # the vine curtain over a grotto chest's crack (hidden.py) is the chest's own: within 6 blocks of its cell
+        grottos = [c["cell"] for c in d.isle["marks"].get("chests", ()) if c.get("how") == "grotto"]
+        curtain = 0
+        for b in bad[:]:
             cells = d.where(d.lut(lambda bb, s, b=b: bb == b))
+            if b == "vine" and grottos:
+                rest = [c for c in cells if not any(max(abs(int(c[0]) - g[0]), abs(int(c[1]) - g[1]),
+                                                        abs(int(c[2]) - g[2])) <= 6 for g in grottos)]
+                curtain += len(cells) - len(rest)
+                cells = rest
+                if not cells:
+                    bad.remove(b)
+                    continue
             rep.add("blocks", False, "%s: %s x%d at %s" % (label, b, len(cells), groups(cells)))
+        if curtain:
+            rep.add("blocks", True, "the grotto chests' vine curtains: %d vines" % curtain, must=False)
         if not bad:
             rep.add("blocks", True, "%s: none" % label)
     lit = [s for s, u in zip(d.pal, d.used) if u and "lit=true" in s]

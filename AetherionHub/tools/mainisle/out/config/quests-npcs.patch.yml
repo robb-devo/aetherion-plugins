@@ -348,10 +348,10 @@ npcs:
     pitch: 0.0
   tollkeeper:
     world: world
-    x: -208.5
-    y: 110.0
-    z: -224.5
-    yaw: 0.0
+    x: -207.5
+    y: 111.0
+    z: -221.5
+    yaw: 90.0
     pitch: 0.0
   lumberjack:
     world: world

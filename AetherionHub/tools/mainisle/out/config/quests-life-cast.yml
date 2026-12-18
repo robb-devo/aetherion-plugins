@@ -380,7 +380,7 @@ keep_saddler:
   from: "people.py"
   at: [-57.5, 78.0, -149.5]
   yaw: 0.0
-  posts: [main, home]
+  posts: [main, evening, home]
   lines:
     - "A saddle that fits the horse fits the rider. Not the other way round."
     - "Oiled every week, it will see three horses out."
@@ -393,7 +393,7 @@ keep_tailor:
   from: "people.py"
   at: [-18.5, 78.0, -129.5]
   yaw: -180.0
-  posts: [main, evening, home]
+  posts: [main, home]
   lines:
     - "Arms out. No, wider. There."
     - "The sea wind finds every bad seam. Mine it does not find."
@@ -481,9 +481,9 @@ quay_porter:
   title: "Porter"
   skin: life_docker
   from: "derived"
-  at: [99.5, 65.0, -295.5]
-  yaw: 0.0
-  posts: [main, break, home]
+  at: [101.5, 65.0, -294.5]
+  yaw: 90.0
+  posts: [main, break, home, stack]
   lines:
     - "Mind your back! Heavy one, this."
     - "Market to cellar, cellar to market. All day."
