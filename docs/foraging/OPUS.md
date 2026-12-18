@@ -2,7 +2,7 @@
 
 Written 2026-12-17 at the end of the Opus run "Rebuild the Foraging Isle in Fable's style" (Fable's method and
 tools, `docs/foraging/HANDOFF.md` with every recommendation of section 0 taken). Branch `claude/forage-isle`.
-**Nothing is live.** This file is the work order for the wiring and the live round.
+**Done: wired (PR #473) and live since 2026-12-17 12:01 CET (round `forageisle`, see `PROGRESS.md` and `docs/PROJECT_STATE.md`).** This file was the work order for the wiring and the live round.
 
 Read with it: `PROGRESS.md` (the build log), `DESIGN.md` (the isle as built), `AetherionForaging/tools/isle/README.md`
 (the generator), `AetherionForaging/tools/isle/out/config/places.md` (**every coordinate, one table per kind; the

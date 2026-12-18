@@ -99,9 +99,16 @@ How to resume: read `HANDOFF.md` (the brief), `DESIGN.md` (the masterplan), this
   prefers a sheet with a painted tile under the player), the texts without the old isle's places, the jar's
   defaults for the new isle (`isle-layout`, the guide placed). 404 tests green.
 
+- **2026-12-17, the live round `forageisle`:** PR #473 merged (main `44cad42b`), the bundle rehearsed on a made-up
+  network of seven servers (a failing start on mmo-r puts every file back byte for byte; a clean run; `rollback.sh
+  --all`), then run from Robb's PC: live 11:55-12:01 CET on all seven servers, no rollback (numbers in
+  `docs/PROJECT_STATE.md`). After it Pell, Tamsin and Juniper still stood at the old isle's spots: the cast only
+  created missing keepers. Moved at 12:10 CET with FancyNpcs' console commands, no restart; PR #474 makes a keeper
+  walk to its anchor on start.
+
 ## Next
 
-The live round (round `forageisle`, the deploy bundle on branch `claude/forageisle-deploy`), then Robb's walk.
+Robb's walk on the live isle; his findings first. PR #474 goes live with the next round that ships Foraging.
 
 Seen in the pictures and left (OPUS.md section 9): the rings still read as terraces from the air; Gloamwood is a
 dark-oak forest by day (its gloom is the game's light); Canopy Crown's own jungle trees are branchy with flatter
