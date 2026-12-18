@@ -1105,9 +1105,10 @@ class Life:
                 return False
         return True
 
-    def gather_post(self, me, main, refs, reach=60.0, ring=(2, 3), ordered=False):
+    def gather_post(self, me, main, refs, reach=60.0, ring=(2, 3), ordered=False, accept=None):
         """A place people gather (a fountain, a well, a bench) near the main post, a step off it, reachable. With
-        `ordered` the first ref that has one wins (a tourist's sights), else the nearest of all."""
+        `ordered` the first ref that has one wins (a tourist's sights), else the nearest of all. `accept(at, yaw, ref)`
+        may pass a place over (None) or say what it becomes (its answer is returned instead)."""
         cand = []
         for i, ref in enumerate(refs):
             for (x, y, z) in self.pl.point(ref):
@@ -1124,6 +1125,11 @@ class Life:
             at, yaw = got
             if self.reach(main, at, (me,)) is None:
                 continue
+            if accept is not None:
+                took = accept(at, yaw, ref)
+                if took is None:
+                    continue
+                return took
             return at, yaw, ref
         return None
 
@@ -1345,14 +1351,19 @@ class Life:
                 posts["work"] = self.post(got[0], got[1], ["fish_line"], "work", by="water")
                 self.pl.take(got[0])
         if "break" in need:
+            def seated(at, yaw, what):
+                # round islewalk: a bite on the bench is taken seated; a bench with no free seat (or one on a porch
+                # whose sitter would stand up outside its rooms) is passed for the next place, never stood before
+                if what != "bench":
+                    return at, yaw, what, None
+                seat = self.bench_seat(me, at, main)
+                return None if seat is None else (seat[0], seat[1], what, seat[2])
             got = self.gather_post(me, main, spec.get("break") or ["mark:fountain", "well", "mark:market_cross",
                                                                   "bench", "noticeboard"],
-                                   ordered=bool(spec.get("break")))
+                                   ordered=bool(spec.get("break")), accept=seated)
             if got:
-                at, yaw, what = got
-                seat = self.bench_seat(me, at, main) if what == "bench" else None
-                if seat is not None:                                    # round islewalk: a bite on the bench, seated
-                    at, yaw, extra = seat
+                at, yaw, what, extra = got
+                if extra:
                     posts["break"] = self.post(at, yaw, BREAK_ACTS["bench"], "break", by=what, **extra)
                 else:
                     posts["break"] = self.post(at, yaw, BREAK_ACTS.get(what, ["look"]), "break", by=what)
@@ -2727,8 +2738,8 @@ def build(I, rows, out_dir, cfg=OUT, copy=True):
     print("life: %d NPCs (%d with walks), %d ambient, %d walks, %d events, %d scene roles (%d in a day), %d notes" % (
         len(L.npcs), walkers, len(L.cast), sum(len(e["walks"]) for e in L.npcs.values()), len(ev), len(L.scenes),
         sum(1 for r in L.scenes if r["in"]), len(L.bad)))
-    print("life: works %d kept, %d dropped (nothing to act on), %d turned to their thing (work_yaw), %d posts left to "
-          "look about, %d rest hands" % fitted)
+    print("life: works %d kept, %d dropped (nothing to act on), %d turned to their thing (work_yaw), %d stepping to "
+          "it (work_way), %d posts left to look about, %d rest hands" % fitted)
     nights = L.nights()
     print("life: at midnight %s; at their posts: %s" % (
         ", ".join("%d %s" % (len(v), k) for k, v in sorted(nights.items()) if k != "away"),
@@ -2750,11 +2761,12 @@ def fit_acts(I, L, out_dir):
         with open(path, encoding="utf-8") as fh:
             props = json.load(fh).get("props", [])
     things = A.Things(I.d, props, I.notes, I.marks)
-    kept = dropped = turned = calm = 0
+    kept = dropped = turned = stepped = calm = 0
     for me, e in sorted(L.npcs.items()):
         for key, p in e["posts"].items():
             p.pop("work_yaw", None)
             p.pop("work_acts", None)
+            p.pop("work_way", None)
             keep, miss = things.fit(p)
             if miss:
                 got = things.turn_to(p, miss)
@@ -2763,6 +2775,13 @@ def fit_acts(I, L, out_dir):
                     p["work_yaw"], p["work_acts"] = norm_yaw(yaw), acts
                     keep += acts
                     turned += 1
+                else:
+                    got = work_spot(L, me, e, p, miss, things)
+                    if got is not None:
+                        yaw, acts, way = got
+                        p["work_yaw"], p["work_acts"], p["work_way"] = norm_yaw(yaw), acts, way
+                        keep += acts
+                        stepped += 1
             gone = [a for a in p["acts"] if a not in keep]
             dropped += len(gone)
             for a in gone:
@@ -2785,7 +2804,27 @@ def fit_acts(I, L, out_dir):
         if me in L.npcs:
             L.npcs[me]["hand"] = hand
             hands += 1
-    return kept, dropped, turned, calm, hands
+    return kept, dropped, turned, stepped, calm, hands
+
+
+def work_spot(L, me, e, p, acts, things, most=10):
+    """Round islewalk: where a post's work has its thing a few steps off (the shipwright's bench three steps from his
+    stage, the fishmonger's table behind her), the NPC walks there for that work and back (LifeWork): its facing there,
+    the works done there and the way from the post (pulled points, no door on it, at most `most` cells), or None. An
+    ambient NPC's spot keeps clear of the quest NPCs' stages like its posts."""
+    here = (p["at"][0], int(round(p["at"][1] + 0.49)), p["at"][2])
+    ok = lambda x, fy, z: L.fl.cell_ok(x, fy, z, (me,))                  # noqa: E731
+    for dist, spot, yaw, got in things.spots(p, acts, ok)[:12]:
+        if e.get("ambient") and not L.clear_of_stages(spot, me):
+            continue
+        path = L.reach(here, (spot[0], here[1], spot[2]), (me,))
+        if path is None:
+            continue
+        pts, doors, n = path
+        if doors or n > most or len(pts) < 2:
+            continue
+        return yaw, got, [P3(q) for q in pts]
+    return None
 
 
 def cast_yaml(L):
@@ -2855,14 +2894,12 @@ def check_life(d, rep, path):
             fy = int(round(y + 0.49))
             if not fl.point_ok(x, fy, z, props=(k != "main")):
                 bad.append("%s %s at %s: no stand" % (me, k, p["at"]))
-            aux = p.get("aux")
-            if aux:
-                way = aux["way"]
-                for a, b in zip(way, way[1:]):
+            for what, way in (("carry", (p.get("aux") or {}).get("way")), ("work", p.get("work_way"))):
+                for a, b in zip(way or [], (way or [])[1:]):
                     legs += 1
                     if fl.segment((a[0], int(round(a[1] + 0.49)), a[2]), (b[0], int(round(b[1] + 0.49)), b[2]),
                                   ends=(way[0], way[-1])) is None:
-                        bad.append("%s %s carry leg %s -> %s: not walkable" % (me, k, a, b))
+                        bad.append("%s %s %s leg %s -> %s: not walkable" % (me, k, what, a, b))
         for key, w in e.get("walks", {}).items():
             way = w["way"]
             ends = (way[0], way[-1])

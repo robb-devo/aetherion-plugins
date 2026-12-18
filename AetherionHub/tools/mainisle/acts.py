@@ -24,7 +24,9 @@ import os
 # Any one of the things named is enough. Specials: "any" (nothing needed), "aux" (the carrying works' second point),
 # "seat" (it sits), "lamp" (the post's own lamp), "sky" (out under the open sky: a square, a gate, a wall walk),
 # "floor" (open floor in front to sweep), "view" (a long free line of sight), "water" (open water in front),
-# "partner" (another person within a few steps at the same hours), "hull" (the boat on the slip: the slip scene).
+# "partner" (another person within a few steps at the same hours), "hull" (the boat on the slip: the slip scene),
+# "inn" (an evening in the inn: a mug in hand among the others is what one does there, seated or not), "gate" (the
+# watch's own posts at the gate and on the wall: the hand bell calls the hour there, under the gate's roof too).
 NEEDS = {
     "ledger": ("desk", "counter", "table", "crates", "seat"),
     "count": ("counter", "table", "desk", "seat"),
@@ -41,7 +43,7 @@ NEEDS = {
     "gut_fish": ("fishtable", "table", "counter"),
     "fish_line": ("water",),
     "light_lamp": ("lamp",),
-    "ring_bell": ("sky",),
+    "ring_bell": ("sky", "gate"),
     "announce": ("sky",),
     "feed_hens": ("hens",),
     "spyglass": ("view",),
@@ -51,7 +53,7 @@ NEEDS = {
     "smoke_bees": ("hive",),
     "forage": ("plants",),
     "eat": ("seat", "table", "counter"),
-    "drink": ("seat", "table", "counter", "well"),
+    "drink": ("seat", "table", "counter", "well", "inn"),
     "chat": ("partner",),
     "music": ("any",),
     "read": ("notice", "shelf", "desk", "seat", "table"),
@@ -238,6 +240,10 @@ class Things:
             cats.add("crates")                                # her cargo on the quay (the harbourmaster's tally)
         if post.get("ride"):
             cats.update(("boat", "water"))
+        if by == "inn":
+            cats.add("inn")
+        if by == "gate" or post.get("kind") == "watch":
+            cats.add("gate")
         reach = max(REACH.values())
         for k, (x, z) in self.front(at, yaw, reach):
             for cat, lo, hi in self.cells.get((x, z), ()):
@@ -335,6 +341,30 @@ class Things:
                 return yaw, got
         return None
 
+    def spots(self, post, acts, ok, radius=5.0):
+        """Work spots a few steps off the post (round islewalk: the fishmonger's table behind her stage, the
+        shipwright's bench three steps off): standable cells within `radius` blocks from which some of `acts` have
+        their thing right in front, within arms' reach. `ok(x, fy, z)` says a body may stand in the cell (the floor,
+        no prop). [(dist, (x, y, z), yaw, the acts done there)], nearest first; the walk there is life.py's to find."""
+        if post.get("pose") in ("sit", "sleep") or post.get("seat") or post.get("ride"):
+            return []
+        at = post["at"]
+        fy = int(math.floor(at[1] + 0.01))
+        bx, bz = int(math.floor(at[0])), int(math.floor(at[2]))
+        r = int(math.ceil(radius))
+        out = []
+        for dx in range(-r, r + 1):
+            for dz in range(-r, r + 1):
+                x, z = bx + dx, bz + dz
+                dist = math.hypot(x + 0.5 - at[0], z + 0.5 - at[2])
+                if dist < 0.9 or dist > radius or not ok(x, fy, z):
+                    continue
+                spot = [x + 0.5, at[1], z + 0.5]
+                got = self.turn_to(dict(post, at=spot, yaw=0.0), acts, radius=1.6)
+                if got is not None:
+                    out.append((dist, spot, got[0], got[1]))
+        return sorted(out, key=lambda c: (c[0], c[1]))
+
     def fit(self, post, partner=None):
         """(kept acts, dropped acts) of a post; `partner` (bool) says whether somebody else stands near at its hours
         (None: not known yet, a chat is kept for the plan's second pass)."""
@@ -405,7 +435,8 @@ def misfits(plan, things):
                 cats.add("partner")
             turned = None
             if p.get("work_yaw") is not None:
-                turned = things.around(dict(p, yaw=p["work_yaw"]))
+                spot = p["work_way"][-1] if p.get("work_way") else p["at"]     # turned on the post, or a few steps off
+                turned = things.around(dict(p, at=spot, yaw=p["work_yaw"]))
             for act in p.get("acts", []):
                 if act in (p.get("work_acts") or ()) and turned is not None:
                     ok = things.fits(act, turned)
