@@ -19,6 +19,8 @@ The old main island goes whole, from the world's floor to its top, and the new o
   decor.json          props, ropes and seats on our columns are replaced by the stage's; all others stay
   scenes.json         when the stage has one: the world's file is replaced whole (the scenes and the lamps by the
                       hour are the main island's alone); --rollback puts the old one back or removes it
+  island.json         the same (round islewalk): the notice boards, the casino's machines, the herds and the
+                      hidden chests the plugins read (islandfile.py)
 
 A delta stage (delta.py, manifest "delta": true) holds only the chunks a round changed: the other chunks of the box
 stay as they are, and only the staged chunks' entities and points of interest are looked at. Its decor.json is the
@@ -375,6 +377,17 @@ def main():
             "replaces" if os.path.isfile(os.path.join(a.world, "scenes.json")) else "new in"))
     elif manifest.get("scenes"):
         bad.append("the manifest names %d scenes and the stage has no scenes.json" % manifest["scenes"])
+    island_src = os.path.join(a.stage, "island.json")                  # boards, casino, herds, chests (islewalk)
+    if os.path.isfile(island_src):
+        isl = json.load(open(island_src, encoding="utf-8"))
+        counts = {k: len(isl.get(k, [])) for k in ("boards", "casino", "fauna", "chests")}
+        if manifest.get("island_file") is not None and counts != manifest["island_file"]:
+            bad.append("island.json holds %s, the manifest says %s" % (counts, manifest["island_file"]))
+        log.append("island.json: %d boards, %d casino machines, %d herds, %d hidden chests (%s the world's)" % (
+            counts["boards"], counts["casino"], counts["fauna"], counts["chests"],
+            "replaces" if os.path.isfile(os.path.join(a.world, "island.json")) else "new in"))
+    elif manifest.get("island_file"):
+        bad.append("the manifest names island.json and the stage has none")
     print("\n".join(log))
     print("chunks: %d replaced, %d added (the live world had none), %d of air not added, %d shared with another "
           "isle, %d of another isle left alone" % (count["replaced"], count["added"], count["air_skipped"],
@@ -405,6 +418,14 @@ def main():
         swap.keep(a.backup, a.world, "scenes.json", log)
         tmp = dst + ".swap-tmp"
         shutil.copyfile(scenes_src, tmp)
+        swap.like(tmp, dst if os.path.isfile(dst) else a.world)
+        os.replace(tmp, dst)
+        written += 1
+    if os.path.isfile(island_src):
+        dst = os.path.join(a.world, "island.json")
+        swap.keep(a.backup, a.world, "island.json", log)
+        tmp = dst + ".swap-tmp"
+        shutil.copyfile(island_src, tmp)
         swap.like(tmp, dst if os.path.isfile(dst) else a.world)
         os.replace(tmp, dst)
         written += 1
