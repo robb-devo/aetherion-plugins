@@ -33,6 +33,15 @@ class QuestLogTest {
     }
 
     @Test
+    void areaNamesWhereAQuestWaits() {
+        // the HUD card and the Journal's "Where:" for a quest of another place (2026-12-18)
+        assertEquals("the Exile", QuestLog.area(null, "lullaby_captain"));
+        assertEquals("the main island", QuestLog.area(null, "first_shift"));
+        assertEquals("the Borderlands", QuestLog.area(null, "border_rites"));
+        assertEquals("Lullvane", QuestLog.area(null, "some_editor_quest"));
+    }
+
+    @Test
     void shortTitleDropsTheLessonWord() {
         assertEquals("Steel", QuestLog.shortTitle("Lesson: Steel"));
         assertEquals("Pantry Run", QuestLog.shortTitle("Pantry Run"));

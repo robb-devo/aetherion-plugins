@@ -42,6 +42,9 @@ public final class QuestHint {
     private static final Map<UUID, BossBar> BARS = new ConcurrentHashMap<>();
     /** Road hints (isle guides) that the player has walked up to — dropped on the next tick. */
     private static final Map<UUID, String> ARRIVED_AT = new ConcurrentHashMap<>();
+    /** Since when each player holds no quest (and no errand leads): the hint settles in after {@link #SETTLE_MS}. */
+    private static final Map<UUID, Long> IDLE_SINCE = new ConcurrentHashMap<>();
+    private static final long SETTLE_MS = 6000L;
 
     /** Waypoint ids: {@code spot:<key>} (see {@link #showSpot}). */
     public static final String SPOT_PREFIX = "spot:";
@@ -386,9 +389,26 @@ public final class QuestHint {
             }
             boolean busy = questManager.getTrackedQuest(player) != null
                     || questManager.findActiveOrReadyQuest(player) != null;
+            try {
+                // an island errand leads: it is the mission, the soft hint waits (2026-12-18)
+                busy = busy || de.aetherion.quests.isle.IsleErrands.leads(player);
+            } catch (LinkageError | RuntimeException ignored) {
+                // no errands
+            }
             if (busy) {
+                IDLE_SINCE.remove(player.getUniqueId());
                 if (HINTS.containsKey(player.getUniqueId())) {
                     clear(player);
+                }
+                continue;
+            }
+            // A quest just handed in: the scroll says so, and the next step comes a few seconds later instead of a
+            // card slapped up at once (Robb 2026-12-18: "klatscht mir direkt nen hässlichen hint da oben hin").
+            long idle = IDLE_SINCE.computeIfAbsent(player.getUniqueId(), k -> System.currentTimeMillis());
+            if (System.currentTimeMillis() - idle < SETTLE_MS) {
+                BossBar waiting = BARS.get(player.getUniqueId());
+                if (waiting != null) {
+                    HudTop.hide(player, waiting);
                 }
                 continue;
             }
@@ -575,6 +595,14 @@ public final class QuestHint {
             }
             return;
         }
+        Long idle = IDLE_SINCE.get(player.getUniqueId());
+        if (idle == null || System.currentTimeMillis() - idle < SETTLE_MS) {
+            BossBar waiting = BARS.get(player.getUniqueId());
+            if (waiting != null) {
+                HudTop.hide(player, waiting);
+            }
+            return;
+        }
         Location real = locate(player, hint.npcId());
         Location target = viaLift(player, real);
         boolean viaLift = target != real;
@@ -595,7 +623,8 @@ public final class QuestHint {
             created.setProgress(1.0);
             return created;
         });
-        // Quiet: a card under the compass with the hint mark (the ghost hairline where the pack HUD is off).
+        // The next step when no quest runs: the mission card like a quest's (quest frame and mark), no "Hint"
+        // word and no pink (2026-12-18, Robb: "hässlicher hint"). A card under the compass, never the top middle.
         BarSync.visible(bar, true);
         BarSync.color(bar, BarColor.PINK);
         HudTop.show(player, bar, HudTop.Tier.HINT);
@@ -615,8 +644,8 @@ public final class QuestHint {
 
         if (target == null && (placeless(hint.npcId()) || oreHere(player, hint.npcId()))) {
             // a step without a place (craft it in the Journal's Recipe Book): done wherever you stand
-            BarSync.title(bar, BarChrome.legacy(BarChrome.Family.HINT, BarChrome.Icon.HINT_HERE,
-                    "§7" + de.aetherion.quests.lang.LangPack.ui(player, "hint", "Hint") + " §8• §f" + hint.label() + note));
+            BarSync.title(bar, BarChrome.legacy(BarChrome.Family.QUEST, BarChrome.Icon.QUEST,
+                    "§f" + hint.label() + note));
             return;
         }
         if (target == null) {
@@ -632,9 +661,8 @@ public final class QuestHint {
             if (isRoadNpc(hint.npcId()) && !viaLift && !viaPad) {
                 ARRIVED_AT.put(player.getUniqueId(), hint.npcId());
             }
-            BarSync.title(bar, BarChrome.legacy(BarChrome.Family.HINT, BarChrome.Icon.HINT_HERE,
-                    "§7" + de.aetherion.quests.lang.LangPack.ui(player, "hint", "Hint")
-                            + " §8• §a" + hint.label() + note));
+            BarSync.title(bar, BarChrome.legacy(BarChrome.Family.QUEST, BarChrome.Icon.QUEST,
+                    "§a" + hint.label() + note));
             return;
         }
 
@@ -643,9 +671,8 @@ public final class QuestHint {
         String distText = dist >= 1000
                 ? String.format(Locale.US, "%.1fkm", dist / 1000.0)
                 : Math.round(dist) + "m";
-        BarSync.title(bar, BarChrome.legacy(BarChrome.Family.HINT, BarChrome.Icon.HINT,
-                "§7" + de.aetherion.quests.lang.LangPack.ui(player, "hint", "Hint")
-                        + " §8• §f" + hint.label() + note + " §8• §e" + arrow + " §7" + distText));
+        BarSync.title(bar, BarChrome.legacy(BarChrome.Family.QUEST, BarChrome.Icon.QUEST,
+                "§f" + hint.label() + note + " §8• §e" + arrow + " §7" + distText));
     }
 
     /**

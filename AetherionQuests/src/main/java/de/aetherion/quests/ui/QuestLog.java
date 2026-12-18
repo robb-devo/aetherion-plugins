@@ -146,6 +146,21 @@ public final class QuestLog implements Listener {
         return LangPack.german(player) ? section.placeDe() : section.placeEn();
     }
 
+    /**
+     * The area a quest waits in, as a bare name for one short line ("the Exile", "the main island"): the HUD's card
+     * for quests elsewhere and the Journal's "Where:" (2026-12-18, Robb: "1 quest elsewhere, ja schön, wo denn?").
+     * The isles lie in the main island's world, so their quests wait "on the main island".
+     */
+    public static String area(Player player, String questId) {
+        boolean german = LangPack.german(player);
+        return switch (sectionOf(questId).id()) {
+            case "lullvane" -> "Lullvane";
+            case "borderlands" -> german ? "die Grenzlande" : "the Borderlands";
+            case "exile" -> german ? "das Exil" : "the Exile";
+            default -> german ? "die Hauptinsel" : "the main island";
+        };
+    }
+
     // ------------------------------------------------------------------ pages
 
     /** The front page. */
@@ -159,12 +174,19 @@ public final class QuestLog implements Listener {
         JournalBook book = JournalBook.of(JournalPage.Chapter.JOURNEY,
                 "Journey · " + (german ? "Questbuch" : "Quest log"));
 
-        // the first line: what the HUD follows here, else the first quest running anywhere
+        // the first line: what the HUD card follows here (an island errand when one leads), else the first quest
+        // running anywhere
+        de.aetherion.quests.isle.IsleErrands.Running errand = leadingErrand(player);
         Quest now = QuestPlace.shown(player, manager);
         if (now == null) {
             now = manager.findActiveOrReadyQuest(player);
         }
-        if (now != null) {
+        if (errand != null) {
+            de.aetherion.quests.isle.IsleErrands.Running current = errand;
+            int[] slots = book.line(0, false, errandIcon(player, current),
+                    (german ? "Jetzt: " : "Now: ") + shortTitle(current.title()), JournalPage.Ink.AMBER);
+            bind(holder, slots, () -> guideErrand(player, current));
+        } else if (now != null) {
             Quest current = now;
             int[] slots = book.line(0, false, questIcon(player, manager, current, true),
                     (german ? "Jetzt: " : "Now: ") + shortTitle(title(player, current)), JournalPage.Ink.AMBER);
@@ -231,6 +253,13 @@ public final class QuestLog implements Listener {
             drawn.add(new Object[] {questIcon(player, manager, quest, false), shortTitle(title(player, quest)),
                     JournalPage.Ink.AMBER});
             lines.add(() -> guide(player, quest));
+        }
+        if (section == SECTIONS.get(0)) {
+            // the island errands (Hettie's bees, the Hermit's minute ...) run like quests: listed here, a click leads
+            for (de.aetherion.quests.isle.IsleErrands.Running errand : errands(player)) {
+                drawn.add(new Object[] {errandIcon(player, errand), shortTitle(errand.title()), JournalPage.Ink.AMBER});
+                lines.add(() -> guideErrand(player, errand));
+            }
         }
         for (Quest quest : done) {
             drawn.add(new Object[] {doneIcon(player, quest), shortTitle(title(player, quest)), JournalPage.Ink.FADED});
@@ -309,6 +338,13 @@ public final class QuestLog implements Listener {
         }
         player.closeInventory();
         manager.trackQuest(player, quest);
+        if (QuestPlace.here(player, quest)) {
+            try {
+                de.aetherion.quests.isle.IsleErrands.yieldLead(player);
+            } catch (LinkageError | RuntimeException ignored) {
+                // no errands
+            }
+        }
         QuestProgressDisplay.showProgress(player, manager);
         boolean german = LangPack.german(player);
         String title = title(player, quest);
@@ -324,6 +360,39 @@ public final class QuestLog implements Listener {
         }
         ActionBarLane.show(player, Component.text(line, NamedTextColor.GOLD));
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.6f, 1.4f);
+    }
+
+    /** An island errand takes the lead: its card is the one top right, the arrows go to its next spot. */
+    private void guideErrand(Player player, de.aetherion.quests.isle.IsleErrands.Running errand) {
+        player.closeInventory();
+        try {
+            de.aetherion.quests.isle.IsleErrands.takeLead(player, errand.id());
+        } catch (LinkageError | RuntimeException ignored) {
+            return;
+        }
+        QuestManager manager = manager();
+        if (manager != null) {
+            QuestProgressDisplay.showProgress(player, manager);
+        }
+        boolean german = LangPack.german(player);
+        ActionBarLane.show(player, Component.text("➜ " + strip(errand.title())
+                + (german ? " · folge den Pfeilen" : " · follow the arrows"), NamedTextColor.GOLD));
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.6f, 1.4f);
+    }
+
+    private ItemStack errandIcon(Player player, de.aetherion.quests.isle.IsleErrands.Running errand) {
+        boolean german = LangPack.german(player);
+        List<String> lore = new ArrayList<>();
+        lore.add(errand.ready() ? (german ? "§a§l✔ BEREIT ZUM ABGEBEN" : "§a§l✔ READY TO TURN IN")
+                : (german ? "§6§lINSEL-AUFTRAG" : "§6§lISLAND ERRAND") + " §8· §7" + errand.found() + "/" + errand.total());
+        if (errand.next() != null && !errand.next().isBlank()) {
+            lore.addAll(wrap((german ? "§7Jetzt: " : "§7Now: ") + "§f" + strip(errand.next())));
+        }
+        lore.add("");
+        lore.add(errand.leading() ? (german ? "§7Oben rechts, die Pfeile führen hin" : "§7Top right, the arrows lead there")
+                : (german ? "§eKlicken: §7führ mich hin" : "§eClick: §7guide me there"));
+        String name = (errand.ready() ? "§a" : "§6") + strip(errand.title());
+        return icon(Material.PAPER, errand.ready() ? ICON_DONE : ICON_QUEST, name, lore, errand.leading());
     }
 
     // ------------------------------------------------------------------ what a section holds
@@ -351,7 +420,27 @@ public final class QuestLog implements Listener {
                 default -> unknown++;
             }
         }
+        if (section == SECTIONS.get(0)) {
+            running += errands(player).size();
+        }
         return new Tally(running, done, unknown);
+    }
+
+    private static List<de.aetherion.quests.isle.IsleErrands.Running> errands(Player player) {
+        try {
+            return de.aetherion.quests.isle.IsleErrands.running(player);
+        } catch (LinkageError | RuntimeException ex) {
+            return List.of();
+        }
+    }
+
+    private static de.aetherion.quests.isle.IsleErrands.Running leadingErrand(Player player) {
+        for (de.aetherion.quests.isle.IsleErrands.Running errand : errands(player)) {
+            if (errand.leading()) {
+                return errand;
+            }
+        }
+        return null;
     }
 
     /** The section's quests; Lullvane also takes the editor's quests nobody listed (only once started). */
@@ -390,6 +479,11 @@ public final class QuestLog implements Listener {
             QuestState state = manager.getQuestState(player, quest);
             if (state == QuestState.ACTIVE || state == QuestState.READY) {
                 lore.add((state == QuestState.READY ? "§a✔ §f" : "§6➜ §f") + title(player, quest));
+            }
+        }
+        if (section == SECTIONS.get(0)) {
+            for (de.aetherion.quests.isle.IsleErrands.Running errand : errands(player)) {
+                lore.add((errand.ready() ? "§a✔ §f" : "§6➜ §f") + errand.title());
             }
         }
         for (String id : ids(player, manager, section)) {

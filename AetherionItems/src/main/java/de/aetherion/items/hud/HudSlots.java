@@ -450,7 +450,7 @@ final class HudSlots {
 
     private static final String WAY_ARROWS = "\u2191\u2197\u2192\u2198\u2193\u2199\u2190\u2196";
     private static final java.util.regex.Pattern WAY = java.util.regex.Pattern.compile(
-            "\\s*(?:[\u00b7|-]\\s*)?([" + WAY_ARROWS + "])\\s*(\\d{1,5}\\s?m\\b)");
+            "\\s*(?:[\u00b7\u2022|-]\\s*)?([" + WAY_ARROWS + "])\\s*(\\d{1,5}\\s?m\\b)");
 
     /**
      * Finds the first way arrow with its metres in {@code runs} (as the lessons write it: {@code "· ↗ 42m"}; an
@@ -488,7 +488,7 @@ final class HudSlots {
         // a separator left hanging at the end (the arrow was the last part)
         while (!rest.isEmpty()) {
             HudText.Run last = rest.get(rest.size() - 1);
-            String t = last.text().replaceAll("[\\s\u00b7]+$", "");
+            String t = last.text().replaceAll("[\\s\u00b7\u2022]+$", "");
             if (t.equals(last.text())) {
                 break;
             }

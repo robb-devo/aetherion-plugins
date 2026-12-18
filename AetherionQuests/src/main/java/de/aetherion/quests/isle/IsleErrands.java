@@ -417,6 +417,8 @@ public final class IsleErrands implements Listener {
      * times a second, the compass every half second.
      */
     private final Map<UUID, Location> leads = new HashMap<>();
+    /** The errand that leads each player here (its card is the mission), worked out with the cards. */
+    private final Map<UUID, String> leaders = new HashMap<>();
     private boolean dirty;
     private BukkitTask task;
     private long clock;
@@ -459,6 +461,7 @@ public final class IsleErrands implements Listener {
         }
         hideCards(id);
         leads.remove(id);
+        leaders.remove(id);
         if (players.remove(id) != null) {
             dirty = true;
             save();
@@ -474,6 +477,7 @@ public final class IsleErrands implements Listener {
             hideCards(id);
         }
         leads.clear();
+        leaders.clear();
         save();
     }
 
@@ -747,11 +751,12 @@ public final class IsleErrands implements Listener {
     private void tick() {
         clock++;
         if (!enabled() || players.isEmpty()) {
-            if (!cards.isEmpty() || !leads.isEmpty()) {
+            if (!cards.isEmpty() || !leads.isEmpty() || !leaders.isEmpty()) {
                 for (UUID id : List.copyOf(cards.keySet())) {
                     hideCards(id);
                 }
                 leads.clear();
+                leaders.clear();
             }
             return;
         }
@@ -794,21 +799,103 @@ public final class IsleErrands implements Listener {
 
     // ------------------------------------------------------------------ the cards and the lead
 
-    /** The id of the quest this player holds now (tracked, else the one active or ready), or null. */
+    /**
+     * The id of the quest that would lead here (the one the quest card shows: {@link
+     * de.aetherion.quests.ui.QuestPlace#shown}), or null. A quest of another place never takes the lead from an
+     * errand on the island (2026-12-18: a tracked Exile quest left the island with no lead at all).
+     */
     private String questNow(Player player) {
         QuestManager quests = plugin.getQuestManager();
         if (quests == null || player == null) {
             return null;
         }
         try {
-            Quest quest = quests.getTrackedQuest(player);
-            if (quest == null) {
-                quest = quests.findActiveOrReadyQuest(player);
-            }
+            Quest quest = de.aetherion.quests.ui.QuestPlace.shown(player, quests);
             return quest == null ? null : quest.getId();
         } catch (RuntimeException ex) {
             return null;
         }
+    }
+
+    /** True while an errand leads this player (its card is the one quest card; the quest waits). */
+    public static boolean leads(Player player) {
+        IsleErrands self = instance;
+        return self != null && player != null && self.leaders.containsKey(player.getUniqueId());
+    }
+
+    /** A running errand as the quest log lists it: its title, the next hint (or the way back) and how far it is. */
+    public record Running(String id, String title, String next, boolean ready, int found, int total, boolean leading) {
+    }
+
+    /** The errands this player holds and has not handed in yet, the one that leads first. */
+    public static List<Running> running(Player player) {
+        IsleErrands self = instance;
+        if (self == null || player == null) {
+            return List.of();
+        }
+        Map<String, Progress> mine = self.players.get(player.getUniqueId());
+        if (mine == null || mine.isEmpty()) {
+            return List.of();
+        }
+        String leader = self.leaders.get(player.getUniqueId());
+        List<Running> out = new ArrayList<>();
+        for (Errand e : ERRANDS.values()) {
+            Progress p = mine.get(e.id());
+            if (p == null || p.state == State.DONE) {
+                continue;
+            }
+            boolean ready = p.state == State.READY;
+            Spot spot = ready ? null : nextSpot(e, p);
+            String next = ready ? LangPack.format(player, "talk.isle_return", "Back to {0}.", npcName(e))
+                    : spot == null ? "" : de.aetherion.quests.talk.TalkText.fill(player,
+                    spotText(player, e, spot, "hint", spot.hint()));
+            Running r = new Running(e.id(), text(player, e, "title", e.title()), next, ready, p.found.size(),
+                    e.spots().size(), e.id().equals(leader));
+            if (r.leading()) {
+                out.add(0, r);
+            } else {
+                out.add(r);
+            }
+        }
+        return out;
+    }
+
+    /** The quest log's "guide me there" on an errand: it takes the lead (as asking its giver about it does). */
+    public static void takeLead(Player player, String errandId) {
+        IsleErrands self = instance;
+        if (self == null || player == null || errandId == null) {
+            return;
+        }
+        Progress p = self.of(player).get(errandId);
+        if (p == null || p.state == State.DONE) {
+            return;
+        }
+        p.lead = System.currentTimeMillis();
+        p.quest = self.questNow(player);
+        self.dirty = true;
+        self.refresh(player);
+    }
+
+    /**
+     * The quest log's "guide me there" on a quest of this place: every errand steps back, so the quest leads, until
+     * an errand is taken up again (its giver, or the log).
+     */
+    public static void yieldLead(Player player) {
+        IsleErrands self = instance;
+        if (self == null || player == null) {
+            return;
+        }
+        Map<String, Progress> mine = self.players.get(player.getUniqueId());
+        if (mine == null) {
+            return;
+        }
+        for (Progress p : mine.values()) {
+            if (p.state != State.DONE) {
+                p.quest = "-yielded-";
+            }
+        }
+        self.dirty = true;
+        self.refresh(player);
     }
 
     /**
@@ -844,21 +931,28 @@ public final class IsleErrands implements Listener {
             // errands live on the island: elsewhere their cards wait and nothing leads
             hideCards(id);
             leads.remove(id);
+            leaders.remove(id);
             return;
         }
         String leader = ErrandTrack.leader(open, questNow(player));
         Location lead = null;
         Set<String> shown = new java.util.HashSet<>();
         for (ErrandTrack.Open o : open) {
+            if (!o.id().equals(leader)) {
+                // one quest on screen (Robb 2026-12-18): only the leading errand has a card, the others wait
+                continue;
+            }
             Errand e = ERRANDS.get(o.id());
             Progress p = mine.get(o.id());
-            boolean leading = o.id().equals(leader);
             Location goal = goal(player, e, p);
-            if (leading) {
-                lead = goal;
-            }
-            card(player, e, p, leading, goal);
+            lead = goal;
+            card(player, e, p, true, goal);
             shown.add(o.id());
+        }
+        if (leader != null) {
+            leaders.put(id, leader);
+        } else {
+            leaders.remove(id);
         }
         Map<String, BossBar> bars = cards.get(id);
         if (bars != null) {
@@ -1159,6 +1253,7 @@ public final class IsleErrands implements Listener {
         // Core's HUD manager forgets the player's claims itself; the bars go with them
         cards.remove(event.getPlayer().getUniqueId());
         leads.remove(event.getPlayer().getUniqueId());
+        leaders.remove(event.getPlayer().getUniqueId());
         Map<String, Progress> mine = players.get(event.getPlayer().getUniqueId());
         if (mine == null) {
             return;
@@ -1214,6 +1309,7 @@ public final class IsleErrands implements Listener {
         players.remove(player.getUniqueId());
         hideCards(player.getUniqueId());
         leads.remove(player.getUniqueId());
+        leaders.remove(player.getUniqueId());
         dirty = true;
         save();
         return "§eErrands reset for " + player.getName() + ".";

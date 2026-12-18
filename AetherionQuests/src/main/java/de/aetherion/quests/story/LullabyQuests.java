@@ -158,7 +158,7 @@ public final class LullabyQuests {
 
         Quest captain = quest(questManager, CAPTAIN, "The Captain's Fall",
                 "Something burns in the crater behind the Iron Ring. Wake it at Caedmon's sword "
-                        + "and put it out. The Sentry at the Ring wants to know.",
+                        + "and put it out. Then go back to the Sentry at the Iron Ring.",
                 List.of(new Objective(ObjectiveType.KILL, "hollow_sun", 1)),
                 2500, 3000);
         captain.setWaypoint(EXILE_WORLD, 73.5, 117.0, -69.5);
