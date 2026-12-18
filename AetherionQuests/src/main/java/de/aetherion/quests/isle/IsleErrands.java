@@ -904,12 +904,47 @@ public final class IsleErrands implements Listener {
      * follow it.
      */
     public static Location leadTarget(Player player) {
+        // the notice board's job leads the same way when it was taken up last (round islewalk)
+        Location job = BoardJobs.leadTarget(player);
+        if (job != null) {
+            return job;
+        }
         IsleErrands self = instance;
         if (self == null || player == null) {
             return null;
         }
         Location at = self.leads.get(player.getUniqueId());
         return at == null || at.getWorld() != player.getWorld() ? null : at;
+    }
+
+    /**
+     * The errands this player holds, as the lead weighs them ({@link ErrandTrack.Open}): for the notice board's job,
+     * which takes part in the same "taken up last leads" (round islewalk).
+     */
+    static List<ErrandTrack.Open> opens(Player player) {
+        IsleErrands self = instance;
+        Map<String, Progress> mine = self == null || player == null ? null : self.players.get(player.getUniqueId());
+        List<ErrandTrack.Open> open = new ArrayList<>();
+        if (mine != null) {
+            for (Map.Entry<String, Progress> entry : mine.entrySet()) {
+                Progress p = entry.getValue();
+                if (p.state != State.DONE && ERRANDS.containsKey(entry.getKey())) {
+                    open.add(new ErrandTrack.Open(entry.getKey(), p.lead > 0 ? p.lead : p.started, p.quest));
+                }
+            }
+        }
+        return open;
+    }
+
+    /** The errands plus the notice board's job when it has somewhere to send the player: one lead for all. */
+    private static List<ErrandTrack.Open> withBoard(List<ErrandTrack.Open> open, Player player) {
+        ErrandTrack.Open job = BoardJobs.open(player);
+        if (job == null) {
+            return open;
+        }
+        List<ErrandTrack.Open> all = new ArrayList<>(open);
+        all.add(job);
+        return all;
     }
 
     /** The player's cards and lead as they are now (on the errands' clock and after every change). */
@@ -934,7 +969,7 @@ public final class IsleErrands implements Listener {
             leaders.remove(id);
             return;
         }
-        String leader = ErrandTrack.leader(open, questNow(player));
+        String leader = ErrandTrack.leader(withBoard(open, player), questNow(player));
         Location lead = null;
         Set<String> shown = new java.util.HashSet<>();
         for (ErrandTrack.Open o : open) {
@@ -1302,7 +1337,7 @@ public final class IsleErrands implements Listener {
                 open.add(new ErrandTrack.Open(entry.getKey(), p.lead > 0 ? p.lead : p.started, p.quest));
             }
         }
-        return ErrandTrack.leader(open, questNow(player));
+        return ErrandTrack.leader(withBoard(open, player), questNow(player));
     }
 
     public String reset(Player player) {

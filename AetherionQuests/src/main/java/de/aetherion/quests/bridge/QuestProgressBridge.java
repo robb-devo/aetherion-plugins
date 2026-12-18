@@ -139,6 +139,8 @@ public final class QuestProgressBridge {
         if (player == null || target == null || target.isBlank() || amount <= 0) {
             return;
         }
+        // the notice board's craft job counts the same crafts (round islewalk)
+        de.aetherion.quests.isle.BoardJobs.noteCrafted(player, target, amount);
         QuestManager manager = manager();
         if (manager == null) {
             return;

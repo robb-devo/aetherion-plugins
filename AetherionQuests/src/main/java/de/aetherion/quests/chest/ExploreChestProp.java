@@ -109,11 +109,11 @@ final class ExploreChestProp {
 
     /** The plate's model (gen_world_props.py: 'chest_plate', CustomModelData 8462 on minecraft:turtle_scute). */
     private static final int PLATE_CMD = 8462;
-    /** The plate is two blocks wide at scale 1. */
-    private static final float PLATE_SCALE = 0.8f;
-    /** Height of the plate's middle over the chest's floor. */
-    private static final float PLATE_Y = 1.95f;
-    private static final float TEXT_SCALE = 0.46f;
+    /**
+     * Where the plate hangs and how big it is (two blocks wide at scale 1): over the chest at 0.8, unless the chest's
+     * surroundings want it elsewhere (round islewalk, {@link PlateSpot}: a bush, a beam or a low cave roof over it).
+     */
+    private final PlateSpot.Pose platePose;
 
     private float lid;
     private float restLid;
@@ -124,8 +124,10 @@ final class ExploreChestProp {
     private long breathUntil = -1L;
     private BukkitTask lidTask;
 
-    ExploreChestProp(AetherionQuests plugin, ExploreChestKind kind, Location blockCorner, float yaw) {
+    ExploreChestProp(AetherionQuests plugin, ExploreChestKind kind, Location blockCorner, float yaw,
+                     PlateSpot.Pose plate) {
         this.plugin = plugin;
+        this.platePose = plate == null ? PlateSpot.OVER : plate;
         this.kind = kind;
         this.origin = blockCorner.clone().add(0.5, 0.0, 0.5);
         this.origin.setYaw(0f);
@@ -281,17 +283,20 @@ final class ExploreChestProp {
             d.setItemStack(stack);
             d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
             d.setBrightness(new Display.Brightness(13, 15));
-            d.setTransformationMatrix(new Matrix4f().rotateY(yaw).translate(0.0f, PLATE_Y, 0.0f).scale(PLATE_SCALE));
+            d.setTransformationMatrix(new Matrix4f().rotateY(yaw)
+                    .translate(platePose.side(), platePose.up(), platePose.out()).scale(platePose.scale()));
         });
         plate.add(board);
         // The chest's own gem, set into the crest as a small lit diamond that shows on both faces.
-        float gy = PLATE_Y + (13.3f - 8.0f) / 16.0f * PLATE_SCALE;
+        float gy = platePose.up() + (13.3f - 8.0f) / 16.0f * platePose.scale();
+        float k = platePose.scale() / 0.8f;
         BlockDisplay gem = world.spawn(origin, BlockDisplay.class, d -> {
             setup(d);
             d.setBlock(p.gem);
             d.setBrightness(new Display.Brightness(15, 15));
-            d.setTransformationMatrix(new Matrix4f().rotateY(yaw).translate(0.0f, gy, 0.0f)
-                    .rotateZ((float) Math.toRadians(45.0)).translate(-0.05f, -0.05f, -0.055f).scale(0.1f, 0.1f, 0.11f));
+            d.setTransformationMatrix(new Matrix4f().rotateY(yaw).translate(platePose.side(), gy, platePose.out())
+                    .rotateZ((float) Math.toRadians(45.0)).scale(k).translate(-0.05f, -0.05f, -0.055f)
+                    .scale(0.1f, 0.1f, 0.11f));
         });
         plate.add(gem);
         front = letter(world, 0.0f);
@@ -306,9 +311,10 @@ final class ExploreChestProp {
 
     private TextDisplay letter(World world, float turn) {
         // two lines of lettering, their middle on the panel's middle; a text display stands on its lower edge
-        float panelY = PLATE_Y + (6.8f - 8.0f) / 16.0f * PLATE_SCALE;
-        float lines = 2 * 0.25f * TEXT_SCALE;
-        float out = 0.6f / 16.0f * PLATE_SCALE + 0.014f;
+        float panelY = platePose.up() + (6.8f - 8.0f) / 16.0f * platePose.scale();
+        float text = platePose.textScale();
+        float lines = 2 * 0.25f * text;
+        float out = 0.6f / 16.0f * platePose.scale() + 0.014f;
         return world.spawn(origin, TextDisplay.class, d -> {
             setup(d);
             d.setBillboard(Display.Billboard.FIXED);
@@ -319,8 +325,9 @@ final class ExploreChestProp {
             d.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
             d.setLineWidth(220);
             d.setBrightness(new Display.Brightness(15, 15));
-            d.setTransformationMatrix(new Matrix4f().rotateY(yaw + turn)
-                    .translate(0.0f, panelY - lines / 2f, out).scale(TEXT_SCALE));
+            // to the plate's spot in the chest's frame first, then turned for the face it letters
+            d.setTransformationMatrix(new Matrix4f().rotateY(yaw).translate(platePose.side(), 0.0f, platePose.out())
+                    .rotateY(turn).translate(0.0f, panelY - lines / 2f, out).scale(text));
         });
     }
 
