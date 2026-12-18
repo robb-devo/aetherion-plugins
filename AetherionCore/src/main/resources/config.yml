@@ -155,8 +155,9 @@ report:
 
 # Model props a world lists in its own decor.json, written by its world generator next to the region files
 # (Morningbell: AetherionTutorial/tools/isle). Shown as item displays while their chunk is loaded, never saved.
-# spin: props that turn about their front axis (2026-12-12: Brightwater's mill sails 8484, water wheel 8485):
-# model cmd -> degrees per second, clockwise seen from the prop's front; below zero turns the other way, 0 stands.
+# spin: props that turn about their front axis (2026-12-12: every mill's sails 8484, every water wheel 8485):
+# model cmd -> degrees per second, clockwise seen from the prop's front; below zero turns the other way, 0 stands;
+# at most 144 either way (round islewalk: each glide is taken over before it ends, and must stay under half a turn).
 decor:
   enabled: true
   spin:
@@ -169,12 +170,21 @@ decor:
 # enabled: false - every lamp burns, nothing moves, nothing shows. range: blocks from a player to a scene's rig
 # before it shows. period: ticks between two poses (2..5). max-displays: all scenes' displays at once.
 # off: scene ids that stand still and show nothing (e.g. [cog, carter]). Staff: /scene list|show|budget|reload.
+# lamp-fade (round islewalk): a street lamp within `range` blocks of a player lights over `in` ticks and goes out
+# over `out` ticks, its light stepping through the levels and its model from unlit through dim to lit (0 = at once);
+# farther off it switches at once. dim: false when the served pack lacks the dim twins (9660..9679): the model then
+# goes unlit -> lit half way. A live config without these keys gets these values.
 scenes:
   enabled: true
   range: 144
   period: 3
   max-displays: 150
   off: []
+  lamp-fade:
+    in: 60
+    out: 80
+    range: 96
+    dim: true
 
 # The tab list's header and footer, drawn by the pack (TabFrame, 2026-12-06): the Lullvane plate with the
 # wordmark and this server's name, a footer with players online on the network and the ping. TAB's own

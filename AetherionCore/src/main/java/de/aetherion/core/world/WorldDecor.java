@@ -14,7 +14,6 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -60,9 +59,10 @@ import java.util.Map;
  *
  * <p>A second list, {@code "ropes"}, hangs lines between two points (a ship's mooring lines): see {@link #rope}.
  *
- * <p>Some props turn (2026-12-12: the mill's sails and the water wheel of Brightwater Steps): the model's cmd is in
+ * <p>Some props turn (2026-12-12: the mills' sails and the water wheels): the model's cmd is in
  * {@link PropSpin#DEFAULTS} or in config {@code decor.spin}, and the display turns about the model's front axis in
- * long glides while a player is near. See {@link PropSpin}.
+ * glides that each take over before the last one ends, so the client never holds it still (round islewalk). See
+ * {@link PropSpin}.
  *
  * <p>Some props change their model by the hour (2026-12-17, round islelife: the street lamps are dark by day): a
  * {@link Style} picks the model a prop shows when it is shown, and {@link #restyle} changes a shown one.
@@ -89,38 +89,50 @@ public final class WorldDecor implements Listener {
                         float viewRange, Quaternionf turn, Vector3f size) {
     }
 
-    /** A prop that turns: its display, the fixed part of its pose, its speed and when its next step is due. */
+    /** A prop that turns: its display, the fixed part of its pose, its speed and when its next glide is due. */
     private static final class Spinner {
         final ItemDisplay display;
         final Vector3f lift;
         final Quaternionf face;
         final Vector3f scale;
         final double degPerSecond;
-        final int glide;
-        /** the step whose glide was sent last, -1 = none yet (the display holds a pose without a glide) */
-        long sent = -1;
+        /** ticks between two glides, and the ticks each glide runs (PropSpin.every, PropSpin.lead) */
+        final int every;
+        final int lead;
+        /** the server tick at which the next glide is sent */
+        long next;
 
-        Spinner(ItemDisplay display, Vector3f lift, Quaternionf face, Vector3f scale, double degPerSecond, int glide) {
+        Spinner(ItemDisplay display, Vector3f lift, Quaternionf face, Vector3f scale, double degPerSecond, long born) {
             this.display = display;
             this.lift = lift;
             this.face = face;
             this.scale = scale;
             this.degPerSecond = degPerSecond;
-            this.glide = glide;
+            this.every = PropSpin.every(degPerSecond);
+            this.lead = PropSpin.lead(every);
+            // never in the tick it was spawned: the client would take the glide's end as its first pose
+            this.next = born + PropSpin.SETTLE;
         }
 
-        Transformation pose(long step) {
-            return new Transformation(new Vector3f(lift), new Quaternionf(face), new Vector3f(scale),
-                    PropSpin.right(PropSpin.angle(step), degPerSecond));
+        /** The pose the prop has at this server tick. */
+        Transformation pose(long tick) {
+            return spinPose(lift, face, scale, degPerSecond, tick);
         }
     }
 
-    /** The turning props are looked at this often (ticks); a pose is only sent when a step begins. */
-    private static final long SPIN_PERIOD = 5L;
-    /** Nobody within this many blocks: the prop is left alone, no packets. */
-    private static final double SPIN_NEAR = 128.0;
-    /** Turning props are big landmarks: seen from about 160 blocks. */
-    private static final float SPIN_VIEW = 2.5f;
+    private static Transformation spinPose(Vector3f lift, Quaternionf face, Vector3f scale, double degPerSecond,
+                                           long tick) {
+        return new Transformation(new Vector3f(lift), new Quaternionf(face), new Vector3f(scale),
+                PropSpin.right(PropSpin.angleAt(tick, degPerSecond), degPerSecond));
+    }
+
+    /**
+     * Turning props are big landmarks, and must be drawn wherever a client tracks them: the client starts each glide
+     * from the pose it last drew, and a display out of its view range is not drawn, so its glides would drift. 4.0
+     * is 256 blocks at the client's normal entity distance and still 128 at its lowest (50 %), the server's display
+     * tracking range.
+     */
+    private static final float SPIN_VIEW = 4.0f;
 
     /** A rope is laid in lengths of about this many blocks, each a straight piece of its curve. */
     private static final double ROPE_PIECE = 0.8;
@@ -155,7 +167,7 @@ public final class WorldDecor implements Listener {
                 }
             }
         }
-        spinTask = Bukkit.getScheduler().runTaskTimer(plugin, this::turn, SPIN_PERIOD, SPIN_PERIOD);
+        spinTask = Bukkit.getScheduler().runTaskTimer(plugin, this::turn, PropSpin.SCAN, PropSpin.SCAN);
         for (World world : Bukkit.getWorlds()) {
             sweep(world);
             load(world);
@@ -361,13 +373,13 @@ public final class WorldDecor implements Listener {
             Quaternionf face = new Quaternionf().rotateY((float) Math.toRadians(-prop.yaw));
             // item displays draw their item turned half way round: the right rotation turns it back
             Quaternionf flip = new Quaternionf().rotateY((float) Math.PI);
-            // a prop that turns starts in the pose of the step it is in; turn() sends the glides
+            // a prop that turns starts in the pose of the moment, standing; turn() sends the glides
             Double speed = prop.turn == null ? spin.get(prop.cmd) : null;
-            int glide = speed == null ? 0 : PropSpin.glideTicks(speed);
-            Spinner spinner = glide <= 0 ? null : new Spinner(null, new Vector3f(0f, prop.lift, 0f), face,
-                    new Vector3f(prop.scale, prop.scale, prop.scale), speed, glide);
-            Transformation first = spinner == null ? null
-                    : spinner.pose(PropSpin.stepAt(Bukkit.getCurrentTick(), glide));
+            boolean turns = speed != null && PropSpin.every(speed) > 0;
+            long born = Bukkit.getCurrentTick();
+            Vector3f lift = new Vector3f(0f, prop.lift, 0f);
+            Vector3f size = new Vector3f(prop.scale, prop.scale, prop.scale);
+            Transformation first = turns ? spinPose(lift, face, size, speed, born) : null;
             ItemDisplay display = world.spawn(at, ItemDisplay.class, d -> {
                 d.setPersistent(false);
                 d.addScoreboardTag(TAG);
@@ -386,69 +398,38 @@ public final class WorldDecor implements Listener {
                 }
             });
             out.add(display);
-            if (spinner != null) {
-                spinners.add(new Spinner(display, spinner.lift, spinner.face, spinner.scale, speed, glide));
+            if (turns) {
+                spinners.add(new Spinner(display, lift, face, size, speed, born));
             }
         }
         shown.computeIfAbsent(world.getName(), k -> new HashMap<>()).put(key, out);
     }
 
     /**
-     * Sends the next step of every turning prop whose step has begun, while a player is near. A pose is never sent
-     * twice and never while its glide runs: the 1.21.1 client would replay the glide from its start.
+     * Sends every turning prop whose glide is due the pose it has {@code lead} ticks from now, to glide there over
+     * exactly those ticks; the next one follows {@code every} ticks later, before this one ends (see PropSpin). Each
+     * target is new, so the transformation always changes with the delay: a delay sent alone would make the client
+     * replay its last glide. Only displays of loaded chunks are here, and the server sends a display's changes only
+     * to the players who track it: a prop nobody is near costs a few numbers and sends nothing.
      */
     private void turn() {
         if (spinners.isEmpty()) {
             return;
         }
         long now = Bukkit.getCurrentTick();
-        Map<World, List<Location>> players = new HashMap<>();
         for (Iterator<Spinner> it = spinners.iterator(); it.hasNext(); ) {
             Spinner s = it.next();
             if (!s.display.isValid()) {
                 it.remove();
                 continue;
             }
-            long step = PropSpin.stepAt(now, s.glide);
-            if (s.sent == step) {
-                continue;   // this step's glide is running
-            }
-            World world = s.display.getWorld();
-            List<Location> near = players.computeIfAbsent(world, w -> {
-                List<Location> list = new ArrayList<>();
-                for (Player p : w.getPlayers()) {
-                    list.add(p.getLocation());
-                }
-                return list;
-            });
-            Location at = s.display.getLocation();
-            boolean seen = false;
-            for (Location p : near) {
-                if (p.distanceSquared(at) <= SPIN_NEAR * SPIN_NEAR) {
-                    seen = true;
-                    break;
-                }
-            }
-            if (!seen) {
+            if (now < s.next) {
                 continue;
             }
-            if (s.sent != step - 1 && s.sent != -1) {
-                // steps were skipped while nobody was near: stand in this step's pose first, glide from the next look
-                s.sent = -1;
-                s.display.setInterpolationDelay(0);
-                s.display.setInterpolationDuration(0);
-                s.display.setTransformation(s.pose(step));
-                continue;
-            }
-            // from this step's pose to the next one's, over what is left of the step
-            long left = (step + 1) * s.glide - now;
-            if (s.sent == -1 && left < SPIN_PERIOD) {
-                continue;   // the step is nearly over: wait for the next one rather than snap
-            }
-            s.sent = step;
             s.display.setInterpolationDelay(0);
-            s.display.setInterpolationDuration((int) Math.max(1L, left));
-            s.display.setTransformation(s.pose(step + 1));
+            s.display.setInterpolationDuration(s.lead);
+            s.display.setTransformation(s.pose(now + s.lead));
+            s.next = now + s.every;
         }
     }
 

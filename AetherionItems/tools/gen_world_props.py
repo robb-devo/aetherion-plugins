@@ -32,6 +32,7 @@ import sys
 from PIL import Image
 
 import dungeon_props
+import fade_props
 import farm_props
 import fish_props
 import forage_props
@@ -165,6 +166,9 @@ CODES.update(walk_props.CODES)
 # secret_props.py, codes 9620..9649 (round islewalk: the Hollow under Skyreach's west rim, mainisle/secret.py)
 assert not set(CODES.values()) & set(secret_props.CODES.values()), 'secret codes overlap'
 CODES.update(secret_props.CODES)
+# fade_props.py, codes 9660..9679 (round islewalk: the street lamps' dim twins, shown while a lamp fades)
+assert not set(CODES.values()) & set(fade_props.CODES.values()), 'fade codes overlap'
+CODES.update(fade_props.CODES)
 assert len(set(CODES.values())) == len(CODES), 'two models share a code'
 
 # Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
@@ -1828,6 +1832,11 @@ def main():
     lights.update(se_lights)
     bases.update(se_bases)
     FOOT.update(secret_props.FOOT)
+    fd, fd_lights, fd_bases = fade_props.build(sys.modules[__name__], built)
+    built.update(fd)
+    lights.update(fd_lights)
+    bases.update(fd_bases)
+    FOOT.update(fade_props.FOOT)
     for dest, icon in BOARDS.items():
         built['board_' + dest] = child(bases['board']['elements'], NS + 'board', {'icon': icon})
     for name, m in list(built.items()) + list(bases.items()):
