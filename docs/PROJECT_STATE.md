@@ -6047,6 +6047,23 @@ Everything about it is in `docs/dungeons/`: `DESIGN.md` (what and why), `CONTRAC
 `BODIES.md`, `BODIES_F2.md`, `BODIES_F3.md`, `SOUNDS.md`. The Deep's item model codes are 10500 to 10599. The sections on dungeons above this one
 describe the old system, which this branch removes.
 
+## Round islewalk, Quests side: the notice board's daily jobs and the hidden chests (2026-12-18, branch `claude/islewalk-board`, NOT live)
+
+- **Source**: the generator's `island.json` in the main world's folder (`isle/IslandFile`; no file or section, nothing
+  happens): `boards` and `chests`. Config `notice-board.enabled`, `island-chests.enabled` (both default true).
+- **Notice board** (`isle/NoticeBoards`, `BoardJobs`, `BoardDay`, `BoardLedger`, `BoardMenu`, `BoardJob`): a click box
+  (Interaction, tag `aeq_notice_board`, not saved, swept before it is put up) over each board's face; the board is a
+  guest speaker of the talk and its menu stands beside it in the quest card's look (`TalkUx.menu`): today's three jobs
+  (hook, ask, pay, taken or done) and a slip per job (Take/Back, Hand in/Drop/Back). Jobs: `board/jobs.yml` (18 for
+  the pool `lullvane`, gather/kill/deliver/craft/find; a copy in the plugin folder wins; checked on load and by
+  `BoardJobTest` against the repository). Three a day, the same for everyone, the day turns 06:00 Berlin; each job once
+  a day, one held at a time; the held job is a card top right and takes part in the errands' lead (arrows, compass);
+  deliveries are a reply in the NPC's small talk; pay through the purse and the skills' EXP, said in a note.
+  Per-player day: `board-jobs.yml`.
+- **Hidden chests** (`isle/IslandChests`): an exploration chest on every `chests` cell (spot `main_<id>`, idempotent,
+  stale `main_` spots removed), its name plate placed where it is seen whole (`chest/PlateSpot`); "Hidden chest 3 of 15"
+  in a note, 250 coins once for all. Finds: `island-chests.yml`.
+
 ## The new Foraging Isle (branch `claude/forage-isle`, 2026-12-17; built in the cloud by Opus in Fable's way; wired, live round `forageisle` next)
 
 Our own Foraging Isle for mmo-r's `world`, to replace the old bought isle in its box (x 496..1071, z -528..31). It

@@ -274,8 +274,13 @@ public final class IslandChests implements Listener {
                 }
                 player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.5f,
                         1.3f);
-                QuestNote.show(player, BarChrome.Icon.STAR, "Every hidden chest found", NamedTextColor.GOLD,
-                        List.of("§f" + have + " §7of §f" + all + " §7on the island.", pay), 160);
+                List<String> rows = new ArrayList<>();
+                rows.add("§f" + have + " §7of §f" + all + " §7on the island.");
+                if (!pay.isEmpty()) {
+                    rows.add(pay);
+                }
+                QuestNote.show(player, BarChrome.Icon.STAR, "Every hidden chest found", NamedTextColor.GOLD, rows,
+                        160);
             } else {
                 QuestNote.show(player, BarChrome.Icon.STAR, "Hidden chest " + have + " of " + all,
                         NamedTextColor.GOLD, have <= 1
