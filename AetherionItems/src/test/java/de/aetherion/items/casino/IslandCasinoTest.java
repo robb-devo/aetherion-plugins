@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -69,6 +70,18 @@ class IslandCasinoTest {
         assertTrue(IslandCasino.parse(empty).problems().isEmpty());
         JsonObject wrong = IslandFile.parse("{\"casino\": {\"id\": \"slots_1\"}}");
         assertEquals(1, IslandCasino.parse(wrong).problems().size());
+    }
+
+    @Test
+    void aPieceAwayFromItsCellIsAnOldPlacesPiece() {
+        // the slot machine's lever (0.53 out of the middle), its topper and sign (up to 2.4 up) belong to the cell
+        assertFalse(IslandCasino.away(0.53, 0.98, 0.0));
+        assertFalse(IslandCasino.away(0.0, 2.42, 0.05));
+        assertFalse(IslandCasino.away(0.0, 0.0, 0.0));
+        // the file moved the spot: the pieces at the old place go when their chunk loads
+        assertTrue(IslandCasino.away(4.0, 0.0, 0.0));
+        assertTrue(IslandCasino.away(0.0, 6.0, 0.0));
+        assertTrue(IslandCasino.away(0.0, -3.0, 0.0));
     }
 
     @Test

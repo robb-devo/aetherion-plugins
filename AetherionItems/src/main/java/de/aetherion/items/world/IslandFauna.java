@@ -254,18 +254,19 @@ public final class IslandFauna implements Listener {
             double hold = holdRange(world, now);
             for (Herding herding : entry.getValue()) {
                 prune(herding);
-                double nearest = nearest(players, herding.herd);
-                if (!now.enabled() || herding.refused || nearest > hold + RELEASE_EXTRA) {
+                FaunaRules.Phase phase = FaunaRules.phase(now.enabled(), herding.refused, herding.held,
+                        nearest(players, herding.herd), hold, RELEASE_EXTRA);
+                if (phase == FaunaRules.Phase.RELEASE) {
                     if (herding.held || !herding.members.isEmpty()) {
                         release(herding);
                     }
                     continue;
                 }
-                if (!herding.held && nearest > hold) {
+                if (phase == FaunaRules.Phase.WAIT) {
                     continue;
                 }
                 // never load a chunk for a herd: its home's chunk is loaded because a player is near, or it waits
-                if (!world.isChunkLoaded(floor(herding.herd.x()) >> 4, floor(herding.herd.z()) >> 4)) {
+                if (!loaded(world, floor(herding.herd.x()), floor(herding.herd.z()))) {
                     continue;
                 }
                 if (!herding.placeChecked) {
@@ -525,7 +526,7 @@ public final class IslandFauna implements Listener {
             double[] d = FaunaRules.inDisk(herd.radius() * share, random.nextDouble(), random.nextDouble());
             int x = floor(herd.x() + d[0]);
             int z = floor(herd.z() + d[1]);
-            if (!world.isChunkLoaded(x >> 4, z >> 4)) {
+            if (!loaded(world, x, z)) {
                 continue;
             }
             // the top under open sky (tree crowns do not count): never inside a house, under a roof or in a cave
@@ -547,7 +548,7 @@ public final class IslandFauna implements Listener {
     private static boolean roomAround(World world, int x, int feet, int z) {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
-                if ((dx != 0 || dz != 0) && !world.isChunkLoaded((x + dx) >> 4, (z + dz) >> 4)) {
+                if ((dx != 0 || dz != 0) && !loaded(world, x + dx, z + dz)) {
                     return false;
                 }
                 FaunaRules.Column side = column(world, x + dx, z + dz);
@@ -597,6 +598,11 @@ public final class IslandFauna implements Listener {
             }
         }
         return false;
+    }
+
+    /** The block's chunk is loaded with its entities (an animal is never set into a chunk still reading them). */
+    private static boolean loaded(World world, int x, int z) {
+        return world.isChunkLoaded(x >> 4, z >> 4) && world.getChunkAt(x >> 4, z >> 4).isEntitiesLoaded();
     }
 
     private static int floor(double value) {

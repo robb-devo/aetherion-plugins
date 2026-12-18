@@ -305,9 +305,14 @@ public final class IslandCasino implements Listener {
             return true;
         }
         Location at = entity.getLocation();
-        double dx = at.getX() - (spot.x() + 0.5);
-        double dz = at.getZ() - (spot.z() + 0.5);
-        double dy = at.getY() - spot.y();
+        return away(at.getX() - (spot.x() + 0.5), at.getY() - spot.y(), at.getZ() - (spot.z() + 0.5));
+    }
+
+    /**
+     * A piece this far from its spot's cell (measured from the cell's middle at floor height) stands at an old place:
+     * every piece of either machine stands within 0.6 of the middle and 0 to 2.5 above the floor.
+     */
+    static boolean away(double dx, double dy, double dz) {
         return dx * dx + dz * dz > STRAY * STRAY || dy < -1.0 || dy > 4.0;
     }
 

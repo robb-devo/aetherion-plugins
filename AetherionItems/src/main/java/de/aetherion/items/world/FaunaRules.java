@@ -357,6 +357,27 @@ final class FaunaRules {
         LOST
     }
 
+    /** What a herd does this check. */
+    enum Phase {
+        /** Nobody near (or off, or refused): its animals go, it is filled fresh next time. */
+        RELEASE,
+        /** Somebody between taking hold and letting go, and it holds nothing yet: it waits. */
+        WAIT,
+        /** It keeps its count and its circle. */
+        HOLD
+    }
+
+    /**
+     * A herd takes hold when a player comes within {@code hold} of its home and lets go only beyond {@code hold}
+     * plus {@code extra}, so a player at the edge does not make it come and go.
+     */
+    static Phase phase(boolean enabled, boolean refused, boolean held, double nearest, double hold, double extra) {
+        if (!enabled || refused || nearest > hold + extra) {
+            return Phase.RELEASE;
+        }
+        return held || nearest <= hold ? Phase.HOLD : Phase.WAIT;
+    }
+
     static Leash leash(double dx, double dy, double dz, double radius) {
         double h2 = dx * dx + dz * dz;
         double lost = radius + LOST_EXTRA;

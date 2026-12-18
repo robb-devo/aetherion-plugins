@@ -184,6 +184,19 @@ class FaunaRulesTest {
     }
 
     @Test
+    void aHerdTakesHoldNearAndLetsGoOnlyFartherOut() {
+        // nobody near: nothing; a player comes within 96: hold; walks to 110: still held; past 120: let go
+        assertEquals(FaunaRules.Phase.RELEASE, FaunaRules.phase(true, false, false, Double.MAX_VALUE, 96, 24));
+        assertEquals(FaunaRules.Phase.WAIT, FaunaRules.phase(true, false, false, 110, 96, 24));
+        assertEquals(FaunaRules.Phase.HOLD, FaunaRules.phase(true, false, false, 90, 96, 24));
+        assertEquals(FaunaRules.Phase.HOLD, FaunaRules.phase(true, false, true, 110, 96, 24));
+        assertEquals(FaunaRules.Phase.RELEASE, FaunaRules.phase(true, false, true, 121, 96, 24));
+        // switched off or refused (a home in the Borderlands): never held
+        assertEquals(FaunaRules.Phase.RELEASE, FaunaRules.phase(false, false, true, 5, 96, 24));
+        assertEquals(FaunaRules.Phase.RELEASE, FaunaRules.phase(true, true, true, 5, 96, 24));
+    }
+
+    @Test
     void theCircleHoldsStraysAreWalkedBackTheLostPutBack() {
         assertEquals(FaunaRules.Leash.HOME, FaunaRules.leash(3, 0, 4, 7));
         assertEquals(FaunaRules.Leash.STRAYED, FaunaRules.leash(6, 0, 6, 7));
