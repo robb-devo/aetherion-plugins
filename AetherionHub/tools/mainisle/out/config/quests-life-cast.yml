@@ -430,8 +430,8 @@ librarian:
   title: "Librarian"
   skin: life_librarian
   from: "people.py"
-  at: [68.5, 78.0, -150.5]
-  yaw: 0.0
+  at: [58.5, 78.0, -149.5]
+  yaw: 90.0
   posts: [main, break, home]
   lines:
     - "Whispers, please. The books are sleeping."

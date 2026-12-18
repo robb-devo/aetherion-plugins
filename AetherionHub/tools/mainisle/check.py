@@ -857,6 +857,133 @@ def check_pets(d, rep):
 CHUNK_MOST = 48                                  # props in one chunk (Brightwater's fullest holds about as many)
 
 
+ON_WATER = {"rowboat", "waterwheel", "eeltraps", "buoy"}        # rightly afloat or in the water, beside PR.AFLOAT
+
+
+def check_placing(d, rep, plist, full):
+    """(round islewalk, Robb: "irgendwo war auch ne custom prop werkbank, voll komisch im wasser platziert ... das
+    ausnahmslos alle props wirklich logisch und extrem perfekt platziert sind") What props.Rules holds while it
+    places: nothing that stands stands on water, no seat looks into a wall, no thing stands in another one placed
+    before it, nothing stands in a door's way."""
+    import props as PR
+    lines = lambda xs: "".join("\n         " + t for t in xs[:30])
+    tag = lambda e: "%s (%s) at %.1f %.1f %.1f" % (e["kind"], e.get("src"), e["x"], e["y"], e["z"])
+    wet, walled = [], []
+    for e in plist:
+        src = e.get("src")
+        lo, hi = PR.model_box(e["kind"])
+        foot = e["y"] + e["lift"] + (lo[1] - 8.0) / 16.0 * e["scale"]
+        x1, _, z1, x2, _, z2 = PR.world_box(e, 0.1)
+        if src not in PR.AFLOAT and src not in ON_WATER and src not in PR.WALL_KEYS:
+            fy = int(math.floor(foot - 0.05))
+            pts = [((x1 + x2) / 2, (z1 + z2) / 2)] + [(px, pz) for px in (x1 + 0.05, x2 - 0.05)
+                                                       for pz in (z1 + 0.05, z2 - 0.05)]
+            cells = [(int(math.floor(px)), fy, int(math.floor(pz))) for (px, pz) in pts]
+            if sum(1 for c in cells if d.inside(*c) and d.name(*c) in PR.WET_FLOORS) >= 3:
+                wet.append(tag(e))
+        if src in PR.SEATS or e["kind"].endswith("_bench"):
+            a = math.radians(e["yaw"])
+            bx, bz = int(math.floor(e["x"] - math.sin(a))), int(math.floor(e["z"] + math.cos(a)))
+            iy = int(math.floor(foot + 0.3))
+            if any(d.inside(bx, y, bz) and full[d.id(bx, y, bz)] for y in (iy, iy + 1)):
+                walled.append(tag(e))
+    rep.add("props", not wet, "props standing on water: %d%s" % (len(wet), lines(wet)))
+    rep.add("props", not walled, "seats before a wall: %d%s" % (len(walled), lines(walled)))
+    # in the order they were placed: each one against those before it (the carts on their rails may stand among
+    # the rails' things; the lines and ropes that cross others count for nothing)
+    grid, twins = {}, []
+    for e in plist:
+        src = e.get("src")
+        if src in PR.CROSSING:
+            continue
+        b = PR.world_box(e, 0.2)
+        keys = [(gx, gz) for gx in range(int(math.floor(b[0])) >> 2, (int(math.floor(b[3])) >> 2) + 1)
+                for gz in range(int(math.floor(b[2])) >> 2, (int(math.floor(b[5])) >> 2) + 1)]
+        on_rails = src in PR.ROAD_THINGS and d.name(int(math.floor(e["x"])), int(e["y"]),
+                                                   int(math.floor(e["z"]))) in PR.RAILS
+        seen = set()
+        for (o, ob) in (p for k in keys for p in grid.get(k, ())):
+            if on_rails or id(o) in seen:
+                continue
+            seen.add(id(o))
+            ix, iy, iz = (min(b[3], ob[3]) - max(b[0], ob[0]), min(b[4], ob[4]) - max(b[1], ob[1]),
+                          min(b[5], ob[5]) - max(b[2], ob[2]))
+            if min(ix, iy, iz) <= 0:
+                continue
+            vb, vo = [(q[3] - q[0]) * (q[4] - q[1]) * (q[5] - q[2]) for q in (b, ob)]
+            ab, ao = [(q[3] - q[0]) * (q[5] - q[2]) for q in (b, ob)]
+            if ix * iy * iz > 0.3 * min(vb, vo) or (ix * iz > 0.5 * min(ab, ao) and iy - 0.4 > 0.25):
+                twins.append("%s in %s" % (tag(e), tag(o)))
+        for k in keys:
+            grid.setdefault(k, []).append((e, b))
+    rep.add("props", not twins, "props standing in another: %d%s" % (len(twins), lines(twins)))
+    ways = set()
+    for rec in d.isle.get("buildings") or []:
+        for door in rec.get("doors", []):
+            fx, fz = PR.DIRS.get(door.get("face") or "south", (0, 1))
+            for (x, y, z) in door.get("cells", []):
+                ways.update((x + fx * k, y + dy, z + fz * k) for k in (-1, 0, 1) for dy in (0, 1))
+    blocked = []
+    for e in plist:                              # the placer's own test (props.Rules): its body, not its skin
+        if e.get("src") in PR.WALL_KEYS or e.get("src") in PR.CROSSING:
+            continue
+        hit = next((c for c in ((int(math.floor(px)), int(math.floor(py)), int(math.floor(pz)))
+                                for (px, py, pz) in PR.samples(e, 0.2)) if c in ways), None)
+        if hit:
+            blocked.append("%s in the way of a door at %d %d %d" % (tag(e), hit[0], hit[1], hit[2]))
+    rep.add("props", not blocked, "props in a door's way: %d%s" % (len(blocked), lines(blocked)))
+
+
+def check_casino(d, rep):
+    """Lucky Vince's machines (civic.dress_casino; the Items plugin sets them from island.json's casino marks), by the
+    plugin's footprints (C the cell on the floor, U up, F toward the player, R the player's right): C and C+U air
+    (no light block), floor under C; a slot cabinet C+2U free too, C+R and C+R+U not solid (its lever); C+F and
+    C+F+U free to stand in; no prop in any of those; two machines at least two cells apart."""
+    import props as PR
+    import kit
+    marks = (d.isle.get("marks") or {}).get("casino")
+    if marks is None:
+        return
+    path = os.path.join(d.out, "props.json")
+    plist = json.load(open(path))["props"] if os.path.exists(path) else []
+    boxes = [(e, PR.world_box(e, 0.05)) for e in plist]
+
+    def prop_in(x, y, z):
+        return next((e["kind"] for (e, b) in boxes if b[0] < x + 1 and b[3] > x and b[2] < z + 1 and b[5] > z
+                     and b[1] < y + 1 and b[4] > y), None)
+
+    bad = []
+    for m in marks:
+        x, y, z = m["cell"]
+        fx, fz = PR.DIRS[m["facing"]]
+        rx, rz = PR.DIRS[kit.RIGHT[m["facing"]]]
+        why = []
+        if d.open[d.id(x, y - 1, z)]:
+            why.append("no floor")
+        need = [("C", x, y, z, "air"), ("C+U", x, y + 1, z, "air"), ("C+F", x + fx, y, z + fz, "open"),
+                ("C+F+U", x + fx, y + 1, z + fz, "open")]
+        if m["kind"] == "slots":
+            need += [("C+2U", x, y + 2, z, "open"), ("C+R", x + rx, y, z + rz, "open"),
+                     ("C+R+U", x + rx, y + 1, z + rz, "open")]
+        for (tag, cx, cy, cz, how) in need:
+            ok = d.name(cx, cy, cz) == "air" if how == "air" else (
+                d.open[d.id(cx, cy, cz)] and d.name(cx, cy, cz) != "light")
+            if not ok:
+                why.append("%s is %s" % (tag, d.name(cx, cy, cz)))
+            hit = prop_in(cx, cy, cz)
+            if hit:
+                why.append("%s holds a %s" % (tag, hit))
+        for o in marks:
+            if o is not m and max(abs(o["cell"][0] - x), abs(o["cell"][2] - z)) < 2 and o["cell"][1] == y:
+                why.append("next to %s" % o["id"])
+        if why:
+            bad.append("%s at %d %d %d facing %s: %s" % (m["id"], x, y, z, m["facing"], ", ".join(why)))
+    rep.add("casino", len(marks) >= 5 and not bad, "Lucky Vince's machines: %d (%s)%s" % (
+        len(marks), ", ".join("%d %s" % (sum(1 for m in marks if m["kind"] == k), k)
+                              for k in sorted({m["kind"] for m in marks})),
+        "".join("\n         " + b for b in bad)))
+
+
 def check_props(d, rep):
     """The props of decor.json (props.py): every note has its thing, every lamp its light, nothing stands in a
     wall, in an NPC's talk space or in a riding road, and no chunk is crowded."""
@@ -906,6 +1033,7 @@ def check_props(d, rep):
                 e["kind"], e.get("src"), e["x"], e["y"], e["z"], hit, len(pts)))
     rep.add("props", not buried, "props standing in blocks: %d of %d%s" % (
         len(buried), len(plist), "".join("\n         " + b for b in buried[:40])))
+    check_placing(d, rep, plist, full)
     # nothing in an NPC's talk space: the plane at the NPC (SIDE cells to each side, HIGH up) and the room to
     # stand before it (FRONT cells out, three wide)
     crowd = []
@@ -1107,7 +1235,7 @@ def check_windows(d, rep):
 
 CHECKS = [("blocks", check_blocks), ("loose", check_loose), ("trees", check_trees), ("water", check_water), ("roads", check_roads),
           ("stages", check_stages), ("lamps", check_lamps), ("marks", check_marks), ("arena", check_arena),
-          ("pets", check_pets), ("props", check_props), ("interiors", check_interiors), ("paths", check_paths),
+          ("pets", check_pets), ("props", check_props), ("casino", check_casino), ("interiors", check_interiors), ("paths", check_paths),
           ("windows", check_windows)]
 
 

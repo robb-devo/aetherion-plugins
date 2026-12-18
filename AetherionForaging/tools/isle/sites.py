@@ -281,7 +281,9 @@ def sawyers(w, g, log):
             c.set(bx + 1, y + k, z, "spruce_planks")
     kit.note(c, "lumberboard", bx, y + 2, bz, face="west")
     stage(c, "board_clerk", bx - 2, y + 1, bz, "west")
-    kit.note(c, "tallydesk", bx - 1, y + 1, bz + 4, face="west")
+    # his tally desk beside him under the board's south post (round islewalk: four cells south it stood on the pond's
+    # water, a block low: Robb, 2026-12-18, "ne custom prop werkbank, voll komisch im wasser platziert")
+    kit.note(c, "tallydesk", bx - 1, y + 1, bz + 2, face="west")
     lamp_post(c, bx, y + 1, bz - 4, wood="dark_oak", high=2)
     # the yard's tools
     kit.note(c, "choppingblock", 650, y + 1, -266)

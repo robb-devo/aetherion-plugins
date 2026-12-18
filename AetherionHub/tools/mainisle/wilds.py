@@ -6,7 +6,8 @@
   the Veil           the dell at the foot of the Tarn's falls, all moss and azalea, and the grotto behind the curtain
   Moss's glade       the hermit's hut in the deep Whisperwood
   the Greenwell      the warm spring in the jungle hollow south-west of the mountain
-  the Sedge          the marsh on the south rim: mud, pools, mangroves, a boardwalk to the Heron Stand
+  the Sedge          Heronmere on the plate (round islewalk): the marsh pond behind Clucksworth: mud, pools,
+                     mangroves, a boardwalk to the Heron Stand
   the Old Mead House the beekeeper's, above Mirror Mere; the mere's jetty
   the Crossways      where the three roads meet south of the capital
 
@@ -346,17 +347,27 @@ def _stage_site(g, x, z, r=5.5):
 
 # ------------------------------------------------------------------------------------------------ the Tarn toll
 TOLL = (-208, -231, -202, -226, "south")          # the toll house, north of the bridge's west end
-TOLL_Y = 109
-KEEPER = (-209, -225)                             # the keeper, before the porch's west end, facing the path
+TOLL_Y = 110                                      # house, porch and the keeper's landing level with the bridge's deck
+BAR = (-207, -221)                                # the turnpike across the path at the bridge's west head
+KEEPER = (-208, -222)                             # the keeper at the bar, in the path's north lane, facing west
+LANDING = (-209, -225, -206, -223)                # flagstones between his porch and the path: the bar's pivot, his box
+LEAD = (-215, -229, -210, -221)                   # the path west of the landing, where it jogs east and before
 
 
 def plan_toll(g):
     g.level(TOLL[0] - 1, TOLL[1] - 1, TOLL[2] + 1, TOLL[3] + 2, TOLL_Y, margin=2)
-    g.level(KEEPER[0] - 3, KEEPER[1], KEEPER[0] + 3, KEEPER[1] + 4, TOLL_Y, margin=2)
-    _stage_site(g, KEEPER[0], KEEPER[1] + 1)
+    g.level(*LANDING, TOLL_Y, margin=1)
+    # the path from the north-west: level with the landing where it jogs east (a step there ran half its width
+    # and left its west edge two blocks over the bank), its steps down where it runs straight
+    g.level(*LEAD, TOLL_Y, margin=2)
+    _stage_site(g, KEEPER[0], KEEPER[1])
 
 
 def toll(w, g, log=print):
+    """(round islewalk) The keeper stood on an apron a block under the path, three blocks from the bar, which stood
+    sunk a block into the ground. Now house, porch, landing, path and the bridge's deck lie level; the bar spans the
+    path at the bridge's head, its pivot post on the house's side, the toll box beside it; the keeper stands at the
+    bar in the path's north lane and faces the travellers coming down the path from the north-west."""
     if not w.inside(TOLL[0], 0, TOLL[1]):
         return
     c0 = Canvas(w, 0, 0, 0)
@@ -372,24 +383,27 @@ def toll(w, g, log=print):
     for x in range(0, W):
         mix_set(c, x, 0, D - 1, FLAGS)
     kit.note(c, "sign", W - 2, 3, D, face="south", text="toll")
-    kit.note(c, "tollbox", W - 2, 1, D - 1, face="south")
     kit.lamp(c, 1, 3, D - 1, "hang")
-    # the keeper stands between his porch and the path, facing the bridge's road
-    sx, sz = KEEPER
-    for x in range(sx - 3, sx + 4):
-        for z in range(sz, sz + 4):
-            for yy in range(TOLL_Y + 3, TOLL_Y, -1):                     # the bank gives way to his apron
+    x1, z1, x2, z2 = LANDING
+    for x in range(x1, x2 + 1):
+        for z in range(z1, z2 + 1):
+            for yy in range(TOLL_Y + 3, TOLL_Y, -1):
                 if w.name(x, yy, z) in SOIL + PLANTS:
                     w.set(x, yy, z, "air")
             if g.h2[z - P.Z0, x - P.X0] < 0 and w.name(x, TOLL_Y, z) in SOIL:
                 mix_set(c0, x, TOLL_Y, z, FLAGS)
-    kit.note(c0, "stage", sx, TOLL_Y + 1, sz, name="tollkeeper", facing="south")
-    kit.note(c0, "tollbar", -206, _hat(g, -206, -222) + 1, -222, face="east", span=3)
+    bx, bz = BAR
+    # the bar spans the path between its posts, just outside the path's edges (the model's posts stand off the cells'
+    # middles: no chain or barrier in them, a block there showed beside the post)
+    kit.note(c0, "tollbar", bx, _hat(g, bx, bz) + 1, bz, face="west")
+    kit.note(c0, "tollbox", bx, TOLL_Y + 1, bz - 3, face="west")
+    sx, sz = KEEPER
+    kit.note(c0, "stage", sx, _hat(g, sx, sz) + 1, sz, name="tollkeeper", facing="west")
     kit.note(c0, "trollbones", -201, _hat(g, -201, -226) + 1, -226)
     kit.note(c0, "trollprint", -209, _hat(g, -209, -218) + 1, -218)
-    w.marks["tarn_toll"] = [sx + 0.5, TOLL_Y + 1.0, sz + 0.5]
+    w.marks["tarn_toll"] = [sx + 0.5, _hat(g, sx, sz) + 1.0, sz + 0.5]
     w.marks["troll_den"] = [-201.5, 107.0, -221.5]
-    log("the Tarn toll: house %d x %d, the keeper at %d %d" % (W, D - 1, sx, sz))
+    log("the Tarn toll: house %d x %d, the keeper at %d %d by the bar" % (W, D - 1, sx, sz))
 
 
 def lot_w(spec):
@@ -1460,7 +1474,7 @@ JUNCTIONS = [
     (216, -182, ("Mirror Mere", "Forager's Leap", "Lullvane")),
     (118, -160, ("Bloomfield", "Eastwood", "Lullvane")),
     (-281, 107, ("The Greenwell", "Clucksworth")),
-    (-233, 186, ("The Sedge", "Farmer's Leap", "Clucksworth")),
+    (-233, 186, ("Heronmere", "Farmer's Leap", "Clucksworth")),
     (50, 196, ("The Colosseum", "Miner's Leap", "Southridge")),
 ]
 CAPE = (-312, -424)

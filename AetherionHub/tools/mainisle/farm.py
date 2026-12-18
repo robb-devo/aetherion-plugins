@@ -401,7 +401,9 @@ def watermill(w, g):
     b.build()
     # the wheel: an undershot one in the race, its hub three over the ground so its rim dips into the water
     hub = (g.mill_race_level or Y + 1) - Y + 2
-    kit.note(c, "waterwheel", W // 2, hub, -2, face="north", size=5)
+    # (round islewalk) turned half round: the race runs south here, and at yaw 90 (face "north") the wheel's foot
+    # moved north, against the water; the timber mill's stream runs north and keeps its wheel as it was
+    kit.note(c, "waterwheel", W // 2, hub, -2, face="south", size=5)
     kit.note(c, "millstone", W - 2, 1, D, face="south")
     kit.note(c, "sacks", W - 4, 1, D)
     kit.note(c, "sign", 3, 4, D - 1, face="south", text="mill")

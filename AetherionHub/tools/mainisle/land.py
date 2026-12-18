@@ -261,6 +261,10 @@ def shape():
     g.capital_sd = cap
     har = sdist(raster(HARBOUR_POLY))
     w = smooth(har, -4, 0)
+    # (round islewalk) west of the fish hall the flat met the hill toward Gullrest in a bank four blocks wide, a
+    # staircase of grass and stone faces; there the ground now rises from the quay's level over sixteen blocks
+    west = (1 - smooth(XI, -52, -40)) * (1 - smooth(ZI, -272, -262))
+    w = np.maximum(w, smooth(har, -16, 0) * west)
     H = H * (1 - w) + P.HARBOUR_Y * w
     g.harbour_sd = har
     for (name, px, pz, pr, py, ps) in P.PLATES:
@@ -289,7 +293,9 @@ def shape():
 
     # ---- the shore of the bay: a beach, except along the quay
     shore = (-bay_sd)                                                   # distance to the bay, outside it
-    quay = (ZI >= P.QUAY_Z - 1) & (XI >= -50) & (XI <= 132)
+    # the quay's rows keep the plate's level, the row over the bay's line only along the quay wall (round islewalk:
+    # beyond the wall's ends that row stood a block proud of the beach, a ridge at the fish jetty and the boathouse)
+    quay = ((ZI >= P.QUAY_Z + 1) & (XI >= -50) & (XI <= 132)) | ((ZI >= P.QUAY_Z - 1) & (XI >= -44) & (XI <= 126))
     w = (1 - smooth(shore, 1, 15)) * (~quay)
     H = np.where(bay_sd < 0, H * (1 - w) + (SEA + 0.6) * w, H)
 

@@ -1,7 +1,8 @@
 {
  "textures": {
   "s": "minecraft:block/spruce_planks",
-  "particle": "minecraft:block/spruce_planks"
+  "particle": "minecraft:block/spruce_planks",
+  "v1": "minecraft:block/dark_oak_planks"
  },
  "elements": [
   {
@@ -17,7 +18,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -26,7 +27,7 @@
      ]
     },
     "south": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -35,7 +36,7 @@
      ]
     },
     "east": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -44,7 +45,7 @@
      ]
     },
     "west": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -53,7 +54,7 @@
      ]
     },
     "up": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -62,7 +63,7 @@
      ]
     },
     "down": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -85,7 +86,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -94,7 +95,7 @@
      ]
     },
     "south": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -103,7 +104,7 @@
      ]
     },
     "east": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -112,7 +113,7 @@
      ]
     },
     "west": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -121,7 +122,7 @@
      ]
     },
     "up": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -130,7 +131,7 @@
      ]
     },
     "down": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -153,7 +154,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -162,7 +163,7 @@
      ]
     },
     "south": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -171,7 +172,7 @@
      ]
     },
     "east": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -180,7 +181,7 @@
      ]
     },
     "west": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -189,7 +190,7 @@
      ]
     },
     "up": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -198,7 +199,7 @@
      ]
     },
     "down": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -221,7 +222,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -230,7 +231,7 @@
      ]
     },
     "south": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -239,7 +240,7 @@
      ]
     },
     "east": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -248,7 +249,7 @@
      ]
     },
     "west": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -257,7 +258,7 @@
      ]
     },
     "up": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -266,7 +267,7 @@
      ]
     },
     "down": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -289,7 +290,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -298,7 +299,7 @@
      ]
     },
     "south": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -307,7 +308,7 @@
      ]
     },
     "east": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -316,7 +317,7 @@
      ]
     },
     "west": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -325,7 +326,7 @@
      ]
     },
     "up": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -334,7 +335,7 @@
      ]
     },
     "down": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -357,7 +358,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -366,7 +367,7 @@
      ]
     },
     "south": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -375,7 +376,7 @@
      ]
     },
     "east": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -384,7 +385,7 @@
      ]
     },
     "west": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -393,7 +394,7 @@
      ]
     },
     "up": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -402,7 +403,7 @@
      ]
     },
     "down": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -425,7 +426,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -434,7 +435,7 @@
      ]
     },
     "south": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -443,7 +444,7 @@
      ]
     },
     "east": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -452,7 +453,7 @@
      ]
     },
     "west": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -461,7 +462,7 @@
      ]
     },
     "up": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -470,7 +471,7 @@
      ]
     },
     "down": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -493,7 +494,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -502,7 +503,7 @@
      ]
     },
     "south": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -511,7 +512,7 @@
      ]
     },
     "east": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -520,7 +521,7 @@
      ]
     },
     "west": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -529,7 +530,7 @@
      ]
     },
     "up": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -538,7 +539,7 @@
      ]
     },
     "down": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -561,7 +562,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -570,7 +571,7 @@
      ]
     },
     "south": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -579,7 +580,7 @@
      ]
     },
     "east": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -588,7 +589,7 @@
      ]
     },
     "west": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -597,7 +598,7 @@
      ]
     },
     "up": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -606,7 +607,7 @@
      ]
     },
     "down": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -638,7 +639,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -647,7 +648,7 @@
      ]
     },
     "south": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -656,7 +657,7 @@
      ]
     },
     "east": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -665,7 +666,7 @@
      ]
     },
     "west": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -674,7 +675,7 @@
      ]
     },
     "up": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -683,7 +684,7 @@
      ]
     },
     "down": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -715,7 +716,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -724,7 +725,7 @@
      ]
     },
     "south": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -733,7 +734,7 @@
      ]
     },
     "east": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -742,7 +743,7 @@
      ]
     },
     "west": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -751,7 +752,7 @@
      ]
     },
     "up": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -760,7 +761,7 @@
      ]
     },
     "down": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -792,7 +793,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -801,7 +802,7 @@
      ]
     },
     "south": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -810,7 +811,7 @@
      ]
     },
     "east": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -819,7 +820,7 @@
      ]
     },
     "west": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -828,7 +829,7 @@
      ]
     },
     "up": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -837,7 +838,7 @@
      ]
     },
     "down": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -869,7 +870,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -878,7 +879,7 @@
      ]
     },
     "south": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -887,7 +888,7 @@
      ]
     },
     "east": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -896,7 +897,7 @@
      ]
     },
     "west": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -905,7 +906,7 @@
      ]
     },
     "up": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -914,7 +915,7 @@
      ]
     },
     "down": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -946,7 +947,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -955,7 +956,7 @@
      ]
     },
     "south": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -964,7 +965,7 @@
      ]
     },
     "east": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -973,7 +974,7 @@
      ]
     },
     "west": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -982,7 +983,7 @@
      ]
     },
     "up": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,
@@ -991,7 +992,7 @@
      ]
     },
     "down": {
-     "texture": "minecraft:block/dark_oak_planks",
+     "texture": "#v1",
      "uv": [
       0,
       0,

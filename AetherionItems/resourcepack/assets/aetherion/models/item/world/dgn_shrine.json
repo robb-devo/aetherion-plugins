@@ -234,7 +234,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "minecraft:block/polished_tuff",
+     "texture": "#t",
      "uv": [
       4.0,
       0.0,
@@ -252,7 +252,7 @@
      ]
     },
     "east": {
-     "texture": "minecraft:block/polished_tuff",
+     "texture": "#t",
      "uv": [
       6.1,
       0.0,
@@ -261,7 +261,7 @@
      ]
     },
     "west": {
-     "texture": "minecraft:block/polished_tuff",
+     "texture": "#t",
      "uv": [
       6.1,
       0.0,
@@ -270,7 +270,7 @@
      ]
     },
     "up": {
-     "texture": "minecraft:block/polished_tuff",
+     "texture": "#t",
      "uv": [
       4.0,
       6.1,
@@ -279,7 +279,7 @@
      ]
     },
     "down": {
-     "texture": "minecraft:block/polished_tuff",
+     "texture": "#t",
      "uv": [
       4.0,
       6.1,

@@ -17007,6 +17007,34 @@
     [
       9576,
       "aetherion:item/world/horse_leg"
+    ],
+    [
+      9600,
+      "aetherion:item/world/crane_head"
+    ],
+    [
+      9601,
+      "aetherion:item/world/casino_marquee"
+    ],
+    [
+      9602,
+      "aetherion:item/world/casino_lamp"
+    ],
+    [
+      9603,
+      "aetherion:item/world/velvet_post"
+    ],
+    [
+      9605,
+      "aetherion:item/world/casino_planter"
+    ],
+    [
+      9606,
+      "aetherion:item/world/gold_sconce"
+    ],
+    [
+      9607,
+      "aetherion:item/world/casino_banner"
     ]
   ],
   "white_stained_glass_pane": [

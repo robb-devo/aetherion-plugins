@@ -607,6 +607,38 @@
   "foot": 0,
   "lights": []
  },
+ "casino_banner": {
+  "cmd": 9607,
+  "foot": -16,
+  "lights": []
+ },
+ "casino_lamp": {
+  "cmd": 9602,
+  "foot": -16,
+  "lights": [
+   [
+    8.0,
+    25.0,
+    8.0
+   ]
+  ]
+ },
+ "casino_marquee": {
+  "cmd": 9601,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    8.0,
+    3.0
+   ]
+  ]
+ },
+ "casino_planter": {
+  "cmd": 9605,
+  "foot": 0,
+  "lights": []
+ },
  "cask": {
   "cmd": 8778,
   "foot": 0,
@@ -679,6 +711,11 @@
  },
  "cooper_work": {
   "cmd": 8788,
+  "foot": 0,
+  "lights": []
+ },
+ "crane_head": {
+  "cmd": 9600,
   "foot": 0,
   "lights": []
  },
@@ -2348,6 +2385,17 @@
     8.0,
     4.0,
     8.0
+   ]
+  ]
+ },
+ "gold_sconce": {
+  "cmd": 9606,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    12.0,
+    2.4
    ]
   ]
  },
@@ -4193,6 +4241,11 @@
  },
  "tub_tree": {
   "cmd": 8775,
+  "foot": 0,
+  "lights": []
+ },
+ "velvet_post": {
+  "cmd": 9603,
   "foot": 0,
   "lights": []
  },

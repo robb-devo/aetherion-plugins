@@ -181,16 +181,15 @@ public class MobZoneService implements Runnable {
                     if (!(entity instanceof Mob mob) || !belongs(entity, zone.getId()) || !isManaged(entity)) {
                         continue;
                     }
-                    if (!BorderlandsGround.leash(mob)) {
+                    boolean mustGo = BorderlandsGround.leash(mob);
+                    // the NPCs' safe ground hurts: it walks out, never vanishes (Robb 2026-12-17)
+                    if (SafeGroundWard.walkOut(mob)) {
                         continue;
                     }
-                    Location spot = mob.getLocation();
-                    if (!BorderlandsGround.outside(spot)
-                            && WildlifeLooks.ejectFromVexRadius(mob, VEX_TABOO_RADIUS)
-                            && !BorderlandsGround.safe(mob.getLocation())) {
-                        continue;
+                    SafeGroundWard.forget(mob.getUniqueId());
+                    if (mustGo && BorderlandsGround.outside(mob.getLocation())) {
+                        removeHostile(mob);   // beyond the wall: no monster there (Robb 2026-12-09)
                     }
-                    removeHostile(mob);
                 }
             }
         }
@@ -1207,6 +1206,9 @@ public class MobZoneService implements Runnable {
             if (!BorderlandsRiteService.isMobSafeZone(living.getLocation())) {
                 return false;
             }
+            if (living instanceof Mob mob && SafeGroundWard.walkOut(mob)) {
+                return false;   // the ring hurts: it walks out of it
+            }
             if (!de.aetherion.core.AetherEntities.isSystemOwned(living)) {
                 removeHostile(living);
             }
@@ -1440,11 +1442,9 @@ public class MobZoneService implements Runnable {
             if (!WildlifeLooks.nearVex(at, VEX_TABOO_RADIUS_SQ)) {
                 continue;
             }
-            WildlifeLooks.ejectFromVexRadius(living, VEX_TABOO_RADIUS);
-            if (BorderlandsGround.safe(living.getLocation())) {
-                // pushed against the wall or through the gate: it goes, the zone refills itself further in
-                removeHostile(living);
-                members.remove(living);
+            // the yard hurts: it walks out (no teleport, no vanishing; Robb 2026-12-17)
+            if (living instanceof Mob mob) {
+                SafeGroundWard.walkOut(mob);
             }
         }
     }

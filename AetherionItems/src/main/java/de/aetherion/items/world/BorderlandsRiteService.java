@@ -211,6 +211,22 @@ public final class BorderlandsRiteService implements Listener {
                 || BorderlandsGround.inCinderCamp(location);
     }
 
+    /** The Rite Warden's ring as {x, z, radius} when this spot lies in it, else null. */
+    public static double[] riteRing(Location location) {
+        BorderlandsRiteService service = instance;
+        if (service == null || location == null || !service.inMobSafeZone(location)) {
+            return null;
+        }
+        return new double[]{service.riteNpcX, service.riteNpcZ, RITE_NPC_SAFE_RADIUS};
+    }
+
+    /** True while a boss fight holds this spot (its arena is cleared, not walked out of). */
+    public static boolean inBossBubble(Location location) {
+        BorderlandsRiteService service = instance;
+        return service != null && location != null && location.getWorld() != null
+                && service.inActiveBossBubble(location);
+    }
+
     private boolean inMobSafeZone(Location location) {
         if (location.getWorld() == null) {
             return false;

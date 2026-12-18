@@ -278,9 +278,10 @@ def frame_of(p, tick, size=DAY):
     return (tick // p["every"]) % len(p["frames"])
 
 
-def shape_part(rig, name, q=(0.0, 0.0, 0.0, 1.0), at=(0.0, 0.0, 0.0), looks=None, **kw):
-    """A part drawn by scene_props.Shape: its frame lands on the rig's frame turned by q and moved by `at`."""
-    centre, scale = SP.SHAPES[name]
+def shape_part(rig, name, q=(0.0, 0.0, 0.0, 1.0), at=(0.0, 0.0, 0.0), looks=None, shapes=None, **kw):
+    """A part drawn by scene_props.Shape: its frame lands on the rig's frame turned by q and moved by `at` (shapes:
+    the SHAPES table of another model module, walk_props' for the crane's head)."""
+    centre, scale = (shapes or SP.SHAPES)[name]
     t = q_rot(q, centre)
     return rig.part(None if looks else name, t=(t[0] + at[0], t[1] + at[1], t[2] + at[2]), q=q, s=scale,
                     looks=looks, **kw)
@@ -766,44 +767,52 @@ COG_LANE_X = 72.0              # she comes and goes along this x, between the ca
 COG_SEA_Z = -470.0             # where she comes into sight and goes out of it (beyond everyone's range at the quay)
 COG_COME = 700                 # she is seen at the bay mouth
 COG_CAST_OFF = 8000
-COG_LIFTS = 7                  # crates hoisted out of her hold
 SLOT = 60                      # the crane works in slots of three seconds, eight to a lift
 LOAD_DROP = 2.53               # a sling load hangs this far below the hook's top (sling_load at 1.6)
 HOOK_TOP = 0.8                 # the hook's model centre is this far below the rope's end (at 1.6)
 CRATE = "case"
+# the crates the crane sets down on the quay, one a lift, in the order it sets them: (degrees from the landing's
+# middle round the crane's post, layer). The jib turns, it cannot reach in or out: every crate lies on its circle,
+# three on the cobbles, two on them, one on top
+STACK = [(-10.0, 0), (0.0, 0), (10.0, 0), (-5.0, 1), (5.0, 1), (0.0, 2)]
+COG_LIFTS = len(STACK)
+LANDING_YAW = 66.0             # the landing's middle as the post sees it (yaw): on the quay west of the crane house
+CRATE_STEP = 1.06              # a crate's height on the stack
+CLEAR = 69.6                   # the load's foot while the jib turns: over the cog's stern castle and the quay's heads
+REST_TOP = 72.0                # the empty hook's top at rest over the berth (the lighter lies under it)
 
 
 def cog(I, book):
     """The trade cog (event 1): in through the bay mouth along the lane, round onto the crane's berth, moored while
-    the crane swings seven crates out of her hold onto the quay (they stack up and the quay porter carries them into
-    warehouse #63), warped off and out again. The harbour bell rings as she comes in."""
-    loads = [p for p in I.props if p.get("kind") == "sling_load" and p.get("src") == "cargo"]
-    crane = next((b for b in I.buildings.values() if b.get("role") == "crane"), None)
-    if not loads or crane is None:
-        I.warn("cog: no crane hoist (sling_load of the crane) in props.json: the cog scene is left out")
+    the Great Crane lifts six crates out of her hold and sets them on the quay west of the crane house (a stack the
+    quay porter carries into the Customs House), warped off and out again. The harbour bell rings as she comes in.
+
+    The crane (round islewalk; Robb: the rope swung sideways "by magic"): its head turns on the crane house's north
+    gable (walk_props.crane_head, the prop props.py stood there at rest). The hook hangs straight down from the sheave
+    at the jib's end, seven blocks and a bit from the post: it goes down into her hold, comes up clear of her castle,
+    the jib turns to the landing, the hook lowers the crate onto its place on the stack, comes up and the jib turns
+    back. Every crate lies on the jib's circle, the stack is built where the hook can reach."""
+    import walk_props as WP
+    head = next((p for p in I.props if p.get("kind") == "crane_head" and "pivot" in p), None)
+    if head is None:
+        I.warn("cog: no crane head (props.json: crane_head with its pivot) on the crane house: the cog scene is left out")
         return
-    sl = loads[0]
-    hx, hz = sl["x"], sl["z"]
-    # the pivot: under the jib, at the top of the old chain (or of nothing, once it is gone)
-    cx_, cz_ = int(math.floor(hx)), int(math.floor(hz))
-    y0 = y = int(math.floor(sl["y"] + sl["lift"] + 1))
-    while y < 200 and (I.d.free(cx_, y, cz_) or I.d.name(cx_, y, cz_) == "chain"):
-        y += 1
-    pivot = (hx, y - 0.4, hz)
-    chain = [k for k in range(y0, y) if I.d.name(cx_, k, cz_) == "chain"]
-    if chain:
-        I.warn("cog: the old chain still hangs from the crane's jib at x %d z %d (y %d..%d): the scene's rope hangs "
-               "beside it while the crane swings; harbour.py should leave it out (SCENES.md)"
-               % (cx_, cz_, chain[0], chain[-1]))
-    berth = (hx - 0.5, WATER, hz)
-    landing = I.stand(hx + 7.0, 65, hz + 8.0, reach=1)
-    if landing is None:
-        I.warn("cog: no landing on the quay by the crane")
-        return
+    R = WP.CRANE_REACH
+    piv = tuple(head["pivot"])
+    tip_y = piv[1] + WP.CRANE_ROPE_TOP
+    rest = float(head["rest"])
+
+    def over(yaw):
+        fx, fz = facing(yaw)
+        return piv[0] + R * fx, piv[2] + R * fz
+
+    hold = over(rest)
+    berth = (hold[0], WATER, hold[1])                                   # her hatch (her middle) under the hook
     # ---- the cog's way
     p = Path(COG_COME, COG_LANE_X, WATER, COG_SEA_Z, 0.0)
-    p.run(COG_LANE_X, berth[2] - 10.0, 0.1)
-    p.arc(-90.0, 10.0, 0.06)
+    r = min(10.0, berth[0] - COG_LANE_X - 0.5)
+    p.run(COG_LANE_X, berth[2] - r, 0.1)
+    p.arc(-90.0, r, 0.06)
     p.run(berth[0], berth[2], 0.03)
     moored = int(p.t)
     p.wait(COG_CAST_OFF)
@@ -820,69 +829,89 @@ def cog(I, book):
         shape_part(hull, name, view=4.0)
     furl, unfurl = moored - 320, COG_CAST_OFF + 400
     shape_part(hull, "cog_sail", looks=[(furl, "cog_sail_furled"), (unfurl, "cog_sail")], view=4.0)
-    # her lines to the quay while she lies at the berth (bow and stern, starboard side to the quay)
-    pile = (berth[0] - 7.5, 65.05, berth[2] + 6.0)
-    if not I.name(pile[0], 64, pile[2]).endswith(("_log", "_fence", "_wall")):
-        I.warn("cog: no mooring pile for her stern line at %s (%s)" % (r3(pile, 1), I.name(pile[0], 64, pile[2])))
-    for (a, b) in (((-1.7, SP.COG_DECK + 1.2, 5.4), (berth[0] + 9.0, 65.3, berth[2] + 6.2)),
-                   ((-1.7, SP.COG_DECK + 1.6, -5.6), pile)):
+    # her lines while she lies at the berth (her starboard side to the quay): the bow line to the fender pile before
+    # the crane house's wall, the stern line back to the bollard on the quay's edge west of the landing
+    bow_pile = (math.floor(berth[0] / 7.0 + 0.5) * 7.0 + 0.5, 65.05, -302.5)
+    stern = [q for q in I.props if q.get("kind") == "bollard" and q["x"] < berth[0] - 6 and q["z"] > berth[2]]
+    stern.sort(key=lambda q: math.hypot(q["x"] - (berth[0] - 12.0), q["z"] - (berth[2] + 8.0)))
+    if not I.name(bow_pile[0], 64, bow_pile[2]).endswith("_log"):
+        I.warn("cog: no fender pile for her bow line at %s (%s)" % (r3(bow_pile, 1), I.name(bow_pile[0], 64,
+                                                                                            bow_pile[2])))
+    if not stern:
+        I.warn("cog: no bollard on the quay west of the berth for her stern line")
+        return
+    eye = world()["bollard"].get("rope_eye", [8.0, 5.6, 8.0])          # the line round the bollard's head
+    q0 = stern[0]
+    pile = (q0["x"], q0["y"] + q0["lift"] + (eye[1] - 8.0) / 16.0 * q0["scale"], q0["z"])
+    for (a, b) in (((-1.7, SP.COG_DECK + 1.2, 5.4), bow_pile), ((-1.7, SP.COG_DECK + 1.6, -5.6), pile)):
         line_part(hull, a, to_local(berth, -90.0, 0.0, b), looks=[(moored + 60, "crane_rope"), (COG_CAST_OFF, None)],
                   view=2.0)
-    # ---- the crane: a pendulum from the jib (the rig pitches toward the landing), hook and load on its rope
+    # ---- the crane: the head turns, the rope's length changes, the hook hangs straight down from the sheave
     lift0 = ((moored + 240 + 8 * SLOT - 1) // (8 * SLOT)) * 8 * SLOT
     lift1 = lift0 + COG_LIFTS * 8 * SLOT
-    dx, dz = landing[0] - pivot[0], landing[2] - pivot[2]
-    reach = math.hypot(dx, dz)
-    swing_yaw = yaw_of(dx, dz)
-    phi = math.degrees(math.atan2(reach, pivot[1] - (landing[1] + LOAD_DROP)))
-    l_land = math.hypot(reach, pivot[1] - (landing[1] + LOAD_DROP))
-    l_hold = pivot[1] - (WATER + 0.25 + LOAD_DROP)
-    l_clear = pivot[1] - (WATER + SP.COG_DECK + 2.0 + LOAD_DROP)
-    l_rest = pivot[1] - (sl["y"] + sl["lift"] + HOOK_TOP)
-    plan = [(0.0, l_hold), (0.0, l_hold), (0.0, l_clear), (phi, l_clear), (phi, l_land), (phi, l_land),
-            (phi, l_clear), (0.0, l_rest)]
-    hook = Rig("crane_hook", every=3)
-    hook.key(0, pivot[0], pivot[1], pivot[2], swing_yaw, 0.0)
-    hook.key(lift0, pivot[0], pivot[1], pivot[2], swing_yaw, 0.0)
-    for c in range(COG_LIFTS):
-        for k, (a, _l) in enumerate(plan):
-            hook.key(lift0 + c * 8 * SLOT + (k + 1) * SLOT, pivot[0], pivot[1], pivot[2], swing_yaw, -a)
+    land_y = 65.0
+    spots = []
+    for (da, layer) in STACK:
+        yaw = LANDING_YAW + da
+        x, z = over(yaw)
+        spots.append((yaw, x, land_y + layer * CRATE_STEP, z))
+    for (yaw, x, y, z) in spots:
+        if y == land_y and not (I.floor_ok(int(math.floor(x)), 64, int(math.floor(z))) and I.free(x, 65, z)
+                                and I.free(x, 66, z)):
+            I.warn("cog: the stack's place at %.1f %.1f is not clear quay (%s, %s)" % (x, z, I.name(x, 64, z),
+                                                                                     I.name(x, 65, z)))
+    l_hold = tip_y - (WATER + 0.25 + LOAD_DROP)
+    l_clear = tip_y - (CLEAR + LOAD_DROP)
+    l_rest = tip_y - REST_TOP
+    plan = []                                                           # (rope length, yaw at the slot's end)
+    for (yaw, x, y, z) in spots:
+        l_land = tip_y - (y + LOAD_DROP)
+        plan += [(l_hold, rest), (l_hold, rest), (l_clear, rest), (l_clear, yaw), (l_land, yaw), (l_land, yaw),
+                 (l_clear, yaw), (l_clear, rest)]
+    jib = Rig("crane", every=3)
+    jib.key(0, piv[0], piv[1], piv[2], rest, 0.0)
+    jib.key(lift0, piv[0], piv[1], piv[2], rest, 0.0)
+    for k, (_l, yaw) in enumerate(plan):
+        jib.key(lift0 + (k + 1) * SLOT, piv[0], piv[1], piv[2], yaw, 0.0)
+    shape_part(jib, "crane_head", shapes=WP.SHAPES, view=4.0)
 
     def rope(length):
-        return {"t": (0.0, -length / 2.0, 0.0), "q": (0.0, 0.0, 0.0, 1.0), "s": (1.0, length / 3.0, 1.0)}
+        return {"t": (0.0, WP.CRANE_ROPE_TOP - length / 2.0, R), "q": (0.0, 0.0, 0.0, 1.0), "s": (1.0, length / 3.0, 1.0)}
 
-    def hang(a, length):
-        q = q_axis("x", a)
-        top = q_rot(q, (0.0, HOOK_TOP, 0.0))
-        return {"t": (-top[0], -length - top[1], -top[2]), "q": q, "s": 1.6}
+    def hang(length):
+        return {"t": (0.0, WP.CRANE_ROPE_TOP - length - HOOK_TOP, R), "q": (0.0, 0.0, 0.0, 1.0), "s": 1.6}
 
+    first = (lift0 // SLOT) % len(plan)                                 # the frame the engine counts at lift0
+    order = [plan[(i - first) % len(plan)] for i in range(len(plan))]
     hours = [lift0, lift1]
-    r = rope(l_rest)
-    hook.part("crane_rope", t=r["t"], s=r["s"], frames=[rope(l) for _a, l in plan], every=SLOT, hours=hours, view=2.0)
+    r0 = rope(l_rest)
+    jib.part("crane_rope", t=r0["t"], s=r0["s"], frames=[rope(l) for l, _y in order], every=SLOT, hours=hours,
+             view=2.0)
     looks = [(0, "hoist_hook")]
     for c in range(COG_LIFTS):
         looks += [(lift0 + c * 8 * SLOT + SLOT + 50, "sling_load"), (lift0 + c * 8 * SLOT + 5 * SLOT + 30, "hoist_hook")]
-    h = hang(0.0, l_rest)
-    hook.part(None, t=h["t"], s=1.6, looks=looks, frames=[hang(a, l) for a, l in plan], every=SLOT, hours=hours,
-              view=2.0)
-    # ---- the stack on the quay: a crate for each load set down, carried off one by one into #63
+    h0 = hang(l_rest)
+    jib.part(None, t=h0["t"], s=1.6, looks=looks, frames=[hang(l) for l, _y in order], every=SLOT, hours=hours,
+             view=2.0)
+    # ---- the stack on the quay: each crate where the hook set it down, carried off one by one into the Customs House
+    mid = over(LANDING_YAW)
     stack = Rig("quay_stack")
-    stack.key(0, landing[0], landing[1], landing[2])
-    spots = [(0, 0, 0), (1, 0, 0), (0, 0, 1), (1, 0, 1), (0.5, 1, 0), (0.5, 1, 1), (0.5, 2, 0.5)]
+    stack.key(0, mid[0], land_y, mid[1])
     carry0 = lift1 + 160
-    for c in range(COG_LIFTS):
-        sx, sy, sz = spots[c]
+    for c, (yaw, x, y, z) in enumerate(spots):
         come = lift0 + c * 8 * SLOT + 5 * SLOT + 30
         go = carry0 + (COG_LIFTS - 1 - c) * 300
-        prop_part(stack, CRATE, at=(sx, sy * 1.08, sz), q=q_axis("y", 90.0 * (c % 2)), s=1.0,
+        prop_part(stack, CRATE, at=(x - mid[0], y - land_y, z - mid[1]), q=q_axis("y", -yaw), s=1.0,
                   looks=[(come, CRATE), (go, None)], view=1.5)
-    # ---- the lighter lies at the berth while the cog is away
-    rigs = [hull, hook, stack]
-    takes = [[sl["x"], sl["y"], sl["z"]]]
+    # ---- the lighter lies at the berth while the cog is away; the head's prop is the scene's while it runs
+    rigs = [hull, jib, stack]
+    takes = [[head["x"], head["y"], head["z"]]]
     lighter = [q for q in I.props if q.get("kind") == "lighter" and math.hypot(q["x"] - berth[0], q["z"] - berth[2]) < 4]
     if lighter:
         rigs.append(decor_rig("lighter", lighter[0], show=(gone + 100, COG_COME - 100)))
         takes.append([lighter[0]["x"], lighter[0]["y"], lighter[0]["z"]])
+    else:
+        I.warn("cog: no lighter under the crane's hook at the berth")
     # the harbour bell as she passes the pier heads and as she is made fast
     bells = []
     wharf = I.marks.get("bell_wharf")
@@ -900,35 +929,44 @@ def cog(I, book):
     hits = I.hull_hits(hull, (-2.4, 2.4, 0.4, 2.6, -7.2, 7.2), (COG_COME, gone), step=40)
     if hits:
         I.warn("cog: her hull meets %d blocks on her way, first at tick %d: %s" % (len(hits), hits[0][0], hits[0][1:]))
+    swept = crane_sweep(I, piv, R, tip_y, plan, rest)
+    if swept:
+        I.warn("cog: the crane's load meets %d blocks as the jib turns, first %s" % (len(swept), swept[0]))
     scene(book, "cog", "The trade cog", (berth[0], 66.0, berth[2]), rigs, bells=bells, takes=takes)
     # ---- the people
-    door = I.buildings.get(63, {}).get("doors", [{}])[0].get("outside") if I.buildings.get(63) else None
+    customs = sorted((b for b in I.buildings.values() if b.get("role") == "customs" and b.get("doors")),
+                     key=lambda b: math.hypot(b["doors"][0]["outside"][0] - mid[0], b["doors"][0]["outside"][2] - mid[1]))
+    door = customs[0]["doors"][0]["outside"] if customs else None
     door_at = I.stand(door[0] + 0.5, door[1], door[2] + 0.5, reach=1) if door else None
-    by_stack = I.stand(landing[0] + 2.0, landing[1], landing[2] + 1.0, reach=2)
-    hand = I.stand(landing[0] - 2.0, landing[1], landing[2] - 1.0, reach=2)
-    dock = I.stand(landing[0] + 1.0, landing[1], landing[2] - 1.0, reach=2)
-    master = I.stand(berth[0] - 5.0, 65, berth[2] + 7.0, reach=3)
-    egon = I.stand(pile[0] + 0.5, 65, pile[2] + 1.0, reach=2)
-    hookline = (pivot[0], landing[1], pivot[2])
+    if door_at is None:
+        I.warn("cog: no door of the Customs House for the quay porter")
+    far = over(LANDING_YAW + 14.0)
+    near = over(LANDING_YAW - 14.0)
+    by_stack = I.stand(mid[0] - 1.6, land_y, mid[1] + 1.4, reach=1)
+    dock = I.stand(far[0] - 1.2, land_y, far[1] + 0.3, reach=1)
+    hand = I.stand(near[0] + 0.8, land_y, near[1] + 1.2, reach=1)
+    master = I.stand(berth[0] - 9.5, land_y, berth[2] + 11.5, reach=2)
+    egon = I.stand(pile[0] + 1.0, land_y, pile[2] + 1.0, reach=1)
+    hookline = (mid[0], land_y + 1.6, mid[1])
     if hand:
         book.role("cog", "crane_hand", "crane_hand",
-                  [post("crane", hand, face(hand, hookline), (lift0 - 40, lift1 + 20), ["work"])],
-                  "Works the crane at its foot while it swings the cog's crates ashore (the crane has no door: he "
-                  "calls the loads from the quay).")
+                  [post("crane", hand, face(hand, (hold[0], land_y, hold[1])), (lift0 - 40, lift1 + 20), ["work"])],
+                  "Calls the loads from the quay while the crane lifts the cog's crates ashore (the crane's head turns "
+                  "on the crane house's gable; its treadwheel is inside, the house has no door).")
     if dock:
         book.role("cog", "dock_hand", "dockhand",
-                  [post("landing", dock, face(dock, landing), (lift0 - 20, lift1 + 40), ["carry"])],
-                  "Takes each load off the hook at the landing and stacks it.")
+                  [post("landing", dock, face(dock, hookline), (lift0 - 20, lift1 + 40), ["carry"])],
+                  "Guides each crate off the hook onto its place on the stack.")
     if by_stack and door_at:
         posts = []
         for j in range(COG_LIFTS):
             t0 = carry0 + j * 300
-            posts.append(post("stack_%d" % (j + 1), by_stack, face(by_stack, landing), (t0 - 60, t0 + 10), ["carry"]))
-            posts.append(post("warehouse_%d" % (j + 1), door_at, face(door_at, (door[0] + 0.5, door[1], door[2] + 1.5)),
+            posts.append(post("stack_%d" % (j + 1), by_stack, face(by_stack, hookline), (t0 - 60, t0 + 10), ["carry"]))
+            posts.append(post("customs_%d" % (j + 1), door_at, face(door_at, (door[0] + 0.5, door[1], door[2] + 1.5)),
                               (t0 + 110, t0 + 190), ["carry"]))
         book.role("cog", "quay_porter", "quay_porter", posts,
-                  "Carries the crates one by one from the stack into warehouse #63 (each crate leaves the stack when "
-                  "he picks it up).")
+                  "Carries the crates one by one from the stack into the Customs House (each crate leaves the stack "
+                  "when he picks it up).")
     if master:
         book.role("cog", "harbourmaster", "harbourmaster",
                   [post("berth", master, face(master, berth), (moored - 120, COG_CAST_OFF + 200), ["ledger"])],
@@ -937,9 +975,31 @@ def cog(I, book):
         book.role("cog", "lines", "egon",
                   [post("make_fast", egon, face(egon, pile), (moored - 80, moored + 300), ["work"]),
                    post("cast_off", egon, face(egon, pile), (COG_CAST_OFF - 200, COG_CAST_OFF + 60), ["work"])],
-                  "Takes her lines as she comes in and casts them off.")
-    I.log("scenes: cog: in sight %d, moored %d..%d, lifts %d..%d (swing %.1f deg, rope %.1f..%.1f), out of sight %d"
-          % (COG_COME, moored, COG_CAST_OFF, lift0, lift1, phi, l_rest, l_hold, gone))
+                  "Takes her stern line as she comes in and casts it off.")
+    I.log("scenes: cog: in sight %d, moored %d..%d, lifts %d..%d (%d crates, the jib turns %.0f deg, rope %.1f..%.1f), "
+          "out of sight %d" % (COG_COME, moored, COG_CAST_OFF, lift0, lift1, COG_LIFTS,
+                               abs(turn(rest, LANDING_YAW)), min(l for l, _y in plan), l_hold, gone))
+
+
+def crane_sweep(I, piv, R, tip_y, plan, rest, step=4.0):
+    """The blocks the crane's load (a crate under the hook, its foot LOAD_DROP below the hook's top) would pass
+    through while the jib turns from the berth to the stack and back: (x, y, z, block) of each."""
+    hits = []
+    for (l, yaw) in plan:
+        if l > tip_y - (CLEAR + LOAD_DROP) + 0.01:
+            continue                                                    # (the turns are made at the clear height)
+        d = turn(rest, yaw)
+        n = max(2, int(abs(d) / step) + 1)
+        for i in range(n + 1):
+            fx, fz = facing(rest + d * i / n)
+            x, z = piv[0] + R * fx, piv[2] + R * fz
+            foot = tip_y - l - LOAD_DROP
+            for (ax, az) in ((-0.45, -0.45), (0.45, -0.45), (-0.45, 0.45), (0.45, 0.45), (0.0, 0.0)):
+                for dy in (0.05, 0.6, 1.1):
+                    c = (int(math.floor(x + ax)), int(math.floor(foot + dy)), int(math.floor(z + az)))
+                    if not I.d.free(*c) and I.d.name(*c) not in ("water", "light"):
+                        hits.append(c + (I.d.name(*c),))
+    return sorted(set(hits))
 
 
 # ------------------------------------------------------------------------------------------------ 3 Gullrest's boats
@@ -1566,8 +1626,9 @@ def look(book, dump, png, cam, target, tick, fov=70.0, W=1400, H=860, decor=None
 SHOTS = [
     ("cog_lane", (64.0, 72.0, -298.0), (72.0, 66.0, -380.0), [1500, 2300], 70.0),
     ("cog_moored", (102.0, 74.0, -322.0), (86.0, 68.0, -306.0), [2700], 70.0),
-    ("cog_crane", (104.0, 82.0, -316.0), (87.0, 71.0, -304.0), [3050, 3130], 72.0),
-    ("cog_quay", (97.0, 69.5, -296.0), (92.0, 65.5, -300.5), [3240, 6300, 7300], 70.0),
+    ("cog_crane", (98.0, 84.0, -330.0), (82.0, 80.0, -302.0), [3050], 70.0),
+    ("cog_slew", (70.0, 86.0, -328.0), (82.0, 82.0, -300.0), [3095, 3150], 70.0),
+    ("cog_quay", (64.0, 71.0, -307.0), (80.0, 66.0, -298.0), [4300, 5900, 6700], 70.0),
     ("cog_leaving", (60.0, 78.0, -300.0), (78.0, 66.0, -322.0), [8500, 9000], 75.0),
     ("gullrest", (-75.0, 76.0, -358.0), (-40.0, 63.0, -390.0), [150, 700, 5000, 10400], 72.0),
     ("gullrest_row", (-48.0, 66.0, -372.0), (-40.0, 63.0, -385.0), [600], 70.0),
