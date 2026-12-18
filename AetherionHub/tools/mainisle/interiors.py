@@ -258,6 +258,12 @@ def airy(w, x, y, z):
     return w.inside(x, y, z) and w.name(x, y, z) in AIRY
 
 
+def underfoot(w, x, y, z):
+    """A cell to stand in: air, or a carpet over the floor (a rug is walked on, not bumped into: round islewalk, Lucky
+    Vince's carpet runs wall to wall, and the room read as no room at all)."""
+    return w.inside(x, y, z) and (w.name(x, y, z) in AIRY or w.name(x, y, z).endswith("_carpet"))
+
+
 def solid(w, x, y, z):
     if not w.inside(x, y, z):
         return False
@@ -289,7 +295,7 @@ class Room:
                     cand.add((x, z))
         self.cand = cand
         y = self.feet
-        self.cells = {c for c in cand if solid(w, c[0], self.F, c[1]) and airy(w, c[0], y, c[1])
+        self.cells = {c for c in cand if solid(w, c[0], self.F, c[1]) and underfoot(w, c[0], y, c[1])
                       and airy(w, c[0], y + 1, c[1])}
         self.doors_in = {c for c in cand if w.inside(c[0], y, c[1]) and w.name(c[0], y, c[1]).endswith("_door")}
         self.entries = {}                                        # cell -> [direction out]
@@ -302,7 +308,7 @@ class Room:
                     continue
                 if not upper and w.inside(n[0], y, n[1]) and w.name(n[0], y, n[1]).endswith("_door"):
                     self.entries.setdefault((x, z), []).append(d)
-                elif not upper and airy(w, n[0], y, n[1]) and airy(w, n[0], y + 1, n[1]):
+                elif not upper and underfoot(w, n[0], y, n[1]) and airy(w, n[0], y + 1, n[1]):
                     if n in cand or not solid(w, n[0], self.F, n[1]):
                         self.holes.add((x, z))                   # a stair down, a hole, a gap in the floor
                     if n not in cand:
@@ -706,6 +712,7 @@ class Job:
         self.wants = list(rec.get("want", []))
         self.talk = set()                                        # the talk rooms of the posts placed here
         self.rooms, self.ground, self.uppers = [], None, []
+        self.over = []                                           # the roulette tables (a chandelier over each)
         if kind not in ROLES or not rec.get("storeys"):
             self.report["why"] = "no interior for %s" % (role or "a building without a role")
             return
@@ -755,6 +762,8 @@ class Job:
                         room.keep.add((x + ax, z + az))
                 if (x, z) in room.cand and not room.upper:
                     self.report.setdefault("held", []).append(key)
+                    if key == "roulette":
+                        self.over.append((x, z))
 
     def piece(self, key):
         p = PIECES[key]
@@ -789,7 +798,22 @@ class Job:
             budget.add(x, z)
             self.report["lamp"] = [x, y, z]
             self.report["props"] += 1
-            return
+            break
+        # (round islewalk, Robb on Lucky Vince's: "das darf richtig heftig edel sein") a chandelier over each of the
+        # house's roulette tables too, high under the ceiling: their signs float a block and a half over the felt
+        for (x, z) in self.over if kind == CHANDELIER else ():
+            if not airy(self.w, x, y, z) or not solid(self.w, x, room.ceil, z) or not budget.room(x, z):
+                continue
+            dry = PR.Dry(self.w)
+            e = PR.put(dry, kind, x + 0.5, y, z + 0.5, yaw=0.0, src=SRC)
+            e["view"], e["building"], e["piece"] = view_in(room, x + 0.5, z + 0.5), self.rec["id"], "lamp"
+            dry.set(x, y, z, "light[level=13]")
+            if rules.broken(dry) is not None:
+                continue
+            dry.commit()
+            room.no_tall.add((x, z))
+            budget.add(x, z)
+            self.report["props"] += 1
 
     def step(self, budget, rules, upper):
         """The next piece this building wants that has a place: at most one a round (every building in a chunk

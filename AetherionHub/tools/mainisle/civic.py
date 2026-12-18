@@ -215,8 +215,12 @@ def casino(w, t, lot):
     return b
 
 
-SLOT_BANKS = (3, 4, 5, 21, 22, 23)     # x of the slot cabinets on the back wall (its windows are at 2, 10, 11, 20)
+# x of the slot cabinets on the back wall (its windows are at 2, 10, 11, 20 and 24): two banks of three, a cell
+# between two cabinets (the Items plugin's cabinet swings its lever out over its right-hand cell, toward the player
+# who faces it: side by side the lever would cut into the neighbour), a window at each bank's end or between two
+SLOT_BANKS = (3, 5, 7, 19, 21, 23)
 ROULETTES = ((6, 8), (20, 8))          # (x, z) of the roulette tables, in the gables' bays
+BACK_SCONCES = (4, 22)                 # x of the gilded sconces on the back wall, between the cabinets (not over one)
 
 
 def dress_casino(w, c, W, xa, xb, zf, mid):
@@ -231,8 +235,10 @@ def dress_casino(w, c, W, xa, xb, zf, mid):
     machines = [("slots_%d" % (i + 1), "slots", x, 1) for i, x in enumerate(SLOT_BANKS)]
     machines += [("roulette_%d" % (i + 1), "roulette", x, z) for i, (x, z) in enumerate(ROULETTES)]
     bare = {(x, z) for (_, _, x, z) in machines}
+    # (the room's light blocks hang at head height: the carpet runs on under them)
     hall = {(x, z) for x in range(1, W - 1) for z in range(1, zf + 1)
-            if c.name(x, 1, z) == "air" and c.name(x, 2, z) == "air" and c.name(x, 0, z) != "air"}
+            if c.name(x, 1, z) in ("air", "light") and c.name(x, 2, z) in ("air", "light")
+            and c.name(x, 0, z) not in ("air", "light")}
     for (x, z) in sorted(hall - bare):
         door = mid - 1 <= x <= mid + 1 and z == zf                       # the runner goes on through the door
         edge = any((x + dx, z + dz) not in hall for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
@@ -250,13 +256,13 @@ def dress_casino(w, c, W, xa, xb, zf, mid):
         kit.note(c, "casinolamp", x, 1, zf + 4, face="south")
     for x in (6, W - 7):
         kit.note(c, "casinobanner", x, 9, zf + 3, face="south")          # on the jettied gable's middle post
-    for x in (7, mid, W - 6):
+    for x in BACK_SCONCES + (mid,):
         kit.note(c, "sconce", x, 3, 1, face="south")                     # the back wall, between its windows
     marks = []
     for (mid_, kind, x, z) in machines:
-        assert (x, z) in hall, "casino: no floor and room for %s at %d/%d" % (mid_, x, z)
-        kit.note(c, kind, x, 1, z, face="south")
         wx, wy, wz = c.at(x, 1, z)
+        assert (x, z) in hall or not w.inside(wx, wy, wz), "casino: no floor and room for %s at %d/%d" % (mid_, x, z)
+        kit.note(c, kind, x, 1, z, face="south")
         marks.append({"id": mid_, "kind": kind, "cell": [wx, wy, wz], "facing": kit.turn_dir("south", c.rot)})
     w.marks["casino"] = marks
 
