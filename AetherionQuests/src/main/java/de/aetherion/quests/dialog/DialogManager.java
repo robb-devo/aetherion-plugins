@@ -1397,11 +1397,17 @@ public class DialogManager implements Listener {
         // Isle errand chip (isle.IsleErrands) — one extra reply, never a quest offer.
         de.aetherion.quests.talk.TalkUx.Choice errand =
                 de.aetherion.quests.isle.IsleErrands.chip(player, npc, () -> offerTopics(player, npc));
-        if (topics.isEmpty() && errand == null) {
+        // A notice board delivery for this NPC (isle.BoardJobs, round islewalk): one more reply, never a quest offer.
+        de.aetherion.quests.talk.TalkUx.Choice delivery =
+                de.aetherion.quests.isle.BoardJobs.chip(player, npc, () -> offerTopics(player, npc));
+        if (topics.isEmpty() && errand == null && delivery == null) {
             return;
         }
         java.util.Set<String> asked = askedTopics.computeIfAbsent(player.getUniqueId(), k -> new java.util.HashSet<>());
         java.util.List<de.aetherion.quests.talk.TalkUx.Choice> choices = new ArrayList<>();
+        if (delivery != null) {
+            choices.add(delivery);
+        }
         if (errand != null) {
             choices.add(errand);
         }

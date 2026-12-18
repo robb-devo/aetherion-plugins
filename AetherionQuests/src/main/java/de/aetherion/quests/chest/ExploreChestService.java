@@ -256,6 +256,34 @@ public final class ExploreChestService {
         return seeded.get(spot);
     }
 
+    /** Forgets a scatter spot; its chest, if it still stands, is the caller's to take out first ({@link #drop}). */
+    public void unseed(String spot) {
+        if (spot != null && seeded.remove(spot) != null) {
+            save();
+        }
+    }
+
+    /** The scatter spots whose id starts with {@code prefix}, each with the chest key it points at. */
+    public Map<String, String> seededSpots(String prefix) {
+        Map<String, String> out = new LinkedHashMap<>();
+        for (Map.Entry<String, String> entry : seeded.entrySet()) {
+            if (prefix == null || entry.getKey().startsWith(prefix)) {
+                out.put(entry.getKey(), entry.getValue());
+            }
+        }
+        return out;
+    }
+
+    /** The kind of the chest at {@code chestKey} as the yml knows it, without touching the world (null: none). */
+    public ExploreChestKind kindAt(String chestKey) {
+        return chestKey == null || !chests.contains(chestKey) ? null : kinds.get(chestKey);
+    }
+
+    /** The side the chest at {@code chestKey} faces as the yml knows it, without touching the world (null: none). */
+    public BlockFace facingAt(String chestKey) {
+        return chestKey == null || !chests.contains(chestKey) ? null : facings.getOrDefault(chestKey, BlockFace.SOUTH);
+    }
+
     /** Changes a placed chest's rarity in place. Cooldowns are per chest key, so they carry over. */
     public boolean retier(Block block, ExploreChestKind to) {
         ExploreChestKind from = kindOf(block);
@@ -711,10 +739,45 @@ public final class ExploreChestService {
             prop.remove();
         }
         sweepProps(block);
-        ExploreChestProp built = new ExploreChestProp(plugin, kind, block.getLocation(),
-                yawOf(facings.getOrDefault(id, BlockFace.SOUTH)));
+        BlockFace face = facings.getOrDefault(id, BlockFace.SOUTH);
+        // the name plate where it is seen whole (round islewalk: hidden chests stand under bushes and low roofs)
+        ExploreChestProp built = new ExploreChestProp(plugin, kind, block.getLocation(), yawOf(face),
+                PlateSpot.choose(cellsAround(block, face)));
         built.build();
         props.put(id, built);
+    }
+
+    /**
+     * The chest's surroundings in its own frame (side, up, out) for {@link PlateSpot}. A cell in a chunk that is not
+     * loaded counts as free: reading it would load that chunk.
+     */
+    private static PlateSpot.Cells cellsAround(Block block, BlockFace face) {
+        double turn = yawOf(face);
+        int cos = (int) Math.round(Math.cos(turn));
+        int sin = (int) Math.round(Math.sin(turn));
+        World world = block.getWorld();
+        return (side, up, out) -> {
+            // the prop's rotateY(turn): local +X to (cos, -sin), local +Z (the front) to (sin, cos)
+            int x = block.getX() + side * cos + out * sin;
+            int z = block.getZ() - side * sin + out * cos;
+            int y = block.getY() + up;
+            if (y < world.getMinHeight() || y >= world.getMaxHeight() || !world.isChunkLoaded(x >> 4, z >> 4)) {
+                return PlateSpot.Room.AIR;
+            }
+            return roomOf(world.getBlockAt(x, y, z));
+        };
+    }
+
+    /** Air and light blocks are free; leaves, water and anything with a body are not; the rest is small stuff. */
+    private static PlateSpot.Room roomOf(Block block) {
+        Material type = block.getType();
+        if (type.isAir() || type == Material.LIGHT || type == Material.STRUCTURE_VOID) {
+            return PlateSpot.Room.AIR;
+        }
+        if (block.isLiquid() || org.bukkit.Tag.LEAVES.isTagged(type) || !block.isPassable()) {
+            return PlateSpot.Room.SOLID;
+        }
+        return PlateSpot.Room.THIN;
     }
 
     /** Stray prop parts (reload, crash) around a chest. */
