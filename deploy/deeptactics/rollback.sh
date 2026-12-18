@@ -1,5 +1,5 @@
 #!/bin/bash
-# Undo round deepgear by hand (go.sh undoes a backend that does not come up right on its own). Only on Robb's word.
+# Undo round deeptactics by hand (go.sh undoes a backend that does not come up right on its own). Only on Robb's word.
 #   bash rollback.sh --server <alias>   that backend's old jars (as before the round), all together; one restart
 #   bash rollback.sh --all              every backend the round touched (in the round's order)
 # The round changed no pack and no config file, so there is nothing else to take back. Old and new jars must not mix

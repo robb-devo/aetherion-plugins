@@ -1,20 +1,15 @@
 #!/bin/bash
-# Round deepgear (PR 491 on top of round deepsigil: the death scroll for ghosts, no caps on gear in the Deep, Dungeon
-# Items, a stronger Dungeon skill; only the Items jar changes). Goes live (2026-12-18, Robb's typed go): JARS ONLY (the Deep's journal slot, Sneak+F calling,
-# movement items in the Deep, the death screen; PR 489, with PR 488's NPC voice on the master volume).
-#   jars:   every plugin jar of the reactor built from one main (PR 482, the Deep after Nicki's run, on top of rounds
-#           liftfix and hubmap). Each server gets exactly those it already loads. Before anything is touched: every
-#           live jar must still be one that a recent round deployed (PREVS in lib.sh) and, held against its new one,
-#           may miss only what main removed (expected_missing.txt: the old party's two records) and renumbered inner
-#           classes.
+# Round deeptactics (2026-12-18, PR 493 on top of round hollow / PR 492): the Deep's room monsters move with sense
+# between their moves (fan out, pack hit-and-run, ranged keep distance, alarm, dodge, a short readable rush). Only the
+# Dungeons jar changes; every other jar of the reactor is rebuilt from the same main.
+#   jars:   all 17 of the reactor built from one main. Each server gets exactly those it already loads. Before anything
+#           is touched: every live jar must still be one that a recent round deployed (PREVS in lib.sh) and, held
+#           against its new one, may miss only numbered inner classes.
 #   pack:   unchanged.
-#   config: unchanged (the new keys come from the jars' defaults). Printed only (read, never written): whether a live
-#           BossEngine config overrides a floor boss's health or damage, and whether a live floors.yml sets the new
-#           monster factors.
-# One clickable chat line on every server first, then each backend restarts at once, players or not (Robb
-# 2026-12-11): mmo-d and its floor servers first, then mmo-r, the hub last; the proxy keeps running. A backend that
-# does not come up right gets its old jars back on its own and the backends after it are left as they are. Backups:
-# backups/<name>.
+#   config: unchanged (floors.yml's new tactics.* keys come from the jar's defaults; tactics.enabled: false turns it off).
+# One chat line on every server first, then each backend restarts at once, players or not (Robb 2026-12-11): mmo-d and
+# its floor servers first, then mmo-r, the hub last; the proxy keeps running. A backend that does not come up right
+# gets its old jars back on its own and the backends after it are left as they are. Backups: backups/<name>.
 #   bash go.sh --dry      preflight only, nothing touched
 #   bash go.sh            the round (stage.sh starts it in the background, go.log)
 set -u
@@ -134,6 +129,13 @@ has_class "$(J AetherionCore)" 'de/aetherion/core/social/FriendCommands.class' |
 names "$(J AetherionItems)" 'de/aetherion/items/dungeon/DungeonLadder.class' 'dungeonItemBuff' || need "the Items jar has no Dungeon Item buff (not this round's main)"
 names "$(J AetherionItems)" 'de/aetherion/items/hud/StatusPanel.class' 'HudFocus' || need "the Items jar's StatusPanel does not draw for ghosts"
 names "$(J AetherionItems)" 'de/aetherion/items/manager/ActiveEquipmentStats.class' 'capInside' && need "the Items jar still caps surface gear inside a run"
+# round hollow (PR 492)
+names "$(J AetherionItems)" 'de/aetherion/items/world/HollowPlace.class' 'hollow.cols' || need "the Items jar has no HollowPlace (older than PR 492, round hollow)"
+has_file "$(J AetherionItems)" 'hollow.cols' || need "the Items jar carries no hollow.cols"
+names "$(J AetherMobs)" 'de/aetherion/aethermobs/listener/HabitatDiscovery.class' 'HollowPlace' || need "the AetherMobs jar's habitat discovery does not skip the Hollow"
+# this round (PR 493): the monsters' tactics
+has_class "$(J AetherionDungeons)" 'de/aetherion/dungeons/run/mob/Tactics.class' || need "the Dungeons jar has no Tactics (not this round's main)"
+names "$(J AetherionDungeons)" 'floors.yml' 'slot-spread-degrees' || need "the Dungeons jar's floors.yml has no tactics section"
 # the round's own files
 python3 -c 'import ast,sys; [ast.parse(open(p).read()) for p in sys.argv[1:]]' "$ST/surface.py" \
   || need "a bundle script is broken"
