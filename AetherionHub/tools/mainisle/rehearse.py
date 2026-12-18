@@ -449,6 +449,11 @@ def graft_and_prove(out, stage, src, work, proof, after_apply=None):
         proof.add(new.get(what, []) == want, "decor.json %s: %d of other places kept as they were, %d of the old "
                   "island gone, %d of ours in" % (what, len(stay), len(old.get(what, [])) - len(stay),
                                                    len(staged.get(what, []))))
+    # the files the main island's alone (scenes.json, island.json): the stage's, byte for byte
+    for name in ("scenes.json", "island.json"):
+        if os.path.isfile(os.path.join(stage, name)):
+            proof.add(os.path.isfile(os.path.join(world, name)) and sha(os.path.join(world, name))
+                      == sha(os.path.join(stage, name)), "%s: the world's is the stage's" % name)
     if after_apply:
         after_apply(world, manifest)
     code, text = run(stage, world, backup, "--rollback")

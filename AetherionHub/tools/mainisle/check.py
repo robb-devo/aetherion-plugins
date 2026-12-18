@@ -1056,8 +1056,11 @@ def check_props(d, rep):
             onroad.append((x, y, z))
     rep.add("props", not onroad, "barrier or post cells on a road: %d%s" % (
         len(onroad), " at " + groups(np.array(onroad), 16, 30) if onroad else ""))
-    # every barrier belongs to a prop
+    # every barrier belongs to a prop, or is a hidden chest's cell (hidden.py: the chest stands on it in the game)
     bar = d.where(d.lut(lambda b, s: b == "barrier"))
+    chests = set(tuple(c["cell"]) for c in d.isle["marks"].get("chests", []))
+    if chests and len(bar):
+        bar = np.array([c for c in bar if tuple(int(v) for v in c) not in chests]).reshape(-1, 3)
     stray = 0
     if len(bar):
         pos = np.array([[e["x"], e["y"] + e["lift"], e["z"]] for e in plist]) if plist else np.zeros((0, 3))
@@ -1247,6 +1250,72 @@ def check_life(d, rep):
 
 
 CHECKS += [("life", check_life)]
+
+
+def check_island(d, rep):
+    """island.json (islandfile.py, round islewalk): what the plugins read beside the blocks. The notice boards stand
+    where a board is; every hidden chest's cell is reserved (a barrier) on a floor with its two cells over it free
+    and an open side to take it from, off the Borderlands and the Foraging Isle; every herd's home is ground its
+    animals stand on, outside the mob zone and Clucksworth's pens; no camel; the casino's machines on a floor."""
+    import hidden
+    import islandfile
+    path = os.path.join(d.out, "island.json")
+    if not os.path.isfile(path):
+        rep.add("island", False, "no island.json in the out dir (isle.py writes it)")
+        return
+    doc = json.load(open(path, encoding="utf-8"))
+    bad = list(islandfile.problems(doc))
+    props = []
+    if os.path.isfile(os.path.join(d.out, "props.json")):
+        props = json.load(open(os.path.join(d.out, "props.json"), encoding="utf-8"))["props"]
+    for b in doc["boards"]:
+        x, y, z = b["at"]
+        if not any(p.get("kind") == "notice_board" and math.hypot(p["x"] - x, p["z"] - z) < 1.0 for p in props):
+            bad.append("board %s: no notice board at %.1f %.1f" % (b["id"], x, z))
+        fx, fz = -math.sin(math.radians(b["yaw"])), math.cos(math.radians(b["yaw"]))
+        fx, fz = int(math.floor(x + fx * 1.2)), int(math.floor(z + fz * 1.2))
+        if not (d.free(fx, int(math.floor(y)) - 1, fz) and d.free(fx, int(math.floor(y)), fz)):
+            bad.append("board %s: its face looks into a wall at %d %d" % (b["id"], fx, fz))
+    for c in doc["chests"]:
+        x, y, z = c["cell"]
+        dx, dz = hidden.DIRS[c["facing"]]
+        why = []
+        if d.name(x, y, z) != "barrier":
+            why.append("cell holds %s" % d.name(x, y, z))
+        if d.free(x, y - 1, z) or d.name(x, y - 1, z) in ("water", "lava"):
+            why.append("no floor (%s)" % d.name(x, y - 1, z))
+        if not (d.free(x, y + 1, z) and d.free(x, y + 2, z)):
+            why.append("label cells taken (%s, %s)" % (d.name(x, y + 1, z), d.name(x, y + 2, z)))
+        if not (d.free(x + dx, y, z + dz) and d.free(x + dx, y + 1, z + dz)):
+            why.append("its front is shut (%s)" % d.name(x + dx, y, z + dz))
+        if hidden.borderlands(x, z) or hidden.forage(x, z):
+            why.append("in the Borderlands or the Foraging Isle's box")
+        if why:
+            bad.append("chest %s at %d %d %d: %s" % (c["id"], x, y, z, ", ".join(why)))
+    pens = [(p["x"], p["z"]) for p in d.isle["marks"].get("pens", [])]
+    for h in doc["fauna"]:
+        x, y, z = (int(math.floor(v)) for v in h["at"])
+        why = []
+        if d.free(x, y - 1, z) or d.name(x, y - 1, z) in ("water", "lava"):
+            why.append("no ground (%s)" % d.name(x, y - 1, z))
+        if not (d.free(x, y, z) and d.free(x, y + 1, z)):
+            why.append("no room to stand (%s)" % d.name(x, y, z))
+        if hidden.borderlands(x, z) or math.hypot(x - 240.5, z - 140.5) < 186:
+            why.append("in the Borderlands' mob zone")
+        if any(math.hypot(x - px, z - pz) < 16 for (px, pz) in pens):
+            why.append("by Clucksworth's pens")
+        if why:
+            bad.append("herd %s at %d %d %d: %s" % (h["id"], x, y, z, ", ".join(why)))
+    for m in doc["casino"]:
+        x, y, z = m["cell"]
+        if d.free(x, y - 1, z) or not d.free(x, y, z):
+            bad.append("casino %s at %d %d %d: %s on %s" % (m["id"], x, y, z, d.name(x, y, z), d.name(x, y - 1, z)))
+    rep.add("island", not bad, "island.json: %d boards, %d casino machines, %d herds (%d animals), %d hidden chests%s"
+            % (len(doc["boards"]), len(doc["casino"]), len(doc["fauna"]), sum(h["count"] for h in doc["fauna"]),
+               len(doc["chests"]), ": " + "; ".join(bad[:12]) if bad else ""))
+
+
+CHECKS += [("island", check_island)]
 
 
 def main(argv):

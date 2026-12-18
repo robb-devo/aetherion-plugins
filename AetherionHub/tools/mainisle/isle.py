@@ -60,9 +60,13 @@ def build(window=None, only=None, ground_only=False, bare=False, log=print):
         interiors.furnish(w, g, log)                # every room a player walks into, by what the house is for
         roster.finish(w, g, log)                    # the stages moved to the places the rooms gave them
         ways.signposts(w, g, log)                   # Lullvane's lettered signposts to the skill areas
+        import hidden
+        hidden.place(w, g, log)                     # the hidden chests: their cells reserved (round islewalk)
         import props
         props.dress(w, g, log)
         log("props %.1fs" % (time.time() - t))
+        import fauna
+        fauna.place(w, g, log)                      # a few animals where they belong (round islewalk)
     return w, g
 
 
@@ -89,6 +93,9 @@ if __name__ == "__main__":
             json.dump(decor.listing(w), fh, indent=0)
         with open(os.path.join(out, "props.json"), "w", encoding="utf-8") as fh:
             json.dump({"props": w.props, "report": w.prop_report}, fh)
+        import islandfile
+        # island.json: the notice boards, the casino's machines, the herds and the hidden chests for the plugins
+        islandfile.write(w, out)
     import numpy as np
     import flora
     # biome: one id for every four by four columns of the world box (export.py writes it into the sections)
