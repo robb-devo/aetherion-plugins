@@ -138,17 +138,17 @@ three drops in a dungeon any more; Warped Blade and Bridged Axe left the dungeon
 
 The rule, as the tooltip tells it:
 
-1. **Inside a run only the Deep's gear counts in full.** Every other piece is levelled to the *entry line* of its
-   slot: a Combat I piece with 13 Lapis and 1 Diamond booster (the sword: 14 Diamond). A stronger piece counts as
-   the entry line, a weaker one as it is. The capped stats are Damage, Defense, Health, Attack Spread, Crit Chance,
-   Crit Damage, Speed and the two undead stats; an off-hand item from the surface gives none of them inside.
+1. **No caps, no debuffs (Robb 2026-12-18).** Inside a run every piece counts as it is, surface gear too: a Hollow Sun
+   set with Diamond boosters may flatten Floor 1. The Deep's own gear is what is buffed.
 2. **Dungeon gear has three rungs**, one per floor, each about one curve step over the one before (toughness x1.7,
-   damage x1.65). Inside a run it counts in full.
-3. **Outside a run dungeon gear counts 60 %.** Rung 1 lands at Combat I, rung 2 at Combat II, rung 3 at Combat III
-   (just under its toughness).
+   damage x1.65). The table's numbers are the Deep values; a piece's own stats outside are 60 % of them
+   (`OUTSIDE_SHARE`), so rung 1 lands at Combat I, rung 2 at Combat II, rung 3 at Combat III. Read the other way: the
+   Deep buffs its gear x1.67 inside. That is the buff, not a penalty outside.
+3. **Boss pieces with a Core are Dungeon Items.** A boss weapon or piece that took a Dungeon Core counts +20 / +35 / +50 %
+   (Core I / II / III) on every stat inside the Deep (`DUNGEON_ITEM_BUFF`); the tooltip says so.
 4. **Dungeon Cores lift a piece by +8 % / +16 % / +25 %** on every stat (Core I / II / III, set in order, inside and
-   outside). A full Core III set stays under the next rung. Dungeon gear takes no boosters; the Cores are its sockets.
-5. **The Dungeon skill** adds +0.2 Defense and +0.2 Health per level inside a run.
+   outside). Dungeon gear has no levels and takes no boosters; the Cores are its sockets.
+5. **The Dungeon skill** adds +0.5 Defense and +0.5 Health per level inside a run (150 levels: +75 / +75).
 
 Gear levels are gone, and with them the outside shares per tier (0.38 / 0.60 / 0.70) and the core multipliers
 (x1.08 / 1.22 / 1.40) for dungeon gear. Boss relics and the Aetherion set still take Cores as before (a rarity step

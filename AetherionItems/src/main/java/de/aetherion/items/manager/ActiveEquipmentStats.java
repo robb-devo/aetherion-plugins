@@ -97,8 +97,8 @@ public class ActiveEquipmentStats {
      * what lets {@link EquippedGear} keep the answer until the item changes.
      *
      * <p>The dungeon ladder's rule lives here ({@link DungeonLadder}): dungeon gear counts in full inside a run and
-     * {@link DungeonLadder#OUTSIDE_SHARE} outside; inside a run every other piece counts at most the entry line of
-     * its slot.
+     * {@link DungeonLadder#OUTSIDE_SHARE} outside; nothing else is capped or cut, and a boss piece with a Core is a
+     * Dungeon Item, buffed inside a run.
      */
     private double getItemStat(ItemStack item, EquippedGear.Slot slot, ItemCapability capability, boolean dungeon) {
         if (item == null || item.getType().isAir() || !itemManager.isAetherionItem(item)) {
@@ -129,8 +129,12 @@ public class ActiveEquipmentStats {
         if (de.aetherion.items.item.DungeonCore.canInfuse(itemId)) {
             value *= de.aetherion.items.item.DungeonCore.statMultiplier(itemId, itemManager.getRarity(item));
         }
-        if (dungeon && !DungeonLadder.countsInFull(itemId)) {
-            value = DungeonLadder.capInside(slot, capability, value);
+        // no cap inside a run any more (Robb 2026-12-18); a boss piece with a Core is a Dungeon Item: buffed in the Deep
+        if (dungeon && de.aetherion.items.item.DungeonCore.canInfuse(itemId)) {
+            int tier = de.aetherion.items.item.DungeonCore.tier(item);
+            if (tier > 0) {
+                value *= 1.0 + DungeonLadder.dungeonItemBuff(tier);
+            }
         }
         return value > 0 ? value : 0.0;
     }

@@ -14,11 +14,12 @@ import java.util.Map;
  *
  * <p>Five rules (docs/dungeons/DESIGN.md 2.1, docs/COMBAT_CURVE.md "The ladder beside the curve"):
  * <ol>
- * <li>Inside a run only dungeon gear counts in full. Every stat of a surface piece is capped at the <b>entry
- * line</b> of its slot (a Combat I piece with a full load of boosters); a weaker piece counts as it is.</li>
+ * <li>No caps and no debuffs (Robb 2026-12-18): every piece counts as it is inside a run, surface gear too; only
+ * dungeon gear is buffed in the Deep (see rule 3 and {@link #DUNGEON_ITEM_BUFF}).</li>
  * <li>Dungeon gear has three rungs, one per floor, each about one curve step (toughness x1.7, damage x1.65) over
  * the one before.</li>
- * <li>Outside a run dungeon gear counts {@link #OUTSIDE_SHARE}.</li>
+ * <li>A dungeon piece's own stats are its outside stats ({@link #OUTSIDE_SHARE} of the table); inside a run the Deep
+ * buffs it to the table's full value (x1.67), which is the dungeon bonus, not a penalty outside.</li>
  * <li>A Core lifts every stat of a piece by {@link #coreLift}.</li>
  * <li>The Dungeon skill adds {@link #SKILL_DEFENSE_PER_LEVEL} Defense and {@link #SKILL_HEALTH_PER_LEVEL} Health
  * per level inside a run.</li>
@@ -41,8 +42,18 @@ public final class DungeonLadder {
     public static final int MAX_CORE = 3;
 
     /** Rule 5: the Dungeon skill inside a run, per level. */
-    public static final double SKILL_DEFENSE_PER_LEVEL = 0.2;
-    public static final double SKILL_HEALTH_PER_LEVEL = 0.2;
+    public static final double SKILL_DEFENSE_PER_LEVEL = 0.5;
+    public static final double SKILL_HEALTH_PER_LEVEL = 0.5;
+
+    /**
+     * A boss weapon or piece that took a Dungeon Core is a "Dungeon Item": inside the Deep every stat of it is lifted
+     * by this share, by Core tier 0..3 (Robb 2026-12-18, a la Hypixel Skyblock). Outside nothing changes.
+     */
+    private static final double[] DUNGEON_ITEM_BUFF = {0.0, 0.20, 0.35, 0.50};
+
+    public static double dungeonItemBuff(int coreTier) {
+        return DUNGEON_ITEM_BUFF[Math.max(0, Math.min(MAX_CORE, coreTier))];
+    }
 
     /** One piece in eight drops marked; a marked piece counts its trait this many times. */
     public static final double MARK_CHANCE = 1.0 / 8.0;

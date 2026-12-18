@@ -545,6 +545,10 @@ public final class DungeonCore {
             if (plain.contains("infused") && plain.contains("dungeon core")) {
                 infused = true;
                 next.add(infusedLine(tier));
+                next.add(dungeonItemLine(tier));
+                continue;
+            }
+            if (plain.contains("dungeon item") && plain.contains("in the deep")) {
                 continue;
             }
             if (plain.contains("dungeon-bound weapon")) {
@@ -629,6 +633,7 @@ public final class DungeonCore {
         }
         if (!infused && tier > 0) {
             next.add(infusedLine(tier));
+            next.add(dungeonItemLine(tier));
         }
         if (id.equals("warped_blade")) {
             boolean hasBlink = false;
@@ -693,6 +698,12 @@ public final class DungeonCore {
             case 3 -> "III";
             default -> String.valueOf(value);
         };
+    }
+
+    /** The tag of a boss piece with a Core: what the Deep adds to it (a la Hypixel Skyblock's Dungeon Items). */
+    private static String dungeonItemLine(int tier) {
+        long percent = Math.round(de.aetherion.items.dungeon.DungeonLadder.dungeonItemBuff(tier) * 100.0);
+        return "§6Dungeon Item §8· §f+" + percent + "% §7in the Deep";
     }
 
     private static String infusedLine(int tier) {
