@@ -1820,10 +1820,7 @@ def main():
     lights.update(wk_lights)
     bases.update(wk_bases)
     FOOT.update(walk_props.FOOT)
-    # round islewalk: the cloth of every flag, banner, pennant and bunting waves (cloth_props.py swaps the cloth
-    # for strips with their data sprites and writes the two entity shaders that move them; same names and codes)
-    cloth_props.build(sys.modules[__name__], built, bases)
-    cloth_props.write_shaders()
+    cloth_props.build(sys.modules[__name__], built, bases)    # round islewalk: waving cloth, its sprites and shaders
     for dest, icon in BOARDS.items():
         built['board_' + dest] = child(bases['board']['elements'], NS + 'board', {'icon': icon})
     for name, m in list(built.items()) + list(bases.items()):

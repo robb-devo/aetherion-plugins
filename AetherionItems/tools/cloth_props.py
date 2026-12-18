@@ -44,8 +44,14 @@ number of cycles in that time, so the wrap is seamless.
     python cloth_props.py --shaders    writes the two shaders only
     python cloth_props.py --audit DIR_OR_ZIP ...   the collision scan
 
-Switch it off: delete the two shader pairs from the served pack (or ship the vanilla ones); the cloth then simply
-stands still, its data texels are never shown.
+Switch it off (fast, no build): delete these four files from the served zip and swap it as usual
+(newer_clients.py moves every core shader into the 1.21.1 overlay, so they sit under v1_21_1/):
+    v1_21_1/assets/minecraft/shaders/core/rendertype_entity_translucent_cull.vsh  and .json
+    v1_21_1/assets/minecraft/shaders/core/rendertype_item_entity_translucent_cull.vsh  and .json
+The game then uses its own two shaders; the cloth simply stands still where it hangs at rest, and its data texels
+are never shown (no face's UV covers them). Delete all four: a .json alone names GameTime, which vanilla's .vsh
+lacks (a logged warning, no harm), a .vsh alone reads a uniform the vanilla .json never declares (it stays 0: still
+cloth). Clients newer than 1.21.1 never load these shaders: their cloth always stands still.
 """
 import io
 import json
@@ -576,7 +582,8 @@ def build(G, built, bases):
         layout = _replace(m, var, cloth, None, G)
         m['textures'][var] = _write(layout, source, 'wave_' + name)
         done[name] = layout
-    return {}, {}, {}
+    write_shaders()
+    return done
 
 
 # ------------------------------------------------------------------------------------------------ the shader
@@ -760,6 +767,19 @@ def shader_json(name):
     return json.dumps(data, indent=4) + '\n'
 
 
+def as_vanilla(src):
+    """The shader with the cloth taken out again: the cloth block, its two uniforms and the three lines in main()
+    removed, pos and normal read as Position and Normal (what they are for every vertex cloth_move returns from
+    early). write_shaders() requires this to be the client's own shader, byte for byte."""
+    head, rest = src.split('// aetherion-cloth:begin\n')
+    _block, tail = rest.split('// aetherion-cloth:end\n')
+    out = head.replace('uniform sampler2D Sampler0;\n', '', 1).replace('uniform float GameTime;\n', '', 1)
+    tail = tail.replace('    vec3 pos = Position;\n    vec3 normal = Normal;\n    cloth_move(pos, normal);\n', '', 1)
+    tail = tail.replace('vec4(pos, 1.0)', 'vec4(Position, 1.0)').replace('fog_distance(pos,', 'fog_distance(Position,')
+    tail = tail.replace(', normal, Color)', ', Normal, Color)')
+    return out + tail[1:] if out.endswith('\n\n') and tail.startswith('\n') else out + tail
+
+
 def write_shaders():
     jar = os.environ.get('MC_CLIENT_JAR')
     if jar and os.path.exists(jar):
@@ -771,6 +791,11 @@ def write_shaders():
                 assert 'gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);' in vsh, name
     os.makedirs(SHADER_DIR, exist_ok=True)
     src = shader_source()
+    if jar and os.path.exists(jar):
+        with zipfile.ZipFile(jar) as z:
+            for name in SHADERS:
+                vanilla = z.read('assets/minecraft/shaders/core/%s.vsh' % name).decode('utf-8')
+                assert as_vanilla(src) == vanilla, ('the cloth shader is more than vanilla + cloth_move', name)
     for name in SHADERS:
         with open(os.path.join(SHADER_DIR, name + '.vsh'), 'w', encoding='utf-8', newline='\n') as f:
             f.write(src)
