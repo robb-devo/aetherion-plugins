@@ -134,11 +134,11 @@ public final class SceneEngine implements Listener, SceneAccess {
             this.dim = LampFade.dim(spec.unlit());
         }
 
-        /** The model for a look: the dim twin, or when there is none the nearer of unlit and lit. */
-        int cmd(int look, int level) {
+        /** The model for a look: the dim twin (when {@code twins}), or else the nearer of unlit and lit. */
+        int cmd(int look, int level, boolean twins) {
             return switch (look) {
                 case LampFade.LIT -> spec.lit();
-                case LampFade.DIM -> dim != 0 ? dim : level * 2 >= max ? spec.lit() : spec.unlit();
+                case LampFade.DIM -> twins && dim != 0 ? dim : level * 2 >= max ? spec.lit() : spec.unlit();
                 default -> spec.unlit();
             };
         }
@@ -260,6 +260,8 @@ public final class SceneEngine implements Listener, SceneAccess {
     private int fadeIn = 60;
     private int fadeOut = 80;
     private double fadeRange = 96.0;
+    /** whether the dim twins (codes 9660..9679) are in the served pack; without them the look goes unlit -> lit */
+    private boolean fadeDim = true;
     private final Set<String> off = new HashSet<>();
     private int shownTotal;
     private long runs;
@@ -290,6 +292,7 @@ public final class SceneEngine implements Listener, SceneAccess {
             fadeIn = Math.max(0, Math.min(200, cfg.getInt("lamp-fade.in", 60)));
             fadeOut = Math.max(0, Math.min(200, cfg.getInt("lamp-fade.out", 80)));
             fadeRange = Math.max(0.0, cfg.getDouble("lamp-fade.range", 96.0));
+            fadeDim = cfg.getBoolean("lamp-fade.dim", true);
         }
         Bukkit.getPluginManager().registerEvents(this, plugin);
         for (World world : Bukkit.getWorlds()) {
@@ -952,7 +955,7 @@ public final class SceneEngine implements Listener, SceneAccess {
         int look = LampFade.look(level, l.max);
         if (look != l.look) {
             if (decor != null && l.spec.unlit() != 0) {
-                decor.restyle(world, l.spec.px(), l.spec.py(), l.spec.pz(), l.cmd(look, level));
+                decor.restyle(world, l.spec.px(), l.spec.py(), l.spec.pz(), l.cmd(look, level, fadeDim));
             }
             l.look = look;
         }
@@ -978,7 +981,7 @@ public final class SceneEngine implements Listener, SceneAccess {
             return cmd;
         }
         if (l.fadeStart >= 0 && l.look >= 0) {
-            return l.cmd(l.look, l.level);                               // shown again in the middle of a fade
+            return l.cmd(l.look, l.level, fadeDim);                      // shown again in the middle of a fade
         }
         return lampLit(w, l, world.getFullTime()) ? l.spec.lit() : l.spec.unlit();
     }
