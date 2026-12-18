@@ -66,14 +66,18 @@ final class HubTalk {
                                 "Mit jedem mehr halten die Gegner mehr aus, aber jeder von euch bekommt sein eigenes "
                                         + "Reliquiar.")),
                 new Desk.Topic("gear", "What do I need?", "Was brauche ich?",
-                        List.of("Your gear from above only counts up to a line down here. Good Combat I gear will do "
-                                        + "for the first floor.",
-                                "What really counts is the Deep's own gear from the Reliquaries. The smith at the "
-                                        + "Reliquary Bench tells you what it does."),
-                        List.of("Deine Ausrüstung von oben zählt hier unten nur bis zu einer Grenze. Für die erste "
-                                        + "Ebene reicht gute Kampf-I-Ausrüstung.",
-                                "Was wirklich zählt, ist die Ausrüstung der Tiefe aus den Reliquiaren. Was sie kann, "
-                                        + "erklärt dir der Schmied an der Reliquienbank.")));
+                        List.of("Your gear from above counts in full down here. For the first floor bring at least a "
+                                        + "Combat II or III set with boosters, a T1 boss weapon and a decent pet; the "
+                                        + "second asks for Combat IV or V.",
+                                "The third you only get through with the Deep's own gear from the second floor, Cores "
+                                        + "and boosters in it, and a high Dungeon level. The smith at the Reliquary "
+                                        + "Bench tells you more."),
+                        List.of("Deine Ausrüstung von oben zählt hier unten voll. Für die erste Ebene brauchst du "
+                                        + "mindestens ein Kampf-II- oder -III-Set mit Boostern, eine T1-Bosswaffe und ein "
+                                        + "ordentliches Pet; die zweite verlangt Kampf IV oder V.",
+                                "Durch die dritte kommst du nur mit der Ausrüstung der Tiefe aus der zweiten Ebene, "
+                                        + "mit Kernen und Boostern, und einem hohen Dungeon-Level. Mehr erzählt dir der "
+                                        + "Schmied an der Reliquienbank.")));
     }
 
     static String scribeOpener(Player player) {

@@ -12,9 +12,10 @@ import java.util.Locale;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The room monsters' calculator (2026-12-18, Robb's bar after the deepgear round: Floor 1 doable with T1/T2 boss
- * weapons, a solid combat set with a few boosters and an ok pet, not a cakewalk; Floor 2 a real step up; Floor 3
- * where dungeon gear counts). Writes {@code target/room-curve-report.md}: hits a build needs per kind, blows of a
+ * The room monsters' calculator (2026-12-18, Robb's ladder after the deepgear round: Floor 1 asks for at least a
+ * Combat II-III set with boosters, a T1 boss weapon and a decent pet; Floor 2 for Combat IV-V with boosters, good
+ * skills and pet; Floor 3 for more than Combat V: the Deep's own Floor 2 gear with Cores and boosters, a high Dungeon
+ * level, a really good pet). Writes {@code target/room-curve-report.md}: hits a build needs per kind, blows of a
  * kind it survives. Builds are BossEngine's {@code CombatCurveReportTest} rows "+7" (half boosters), Dungeon skill
  * levels 5 / 15 / 25 / 35 at +0.5 Defense and Health each (DungeonLadder); no caps, no debuffs.
  */
@@ -44,6 +45,7 @@ class RoomCurveReportTest {
             new Build("Combat III +7", 161, 68, 67, 16, 114, 15),
             new Build("Combat IV +7", 227, 112, 108, 22, 152, 25),
             new Build("Combat V +7", 290, 178, 168, 29, 196, 35),
+            new Build("Combat V +14", 346, 178, 190, 29, 196, 35),
     };
 
     static double hits(MonsterKind kind, Build b) {
@@ -83,23 +85,27 @@ class RoomCurveReportTest {
         Files.writeString(file, out.toString(), StandardCharsets.UTF_8);
         System.out.println(out);
 
-        Build t2 = BUILDS[1];
-        Build t3 = BUILDS[2];
-        Build t4 = BUILDS[3];
-        MonsterKind f1Grunt = TABLE.floor(1).monsters().get("f1_shackled");
-        MonsterKind f1Brute = TABLE.floor(1).monsters().get("f1_turnkey");
-        MonsterKind f2Grunt = TABLE.floor(2).monsters().get("f2_watchman");
-        MonsterKind f3Grunt = TABLE.floor(3).monsters().get("f3_courtier");
-        // Floor 1 with a solid T2 build: doable (a grunt in a few hits, a dozen grunt blows), not a cakewalk
-        assertTrue(hits(f1Grunt, t2) >= 2.5 && hits(f1Grunt, t2) <= 5, "F1 grunt hits " + hits(f1Grunt, t2));
-        assertTrue(blows(TABLE.floor(1), f1Grunt, t2) >= 8 && blows(TABLE.floor(1), f1Grunt, t2) <= 14);
-        assertTrue(blows(TABLE.floor(1), f1Brute, t2) >= 4 && blows(TABLE.floor(1), f1Brute, t2) <= 8);
-        // Floor 2 is a real step up for the same build, and fair again a tier further
-        assertTrue(blows(TABLE.floor(2), f2Grunt, t2) <= 0.6 * blows(TABLE.floor(1), f1Grunt, t2));
-        assertTrue(blows(TABLE.floor(2), f2Grunt, t3) >= 8);
-        // Floor 3 hurts a T3 build; a T4 build (or dungeon gear) stands in it
-        assertTrue(blows(TABLE.floor(3), f3Grunt, t3) <= 7);
-        assertTrue(blows(TABLE.floor(3), f3Grunt, t4) >= 8);
-        assertTrue(hits(f3Grunt, t3) >= 7, "F3 grunt hits for T3 " + hits(f3Grunt, t3));
+        FloorSpec f1 = TABLE.floor(1);
+        FloorSpec f2 = TABLE.floor(2);
+        FloorSpec f3 = TABLE.floor(3);
+        MonsterKind g1 = f1.monsters().get("f1_shackled");
+        MonsterKind b1 = f1.monsters().get("f1_turnkey");
+        MonsterKind g2 = f2.monsters().get("f2_watchman");
+        MonsterKind g3 = f3.monsters().get("f3_courtier");
+        // the build a floor asks for: a grunt in about 4 hits, about 8 of its blows stood; a tier under: a wall
+        assertBand("F1 Combat II +7", hits(g1, BUILDS[1]), blows(f1, g1, BUILDS[1]), 3, 5, 7, 10);
+        assertTrue(blows(f1, b1, BUILDS[1]) >= 3.5 && blows(f1, b1, BUILDS[1]) <= 6, "F1 brute " + blows(f1, b1, BUILDS[1]));
+        assertTrue(blows(f1, g1, BUILDS[0]) <= 5, "F1 Combat I +7 " + blows(f1, g1, BUILDS[0]));
+        assertBand("F2 Combat IV +7", hits(g2, BUILDS[3]), blows(f2, g2, BUILDS[3]), 3, 5, 7, 10);
+        assertTrue(blows(f2, g2, BUILDS[2]) <= 5, "F2 Combat III +7 " + blows(f2, g2, BUILDS[2]));
+        // Floor 3 asks for more than Combat V: even fully boosted it is hard, the Deep's own gear carries it
+        assertBand("F3 Combat V +14", hits(g3, BUILDS[5]), blows(f3, g3, BUILDS[5]), 4, 6.5, 5, 7);
+        assertTrue(blows(f3, g3, BUILDS[3]) <= 4, "F3 Combat IV +7 " + blows(f3, g3, BUILDS[3]));
+    }
+
+    private static void assertBand(String what, double hits, double blows, double hitsMin, double hitsMax,
+                                   double blowsMin, double blowsMax) {
+        assertTrue(hits >= hitsMin && hits <= hitsMax, what + ": grunt hits " + hits);
+        assertTrue(blows >= blowsMin && blows <= blowsMax, what + ": grunt blows stood " + blows);
     }
 }

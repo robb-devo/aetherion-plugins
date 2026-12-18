@@ -57,7 +57,9 @@ class CombatCurveReportTest {
 
     /** Target fight length for a player of the boss's tier, half the boosters, half the extras, alone (seconds). */
     static final Map<String, Double> TARGET_SECONDS = Map.of(
-            "bridge_troll", 105.0, "pathwarden", 225.0, "hollow_sun", 320.0, "hanging_saint", 320.0);
+            "bridge_troll", 105.0, "pathwarden", 225.0, "hollow_sun", 320.0, "hanging_saint", 320.0,
+            // the Deep's floor bosses (2026-12-18, Robb's ladder): about 6 / 7 / 8 minutes alone
+            "dungeon_sentinel", 360.0, "dungeon_frostbound", 420.0, "dungeon_sovereign", 480.0);
 
     /* ----------------------------------------------------------------- gear */
 
@@ -264,7 +266,10 @@ class CombatCurveReportTest {
             }
             assertEquals(1, blows(e.id(), new Player("none", 0, 0, 0, 0, 0, 0), 1.0), e.id() + ": no armour, one blow");
             assertTrue(blows(e.id(), tier(t - 1, 0), 1.0) <= (t == 2 ? 1 : 2), e.id() + ": a tier under is all but dead");
-            assertTrue(blows(e.id(), tier(t + 1, 0), 1.0) >= own + 2, e.id() + ": a tier over lives clearly longer");
+            // past Combat V the surface has no tier: what stands over the Sovereign is the Deep's own gear
+            if (t < 6) {
+                assertTrue(blows(e.id(), tier(t + 1, 0), 1.0) >= own + 2, e.id() + ": a tier over lives clearly longer");
+            }
             // full boosters: a quarter to three quarters more life in the boss's own tier (whole blows can round it
             // away at the first tier, where the 20 hearts every player has weigh most), never more than 3 blows more
             double life = lifeInBlows(e.id(), tier(t, 14)) / lifeInBlows(e.id(), tier(t, 0));

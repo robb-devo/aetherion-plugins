@@ -37,15 +37,17 @@ public final class BossCurve {
         put("hollow_lurker", 2, 3000, 40);
         put("mcnugget", 2, 3000, 40);
         put("skuldugery", 2, 3000, 40);
-        // the Deep's floor bosses (docs/dungeons/DESIGN.md 2.2). 2026-12-17, Robb after his and Nicki's run with two
-        // Lullbreakers: Floor 1 "lächerlich", Floor 2 felt "1:1" like Floor 1, no boss coped. Health about 2.5 times
-        // (was 6,000 / 14,000 / 32,000), the floors a clear step apart (x2.4 each). Party scale: deep.DeepArena.
-        // Floor 1: built for the entry line (Combat I)
-        put("dungeon_sentinel", 2, 15000, 40);
-        // Floor 2: built for rung 1 of the Deep's own gear (Combat II on this scale)
-        put("dungeon_frostbound", 3, 36000, 40);
-        // Floor 3: built for rung 2 of the Deep's gear (Combat III boosted)
-        put("dungeon_sovereign", 4, 80000, 40);
+        // the Deep's floor bosses (docs/dungeons/DESIGN.md 2.2). 2026-12-18, Robb's ladder after round deepgear (no caps):
+        // Floor 1 asks for at least a Combat II-III set with boosters and a T1 boss weapon, Floor 2 for Combat IV-V,
+        // Floor 3 for the Deep's own Floor 2 gear with Cores and boosters, a high Dungeon level and a good pet (more
+        // than Combat V: he kills a Combat V player in 3 plain blows). Health: about 6 / 7 / 8 minutes alone for the
+        // band build of the tier (CombatCurveReportTest TARGET_SECONDS). Party scale: deep.DeepArena.
+        // Floor 1: built for Combat II
+        put("dungeon_sentinel", 3, 16500, 40);
+        // Floor 2: built for Combat IV
+        put("dungeon_frostbound", 5, 83000, 40);
+        // Floor 3: built for past Combat V (Combat V is his lowest step)
+        put("dungeon_sovereign", 6, 185000, 40);
         // the strand's last gate, built for Combat III (was 52000: sized for boosters that gave five times the base)
         put("pathwarden", 4, 24000, 520);
         // the Exile, built for Combat IV; one factor (0.58) on the old health keeps the fights' lengths to each other
