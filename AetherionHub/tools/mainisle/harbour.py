@@ -113,7 +113,17 @@ def plan(g):
     near = land.smooth(g.harbour_sd, -18, -8) * (ZI < -236) * (g.water < -900)
     cliff = Y + (P.TOWN_Y - Y) * land.smooth(g.capital_sd, -7.5, -3.0)
     band = (g.capital_sd < -3.0) & (g.capital_sd > -22) & ~road & (near > 0)
+    # (round islewalk, Robb at the harbour's west end toward Gullrest: "diese unebenheit smooth gemacht werden. auch
+    # die art treppe") the band ended at its outer line, and west of the fish hall the hill stood there over it in a
+    # wall of rock four blocks high: there it fades out over its last ten blocks
+    near = near * np.where(XI < -40, land.smooth(g.capital_sd, -22.0, -12.0), 1.0)
     g.Hf[band] = (g.Hf * (1 - near) + cliff * near)[band]
+    # and no cell there stands more than a block over its neighbours (a ledge of two drew a stair of rock)
+    edge = (XI < -40) & (ZI > -282) & (ZI < -244) & (g.harbour_sd > -18) & (g.harbour_sd <= 0) & \
+        (g.water < -900) & (g.use == land.FREE)
+    for _ in range(6):
+        low = ndimage.grey_erosion(g.Hf, size=(3, 3)) + 0.9
+        g.Hf = np.where(edge, np.minimum(g.Hf, low), g.Hf)
     flat = (g.harbour_sd > 0) & (g.water < -900)
     lvl = flat & ~road & (g.capital_sd < -7.5)
     g.Hf[lvl] = Y
