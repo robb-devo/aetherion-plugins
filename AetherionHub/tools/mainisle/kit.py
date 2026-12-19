@@ -1246,7 +1246,11 @@ class Building:
         ft["at"] = at
         a, b = cells[at - half], cells[at + half]
         dx, dz = DIRS[face]
-        depth = max(w.r0[2] - w.r0[0], w.r0[3] - w.r0[1]) // 2 + 1
+        # back to the ridge, measured across the wing (the face's own axis): the longer side ran the dormer's roof
+        # through the ridge and opened the back slope with no wall under it (Robb 2026-12-19, the inn by the north
+        # wall: "hier fehlt einfach die haelfte")
+        across = w.r0[3] - w.r0[1] if face in ("north", "south") else w.r0[2] - w.r0[0]
+        depth = across // 2 + 1
         xs = sorted((a[0], b[0], a[0] - dx * depth, b[0] - dx * depth))
         zs = sorted((a[1], b[1], a[1] - dz * depth, b[1] - dz * depth))
         rect = (xs[0], zs[0], xs[-1], zs[-1])
