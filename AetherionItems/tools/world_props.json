@@ -3637,6 +3637,16 @@
   "foot": 0,
   "lights": []
  },
+ "pier_gate_frame": {
+  "cmd": 8526,
+  "foot": 0,
+  "lights": []
+ },
+ "pier_gate_leaf": {
+  "cmd": 8527,
+  "foot": 0,
+  "lights": []
+ },
  "pier_gate_open": {
   "cmd": 8515,
   "foot": 0,
