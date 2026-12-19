@@ -497,7 +497,12 @@ RECIPES = {
     "dead": (15, [("dead", 1, 4, 30, None)]),
     "bloom": (11, [("blossom", 5, 5, 30, {"pink_wool": "cherry_leaves", "magenta_wool": "cherry_leaves",
                                           "white_wool": "cherry_leaves", "pink_terracotta": "cherry_leaves",
-                                          "magenta_terracotta": "cherry_leaves", "pink_stained_glass": "cherry_leaves"}),
+                                          "magenta_terracotta": "cherry_leaves", "pink_stained_glass": "cherry_leaves",
+                                          # Robb 2026-12-19: the harbour's "cherry trees" stood on acacia trunks
+                                          "acacia_log": "cherry_log", "acacia_wood": "cherry_wood",
+                                          "stripped_acacia_log": "stripped_cherry_log",
+                                          "stripped_acacia_wood": "stripped_cherry_wood",
+                                          "acacia_leaves": "cherry_leaves"}),
                    ("birch", 1.5, 8, 22, None)]),
     "jungle": (6, [("jungle", 5, 6, 40, None)]),
     "river": (12, [("oak", 2, 8, 20, None), ("birch", 1, 8, 20, None)]),
