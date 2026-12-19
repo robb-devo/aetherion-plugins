@@ -211,20 +211,25 @@ public final class CoinPlaceholderExpansion extends PlaceholderExpansion {
         }
     }
 
-    private static double maxHealthOf(Player player) {
-        try {
-            var attr = player.getAttribute(org.bukkit.attribute.Attribute.valueOf("MAX_HEALTH"));
-            if (attr != null) {
-                return Math.max(1.0, attr.getValue());
+    /** Resolved once: the old per-call valueOf("MAX_HEALTH") threw on 1.21.1 every time. */
+    private static final org.bukkit.attribute.Attribute MAX_HEALTH = resolveMaxHealth();
+
+    private static org.bukkit.attribute.Attribute resolveMaxHealth() {
+        for (String name : new String[]{"GENERIC_MAX_HEALTH", "MAX_HEALTH"}) {
+            try {
+                return org.bukkit.attribute.Attribute.valueOf(name);
+            } catch (IllegalArgumentException ignored) {
             }
-        } catch (IllegalArgumentException ignored) {
         }
-        try {
-            var attr = player.getAttribute(org.bukkit.attribute.Attribute.GENERIC_MAX_HEALTH);
+        return null;
+    }
+
+    private static double maxHealthOf(Player player) {
+        if (MAX_HEALTH != null) {
+            var attr = player.getAttribute(MAX_HEALTH);
             if (attr != null) {
                 return Math.max(1.0, attr.getValue());
             }
-        } catch (Throwable ignored) {
         }
         return 20.0;
     }
