@@ -59,6 +59,7 @@ public final class AetherionCore extends JavaPlugin {
     private IslandsHost islandsHost;
     private de.aetherion.core.world.WorldDecor worldDecor;
     private de.aetherion.core.world.WorldSeats worldSeats;
+    private de.aetherion.core.world.DoorSwing doorSwing;
     private de.aetherion.core.world.scene.SceneEngine sceneEngine;
     private de.aetherion.core.exile.ExileQuay exileQuay;
     private RaidRoster raidRoster;
@@ -236,6 +237,11 @@ public final class AetherionCore extends JavaPlugin {
             worldSeats = new de.aetherion.core.world.WorldSeats(this);
             worldSeats.start();
         }
+        // our doors (the pack's oak, spruce, dark oak and warped doors) glide open and shut; doors.swing: false snaps
+        if (getConfig().getBoolean("doors.swing", true)) {
+            doorSwing = new de.aetherion.core.world.DoorSwing(this);
+            doorSwing.start();
+        }
         // the moving half a world brings in its scenes.json (the main island's cog, boats, lamps by the hour); none,
         // no cost; switched off (scenes.enabled) its lamps burn and nothing moves
         sceneEngine = new de.aetherion.core.world.scene.SceneEngine(this, worldDecor);
@@ -336,6 +342,10 @@ public final class AetherionCore extends JavaPlugin {
         if (sceneEngine != null) {
             sceneEngine.stop();
             sceneEngine = null;
+        }
+        if (doorSwing != null) {
+            doorSwing.shutdown();
+            doorSwing = null;
         }
         if (worldSeats != null) {
             worldSeats.stop();

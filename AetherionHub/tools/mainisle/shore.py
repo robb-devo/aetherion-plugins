@@ -314,8 +314,8 @@ def lighthouse(w, g, log=print):
             if w.name(cx, y, cz + dz) != "air" and dz >= 3:
                 w.set(cx, y, cz + dz, "air")
     zf = cz + int(r0 + 0.35)
-    w.set(cx, y0 + 1, zf, "spruce_door[facing=north,half=lower,hinge=left,open=false]")
-    w.set(cx, y0 + 2, zf, "spruce_door[facing=north,half=upper,hinge=left,open=false]")
+    w.set(cx, y0 + 1, zf, "warped_door[facing=north,half=lower,hinge=left,open=false]")
+    w.set(cx, y0 + 2, zf, "warped_door[facing=north,half=upper,hinge=left,open=false]")
     w.set(cx, y0 + 3, zf, "polished_tuff")
     for i, k in enumerate(range(5, H - 3, 5)):
         ddx, ddz = [(1, 0), (0, -1), (-1, 0), (0, 1)][i % 4]

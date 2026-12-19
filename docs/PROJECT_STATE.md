@@ -6265,3 +6265,23 @@ strand); Robb saw the pictures and said "Gern live bringen" (2026-12-17 10:33 CE
   players on the isle's columns go to the landing, the stage is grafted, the configs patched (Foraging `config.yml`
   and `forage-isle.yml`, Hub pads and `forage_isle` spawn, Quests `npcs.yml` Hollis Frost, Items `pet-habitats.yml`).
   `rollback.sh` only on Robb's word.
+
+## Our own doors that swing (2026-12-19, cloud session, branch `claude/custom-doors`, NOT live)
+
+Robb: "eigene Türen ... die wie normale Türen funktionieren, aber smooth sich öffnen". Four designs, each the look of
+one vanilla wooden door type, so every such door on every server wears it without a block changing:
+oak = cottage (boards, Z-brace, iron straps), spruce = townhouse (panels, window; the main island's doors),
+dark oak = keep (iron bands, peep hatch), warped = harbour (teal Dutch door, porthole). Iron doors stay vanilla
+(boss and lift mechanics use them).
+
+- Pack: `AetherionItems/tools/door_props.py` writes the four blockstates, `models/block/door` (the lower half wears
+  the whole two-block leaf, the upper half is empty) and the leaves as item models `models/item/door` (codes
+  9760-9767 on turtle_scute in gui_icons.json). `build_served_pack.py` copies them. `door_preview.py` draws the
+  doors from the pack without a client.
+- Core: `de.aetherion.core.world.DoorSwing` (config `doors.swing`, default on). On a click or redstone toggle of
+  such a door, nearby players get the lower half as `half=upper` (drawn empty, same hitbox), an item display glides
+  the leaf about the hinge in 7 ticks, then the real block comes back. Nothing saved; villager/mob toggles snap.
+- Main island generator: the shore tower's door is warped (harbour), the mine shed's and the border post's dark oak
+  (keep), the farm's oak (cottage); the town's houses (kit.py) stay spruce (townhouse). Live as a block patch: the
+  door cells from livepatch.py (two bare builds, before and after), no graft.
+- Live: pack swap (build_served_pack.py) + Core jar on every server.

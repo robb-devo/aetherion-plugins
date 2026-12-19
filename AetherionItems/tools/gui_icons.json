@@ -17371,6 +17371,38 @@
     [
       9698,
       "aetherion:item/world/pitch_pot"
+    ],
+    [
+      9760,
+      "aetherion:item/door/cottage_l"
+    ],
+    [
+      9761,
+      "aetherion:item/door/cottage_r"
+    ],
+    [
+      9762,
+      "aetherion:item/door/townhouse_l"
+    ],
+    [
+      9763,
+      "aetherion:item/door/townhouse_r"
+    ],
+    [
+      9764,
+      "aetherion:item/door/harbour_l"
+    ],
+    [
+      9765,
+      "aetherion:item/door/harbour_r"
+    ],
+    [
+      9766,
+      "aetherion:item/door/keep_l"
+    ],
+    [
+      9767,
+      "aetherion:item/door/keep_r"
     ]
   ],
   "white_stained_glass_pane": [
