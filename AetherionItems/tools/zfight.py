@@ -7,7 +7,8 @@ boxes stacked on boxes (a board on a post, a label on a crate), so 350 of the mo
 The fix is the one every modeller does by hand: the face that is meant to lie on top stands out a hair (0.02 of a
 model unit, a thousandth of a block). Order within a plane: the bigger face is the bottom, a smaller one lies on it,
 equal ones in the order the model lists its elements. Only elements that are not turned are touched, and only the side
-that fights.
+that fights. At the edge of the model box (-16..32) the lower faces sink in instead, and a model with any coordinate
+outside the box stops the run.
 
     python3 zfight.py <folder of model json>        # rewrites the models that fight, prints the counts
 """
@@ -17,6 +18,7 @@ import os
 import sys
 
 EPS = 0.02
+MIN_COORD, MAX_COORD = -16, 32                       # the client's model box; one value outside drops the model
 MIN_OVERLAP = 0.05
 
 
@@ -67,18 +69,34 @@ def fix(model):
                 if members[j][0] != m[0] and overlap((m[2], m[3]), (members[j][2], members[j][3])):
                     up = max(up, level[j] + 1)
             level.append(up)
+        top = max(level)
+        if top <= 0:
+            continue
+        axis = {"north": 2, "south": 2, "west": 0, "east": 0, "down": 1, "up": 1}[name]
+        out = -1 if name in ("north", "west", "down") else 1      # the face's outward direction on its axis
+        # Raised outward the top face may leave the model box (-16..32): the client then drops the whole model and
+        # draws the missing-model cube (walk2, 2026-12-19: 27 props black and purple). At the box's edge the top face
+        # stays on the plane and the lower ones sink in instead.
+        shift = 0 if MIN_COORD <= plane + out * top * EPS <= MAX_COORD else top
         for m, lv in zip(members, level):
-            if lv <= 0:
+            off = (lv - shift) * EPS
+            if off == 0:
                 continue
             el = elements[m[0]]
-            off = lv * EPS
-            axis = {"north": 2, "south": 2, "west": 0, "east": 0, "down": 1, "up": 1}[name]
-            if name in ("north", "west", "down"):
-                el["from"][axis] = round(el["from"][axis] - off, 4)
-            else:
-                el["to"][axis] = round(el["to"][axis] + off, 4)
+            key = "from" if out < 0 else "to"
+            value = round(el[key][axis] + out * off, 4)
+            other = el["to" if out < 0 else "from"][axis]
+            if (out < 0 and value > other) or (out > 0 and value < other):
+                continue                                    # too thin to sink: leave it on the plane
+            el[key][axis] = value
             raised += 1
     return raised
+
+
+def out_of_box(model):
+    """Coordinates the client refuses (outside -16..32); the model must have none."""
+    return [v for el in model.get("elements", []) for k in ("from", "to") for v in el[k]
+            if v < MIN_COORD or v > MAX_COORD]
 
 
 def main(folder):
@@ -95,6 +113,10 @@ def main(folder):
             n += step
             if not step:
                 break
+        bad = out_of_box(model)
+        if bad:
+            raise SystemExit("zfight: %s leaves the model box -16..32 (%s); the client would draw it black and purple"
+                             % (name, bad[:3]))
         if n:
             with open(path, "w", encoding="utf-8", newline="\n") as fh:
                 json.dump(model, fh, indent=2)
