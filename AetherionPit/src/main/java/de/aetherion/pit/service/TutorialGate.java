@@ -182,10 +182,32 @@ public final class TutorialGate {
         return false;
     }
 
-    /** Somebody who has no character yet (the lobby shows them the way to the gate). Reads only. */
+    /**
+     * Somebody who has no character yet, or who left the lessons half-way (the lobby shows them the way to the gate).
+     * Morningbell is a character backend, so leaving it writes the ledger: without the second half, whoever quit in
+     * the middle of the lessons came back to a lobby without arrows or a word about the gate (playtest 2026-12-19).
+     * Reads only.
+     */
     public boolean newcomer(UUID id) {
         try {
-            return enabled && !hasCharacter(id);
+            return enabled && (!hasCharacter(id) || midLesson(id));
+        } catch (RuntimeException ex) {
+            return false;
+        }
+    }
+
+    /**
+     * True when this player left their first morning on the isle half-way: the moon gate takes them back to where
+     * they stopped (a replay that was left half-way does not count, "play" ends it). Reads only.
+     */
+    public boolean midLesson(UUID id) {
+        if (!enabled || id == null) {
+            return false;
+        }
+        try {
+            YamlConfiguration entry = read(id);
+            return entry.getString("state", "new").equalsIgnoreCase("in_progress")
+                    && !entry.getBoolean("guest", false);
         } catch (RuntimeException ex) {
             return false;
         }

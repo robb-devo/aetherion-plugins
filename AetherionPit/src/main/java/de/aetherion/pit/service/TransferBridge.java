@@ -48,15 +48,19 @@ public final class TransferBridge implements PluginMessageListener {
             return;
         }
         boolean isle = false;
+        // read before toIsle, which writes a first morning's ticket
+        boolean back = gate.midLesson(player.getUniqueId());
         try {
             isle = gate.toIsle(player);
         } catch (RuntimeException ex) {
             plugin.getLogger().warning("Tutorial gate failed for " + player.getName() + ": " + ex);
         }
         if (isle) {
-            note(player, german(player)
-                    ? "§e✦ §7Erster Halt: §fMorningbell§7, die Insel, auf der alle anfangen…"
-                    : "§e✦ §7First stop: §fMorningbell§7, the island where everyone starts…");
+            note(player, back
+                    ? (german(player) ? "§e✦ §7Zurück nach §fMorningbell§7, wo du aufgehört hast…"
+                            : "§e✦ §7Back to §fMorningbell§7, where you left off…")
+                    : (german(player) ? "§e✦ §7Erster Halt: §fMorningbell§7, die Insel, auf der alle anfangen…"
+                            : "§e✦ §7First stop: §fMorningbell§7, the island where everyone starts…"));
             if (connect(player, gate.isleServer())) {
                 watchIsle(player);
             }
@@ -64,6 +68,11 @@ public final class TransferBridge implements PluginMessageListener {
         }
         note(player, german(player) ? "§5✦ §7Auf nach §f" + displayName + "§7…" : "§5✦ §7Crossing to §f" + displayName + "§7…");
         connect(player, target);
+    }
+
+    /** Left the lessons on Morningbell half-way: the moon gate takes them back to where they stopped. */
+    public boolean midLesson(Player player) {
+        return player != null && gate.midLesson(player.getUniqueId());
     }
 
     /** No character yet: "play" will lead to the tutorial isle. */

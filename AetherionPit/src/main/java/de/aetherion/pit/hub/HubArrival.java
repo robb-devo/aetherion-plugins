@@ -60,6 +60,12 @@ public final class HubArrival implements Listener, PluginMessageListener {
     /** the client says "loaded" as its loading screen starts to go: opaque one more second, faded the next */
     private static final long AFTER_LOADED = 40;
     private static final long AFTER_LOOK = 30;
+    /**
+     * ticks after "offered" from which a turned head means the question is gone: with the pack's question on the
+     * screen nobody can look round, so whoever does has answered it, even when that answer never reached the hub
+     * (playtest 2026-12-19: back from Morningbell, compass and arrows stayed away for the full {@link #MOST})
+     */
+    private static final long AFTER_OFFER_LOOK = 20;
     private static final long ANSWER_MOST = 20L * 90;
     private static final long MOST = 20L * 180;
     /** ticks the language menu may stay shut before the welcome comes (Core opens it once more 10 ticks after a close) */
@@ -81,6 +87,7 @@ public final class HubArrival implements Listener, PluginMessageListener {
         final boolean firstJoin;
         Stage stage = Stage.WAIT;
         long lookedAt = -1;
+        long lastLook = -1;
         long chosenAt = -1;
         long menuGoneSince = -1;
 
@@ -205,8 +212,12 @@ public final class HubArrival implements Listener, PluginMessageListener {
             return;
         }
         Arrival a = arrivals.get(event.getPlayer().getUniqueId());
-        if (a != null && a.stage == Stage.WAIT && a.lookedAt < 0) {
-            a.lookedAt = Bukkit.getCurrentTick();
+        if (a != null && a.stage == Stage.WAIT) {
+            long now = Bukkit.getCurrentTick();
+            if (a.lookedAt < 0) {
+                a.lookedAt = now;
+            }
+            a.lastLook = now;
         }
     }
 
@@ -313,7 +324,11 @@ public final class HubArrival implements Listener, PluginMessageListener {
             return now - w.at() >= ANSWER_MOST ? Ready.IN : Ready.NOT_YET;
         }
         if ("offered".equals(word)) {
-            // the question is up until an answer comes; a menu now would take its place on the screen for good
+            // the question is up until an answer comes; a menu now would take its place on the screen for good.
+            // A head turned well after the offer says it is answered, even if the answer got lost on the way.
+            if (a.lastLook >= w.at() + AFTER_OFFER_LOOK) {
+                return Ready.IN;
+            }
             return since >= MOST ? Ready.QUESTION_MAY_BE_UP : Ready.NOT_YET;
         }
         // no word for this player: an older proxy (it never spoke) or a word that got lost
@@ -346,7 +361,7 @@ public final class HubArrival implements Listener, PluginMessageListener {
     private void welcome(Player player, Arrival a) {
         welcomedAt.put(player.getUniqueId(), (long) Bukkit.getCurrentTick());
         boolean newcomer = a.firstJoin || plugin.transfer().newcomer(player);
-        plugin.guide().welcome(player, newcomer);
+        plugin.guide().welcome(player, newcomer, plugin.transfer().midLesson(player));
         if (!newcomer || plugin.portals() == null || !plugin.portals().enabled()) {
             return;
         }

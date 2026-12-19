@@ -323,11 +323,16 @@ public final class HubGuide {
      * ({@link HubArrival} decides when: once the resource pack is in and the language is chosen, and it starts the
      * arrows to the moon gate and the dragon's greeting for them).
      */
-    public void welcome(Player player, boolean newcomer) {
+    public void welcome(Player player, boolean newcomer, boolean midLesson) {
         boolean de = HubHolograms.german(player);
+        // somebody who left Morningbell half-way: the title says where the gate takes them (2026-12-19, Robb: back
+        // through the moon gate, on with the progress they had), the arrows and the compass show the way
+        String sub = midLesson
+                ? (de ? "Morningbell wartet: durchs Mondtor geht's weiter" : "Morningbell is waiting: on through the moon gate")
+                : (de ? "Willkommen im Hub" : "Welcome to the Hub");
         HudStage.title(player, Title.title(
                 gradient("LULLVANE", PURPLE, PINK).decorate(TextDecoration.BOLD),
-                Component.text(de ? "Willkommen im Hub" : "Welcome to the Hub", NamedTextColor.WHITE),
+                Component.text(sub, NamedTextColor.WHITE),
                 Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(2600), Duration.ofMillis(800))));
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 0.8f, 1.1f);
         if (gates()) {
