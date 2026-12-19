@@ -225,6 +225,10 @@ public class DevMenu {
         if (page == null) {
             return false;
         }
+        if (page == Page.RANKS) {
+            // Robb 19.12.: ranks are his alone, bound to his profile. OP or aetherion.dev do not open them.
+            return ownsRanks(player);
+        }
         if (preferContentKit(player)) {
             return isContentPage(page);
         }
@@ -232,6 +236,15 @@ public class DevMenu {
             return true;
         }
         return hasContentKit(player) && isContentPage(page);
+    }
+
+    /** The rank page and its buttons: Robb's profile only ({@link RankBadgeService#ROBB}), never a permission. */
+    static boolean ownsRanks(Player player) {
+        return player != null && DevRankBridge.isRobb(player.getUniqueId());
+    }
+
+    private static String deniedText(Page page) {
+        return page == Page.RANKS ? "§cRanks are Robb's to give." : "§cThe Content Kit cannot open that page.";
     }
 
     private static boolean isContentPage(Page page) {
@@ -292,7 +305,7 @@ public class DevMenu {
             spec = new Holder(Page.CONTENT_KIT, null, 0);
             page = Page.CONTENT_KIT;
         } else if (!canOpenPage(player, page)) {
-            DevSay.tell(player, "§cThe Content Kit cannot open that page.");
+            DevSay.tell(player, deniedText(page));
             return;
         }
         if (page == Page.SHARDS && contentOnly(player) && spec.target() == null) {
@@ -702,7 +715,7 @@ public class DevMenu {
             return;
         }
         if (!canOpenPage(player, next)) {
-            DevSay.tell(player, "§cThe Content Kit cannot open that page.");
+            DevSay.tell(player, deniedText(next));
             return;
         }
         int index = 0;

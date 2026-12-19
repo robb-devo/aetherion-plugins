@@ -18,7 +18,7 @@ public final class RankGlyphs {
     private static final char COSMETIC_BASE = '';
     private static final char LEVEL_BASE = '';
     /** Same order as COSMETIC in gen_rank_badges.py (admin is drawn as OWNER). */
-    private static final List<String> COSMETIC = List.of("admin", "coowner", "mvpplusplus", "monkey", "citrus", "beta");
+    private static final List<String> COSMETIC = List.of("admin", "coowner", "mvpplusplus", "monkey", "citrus", "beta", "builder");
 
     private static volatile boolean enabled = true;
 

@@ -204,7 +204,8 @@ final class DevHubs {
             case CAT_SERVER -> List.of(
                     line(0, Cat.SERVER, Material.COMPARATOR, "Status", "page:STATUS",
                             "§7Plugins, TPS, the search index."),
-                    line(1, Cat.SERVER, Material.NAME_TAG, "Ranks", "page:RANKS", "§7Give anyone a rank."),
+                    line(1, Cat.SERVER, Material.NAME_TAG, "Ranks", "page:RANKS", "§7Give anyone a rank.",
+                            "§7Special ranks stay through wipes.", "§8Robb only."),
                     line(2, Cat.SERVER, Material.PAINTING, "HUD samples", "cmd:aehud demo boss event progress detail hint",
                             "§7Shows every HUD element on your screen.", "§8/aehud clear takes them off."),
                     line(5, Cat.KIT, Material.JUNGLE_SAPLING, "Content kit", "page:CONTENT_KIT",
