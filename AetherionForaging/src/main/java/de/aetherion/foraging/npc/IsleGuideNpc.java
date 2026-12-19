@@ -132,12 +132,12 @@ public final class IsleGuideNpc implements Listener {
                                 .de("Wer ist wer?", "Wer ist noch auf der Insel?",
                                         "§ePell§f — Lumber Board, Sawyers' Clearing. §6Tamsin§f — Grove Marks und Ausrüstung, ihr Hof unter dem Ranger's Gate. §bHollis§f — Proben, Frostpine Lodge. §dJuniper§f — das Forest Ledger, oben am Ember Lift.",
                                         "Die Straße steigt Tor um Tor: das Ranger's Gate ab Foraging 5, die Let-Down Bridge ab 12, der Ember Lift ab 20, der Root Arch ab 30. Am Old Heart wartet Old Hazel."),
-                        TalkDesk.Topic.of("Bark & events?", NamedTextColor.RED, "Elderbark? Bark Blight?",
+                        TalkDesk.Topic.of("Bark & events?", NamedTextColor.RED, "Elderbark? Isle events?",
                                 "§6Elderbark§f and §8Nightbark§f are rare heartwoods from chops. Two different kinds feed the rite table at the Wayshrine, along the shrine path.",
-                                "§cBark Blight§f is an isle event — beetles nip at your ankles. Squash them for coins and Standing.")
-                                .de("Rinde & Ereignisse?", "Elderbark? Bark Blight?",
+                                "Now and then the isle has an event: a §6Golden Sap§f district, a §fWindfall§f to strike together, a §dBlossom Storm§f. The bar at the top says which.")
+                                .de("Rinde & Ereignisse?", "Elderbark? Insel-Ereignisse?",
                                         "§6Elderbark§f und §8Nightbark§f sind seltene Kernhölzer. Zwei Sorten füttern den Ritustisch am Wayshrine, den Schreinpfad entlang.",
-                                        "§cBark Blight§f ist ein Insel-Ereignis — Käfer zwicken dich. Zerquetsch sie für Coins und Ansehen.")
+                                        "Ab und zu hat die Insel ein Ereignis: ein §6Golden Sap§f-Bezirk, ein §fWindfall§f für alle, ein §dBlossom Storm§f. Die Leiste oben sagt, welches.")
                 ),
                 null, null,
                 "Off you go. The trees won't fell themselves.")

@@ -16,9 +16,9 @@ island-pads:
   pads:
     origin_to_forage:
       target:
-        x: 559.5
+        x: 557.5
         y: 90.0
-        z: -208.0
+        z: -217.0
     forage_to_origin:
       min:
         x: 556

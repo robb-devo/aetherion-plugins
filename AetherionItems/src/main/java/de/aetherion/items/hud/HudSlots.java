@@ -29,8 +29,11 @@ import java.util.List;
  */
 final class HudSlots {
 
-    /** At most this many cards. */
-    static final int MAX_CARDS = 3;
+    /**
+     * At most this many cards: the mission and one more (Robb 2026-12-19: "man hat nur 1 quest. punkt. und max 1
+     * hint. fertig." Before, an isle lesson, an errand and a hint stood under the mission as three cards).
+     */
+    static final int MAX_CARDS = 2;
     /**
      * Cards end above this row (px below the radar block's top). It was 140 for the scoreboard sidebar; that one is
      * hidden by default now (TAB), and with a two-line mission nothing under it ever fitted: Otto's orders were
@@ -357,6 +360,9 @@ final class HudSlots {
         for (HudTop.Card card : cards) {
             if (card == mission) {
                 continue;
+            }
+            if (mission != null && card.tier() == HudTop.Tier.PROGRESS) {
+                continue;                                   // one quest: a second task never gets a card of its own
             }
             if (drawn >= MAX_CARDS) {
                 break;

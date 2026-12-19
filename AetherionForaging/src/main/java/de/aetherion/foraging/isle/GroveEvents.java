@@ -41,7 +41,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Isle-wide events on a timer while foragers are on Foraging Eldervale. All four telegraph first,
+ * Isle-wide events on a timer while foragers are on Foraging Eldervale. All three telegraph first,
  * share one boss bar, and end with a personal tally.
  * <ul>
  *   <li><b>Golden Sap</b> (the isle's hotspot, {@code hotspots.enabled}) — one district runs rich:
@@ -50,8 +50,7 @@ import java.util.concurrent.ThreadLocalRandom;
  *   times for its wood (outside any cap). The crew works towards one shared tally; make it and
  *   everyone who helped gets paid and a Tailwind (Haste, Crown Finds ×2 for a minute).</li>
  *   <li><b>Blossom Storm</b> — petals on the wind: Crown Finds ×3 and better grades, isle-wide.</li>
- *   <li><b>Bark Blight</b> — bark beetles swarm the trunks near foragers. Squash them; clear the
- *   blight together for pay, Standing and a Tailwind.</li>
+ * (Bark Blight, the beetle swarm, is gone: Robb 2026-12-19, "raus damit ... sowas will ich nie wieder sehen".)
  * </ul>
  */
 public final class GroveEvents implements Listener {
@@ -59,8 +58,7 @@ public final class GroveEvents implements Listener {
     public enum Kind {
         GOLDEN_SAP("§6✦ Golden Sap", 150, BossBar.Color.YELLOW),
         WINDFALL("§f≋ Windfall", 120, BossBar.Color.WHITE),
-        BLOSSOM_STORM("§d❀ Blossom Storm", 120, BossBar.Color.PURPLE),
-        BARK_BLIGHT("§c✸ Bark Blight", 150, BossBar.Color.RED);
+        BLOSSOM_STORM("§d❀ Blossom Storm", 120, BossBar.Color.PURPLE);
 
         public final String title;
         public final int seconds;
@@ -194,13 +192,6 @@ public final class GroveEvents implements Listener {
                     }
                 }
             }
-            case BARK_BLIGHT -> {
-                // One beetle spawn pulse for the isle — not once per player (was N× every 6s).
-                if (tick % 10 == 0 && !onIsle.isEmpty()) {
-                    Player target = onIsle.get(ThreadLocalRandom.current().nextInt(onIsle.size()));
-                    isle.critters().spawnBeetle(target);
-                }
-            }
             default -> {
             }
         }
@@ -216,18 +207,14 @@ public final class GroveEvents implements Listener {
             case GOLDEN_SAP -> active.title + " §8· " + (hotspot == null ? "" : hotspot.colored()) + " §7· wood ×1.5 · heartwood ×2 §8· §f" + clock;
             case WINDFALL -> active.title + " §8· §7crew §f" + tally + "§8/§f" + goal + " §8· §f" + clock;
             case BLOSSOM_STORM -> active.title + " §8· §7Crown Finds ×3 §8· §f" + clock;
-            case BARK_BLIGHT -> active.title + " §8· §7beetles §f" + tally + "§8/§f" + goal + " §8· §f" + clock;
         };
     }
 
     private Kind pick(List<Player> onIsle) {
-        List<Kind> pool = new ArrayList<>(List.of(Kind.WINDFALL, Kind.BLOSSOM_STORM, Kind.BARK_BLIGHT));
+        List<Kind> pool = new ArrayList<>(List.of(Kind.WINDFALL, Kind.BLOSSOM_STORM));
         if (isle.plugin().getConfig().getBoolean("hotspots.enabled", true)) {
             pool.add(Kind.GOLDEN_SAP);
             pool.add(Kind.GOLDEN_SAP);
-        }
-        if (!isle.config().yaml().getBoolean("critters.enabled", true)) {
-            pool.remove(Kind.BARK_BLIGHT);
         }
         return pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
     }
@@ -276,7 +263,6 @@ public final class GroveEvents implements Listener {
         contributed.clear();
         goal = switch (active) {
             case WINDFALL -> Math.max(12, 10 * onIsle.size());
-            case BARK_BLIGHT -> Math.max(10, 8 * onIsle.size());
             default -> 0;
         };
         for (Player player : onIsle) {
@@ -284,7 +270,6 @@ public final class GroveEvents implements Listener {
                 case GOLDEN_SAP -> "§7" + (hotspot == null ? "" : hotspot.display()) + " runs rich";
                 case WINDFALL -> "§7Strike the fallen limbs · crew goal §f" + goal;
                 case BLOSSOM_STORM -> "§7Crown Finds ×3 across the isle";
-                case BARK_BLIGHT -> "§7Squash the beetles · crew goal §f" + goal;
             }, 40);
             player.playSound(player.getLocation(), Sound.BLOCK_BELL_USE, SoundCategory.AMBIENT, 0.8f, 0.9f);
         }
@@ -297,7 +282,7 @@ public final class GroveEvents implements Listener {
         warming = null;
         clearLogs();
         if (was != null && !silent) {
-            boolean crew = was == Kind.WINDFALL || was == Kind.BARK_BLIGHT;
+            boolean crew = was == Kind.WINDFALL;
             boolean made = crew && tally >= goal;
             for (Player player : isle.playersOnIsle()) {
                 int mine = contributed.getOrDefault(player.getUniqueId(), 0);
@@ -356,14 +341,6 @@ public final class GroveEvents implements Listener {
             if (want.contains(player.getUniqueId()) && viewers.add(player.getUniqueId())) {
                 HudTop.show(player, bar, HudTop.Tier.EVENT);
             }
-        }
-    }
-
-    /** Beetle squashed during Bark Blight. */
-    void countBeetle(Player player) {
-        if (active == Kind.BARK_BLIGHT) {
-            tally++;
-            contributed.merge(player.getUniqueId(), 1, Integer::sum);
         }
     }
 

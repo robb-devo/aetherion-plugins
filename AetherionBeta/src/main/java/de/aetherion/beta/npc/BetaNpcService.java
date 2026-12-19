@@ -66,23 +66,25 @@ public final class BetaNpcService {
     }
 
     /**
-     * Round walk2 (Robb 2026-12-19: the courier "stands badly", put him in the corner): once, the stored anchor on
-     * the main island moves to the corner of the capital's plaza. {@code npc.home-rev} keeps it to one time, so a
-     * later /beta placement by an admin stays.
+     * Robb 2026-12-19: the courier stands in the corner in front of Miss Ledger's house (Robb's own spot,
+     * 7.7 / 79 / -154.6; round walk2 had put him in the plaza's NW corner at 15.5 / -175.5, the wrong corner).
+     * {@code npc.home-rev} keeps each move to one time, so a later /beta placement by an admin stays.
      */
+    private static final int HOME_REV = 2;
+
     private void moveHome() {
         FileConfiguration config = plugin.getConfig();
-        if (config.getInt("npc.home-rev", 0) >= 1) {
+        if (config.getInt("npc.home-rev", 0) >= HOME_REV) {
             return;
         }
         if (config.getBoolean("npc.enabled", false) && "world".equals(config.getString("npc.world"))
                 && Math.hypot(config.getDouble("npc.x") - 15.5, config.getDouble("npc.z") + 175.5) < 150) {   // only the capital's courier
-            config.set("npc.x", 15.5);
-            config.set("npc.y", 78.0);
-            config.set("npc.z", -175.5);
-            config.set("npc.yaw", -45.0);
+            config.set("npc.x", 7.7);
+            config.set("npc.y", 79.0);
+            config.set("npc.z", -154.6);
+            config.set("npc.yaw", -160.0);                 // towards the plaza
             config.set("npc.pitch", 0.0);
-            config.set("npc.home-rev", 1);
+            config.set("npc.home-rev", HOME_REV);
             plugin.saveConfig();
         }
     }

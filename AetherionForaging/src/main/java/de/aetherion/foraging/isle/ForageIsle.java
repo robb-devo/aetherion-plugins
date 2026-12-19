@@ -30,7 +30,7 @@ import java.util.UUID;
  *        ─ Grove Mastery (per wood, I–VII, permanent)      ─ Crown Finds (catch it as it falls)
  *        ─ District extras (weather-tilted)                ─ Widowmaker → Deadfall
  *        ─ Lumber Board orders · Warden Standing           ─ records (largest fell per forest)
- *        ─ Isle events (Golden Sap · Windfall · Blossom Storm · Bark Blight) · critters
+ *        ─ Isle events (Golden Sap · Windfall · Blossom Storm) · critters
  *   payout ─ ForagingListener asks back: gold ring · aim time · miss cooldown · wood cap ·
  *            heartwood chance · Codex filing
  *   around ─ gates · the Ember Lift · updrafts · compass · the Grove cast · bench · ledger · journal

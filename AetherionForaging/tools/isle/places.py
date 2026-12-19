@@ -520,11 +520,11 @@ def hub_config(I, rows):
     home = I.mark("leap_return")["target"]
     spawns = {"forage_isle": {"description": "The Old Heart's isle. Miss Canopy waits by the landing.",
                               "location": loc(lx, ly, lz, yaw)}}
-    pads = {"origin_to_forage": {"target": xyz(*P.LANDING)},
+    pads = {"origin_to_forage": {"target": xyz(*P.PAD_LANDING)},
             "forage_to_origin": {"min": {"x": pad[0], "y": pad[1], "z": pad[2]},
                                  "max": {"x": pad[3], "y": pad[4], "z": pad[5]}, "target": xyz(*home)}}
     rows.append(("camp", "forage_isle", "%g %g %g" % (lx, ly, lz), "yaw %g" % yaw, "the landing, looking at Miss Canopy"))
-    rows.append(("pad", "origin_to_forage", "target %g %g %g" % P.LANDING, "unchanged", "the landing"))
+    rows.append(("pad", "origin_to_forage", "target %g %g %g" % P.PAD_LANDING, "on the return pad", "the landing"))
     rows.append(("pad", "forage_to_origin", "%d %d %d .. %d %d %d" % tuple(pad), "slime",
                  "to %g %g %g (Forager's Leap)" % tuple(home)))
     head = ["AetherionHub config.yml on mmo-r: what the new Foraging Isle changes. A deep patch: only the keys named",

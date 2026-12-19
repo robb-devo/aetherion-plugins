@@ -45,7 +45,6 @@ import java.util.concurrent.ThreadLocalRandom;
  *       <i>Frostlit</i> — the gold spot stays lit longer for a minute.</li>
  *   <li><b>Glowcap Wisp</b> (Gloamwood Hollow, in fog or at night): drifts off through the trunks. Follow
  *       it — where it fades, it leaves a Gloamcap behind.</li>
- *   <li><b>Bark Beetle</b> (Bark Blight): crawls at your ankles and nips. Two hits.</li>
  * </ul>
  */
 public final class GroveCritters implements Listener {
@@ -53,8 +52,7 @@ public final class GroveCritters implements Listener {
     public enum Kind {
         SQUIRREL("§6Canopy Squirrel", Material.BROWN_WOOL, 1, 180),
         FROST_MOTH("§bFrost Moth", Material.WHITE_DYE, 1, 400),
-        WISP("§3Glowcap Wisp", Material.GLOW_BERRIES, 1, 500),
-        BEETLE("§cBark Beetle", Material.COCOA_BEANS, 2, 400);
+        WISP("§3Glowcap Wisp", Material.GLOW_BERRIES, 1, 500);
 
         public final String display;
         final Material look;
@@ -176,16 +174,6 @@ public final class GroveCritters implements Listener {
         }
     }
 
-    void spawnBeetle(Player player) {
-        if (!enabled() || all.size() >= cap() + 8 || ownedBy(player.getUniqueId()) >= 3) {
-            return;
-        }
-        Location at = GroveEvents.groundNear(player.getLocation(), 3, 7);
-        if (at != null) {
-            spawn(Kind.BEETLE, at, player);
-        }
-    }
-
     /** DEV / events: spawn one critter owned by {@code owner}. */
     public boolean spawn(Kind kind, Location at, Player owner) {
         return spawnCritter(kind, at, owner) != null;
@@ -207,17 +195,15 @@ public final class GroveCritters implements Listener {
             case SQUIRREL -> 0.45f;
             case FROST_MOTH -> 0.5f;
             case WISP -> 0.55f;
-            case BEETLE -> 0.4f;
         };
         Color glow = switch (kind) {
             case SQUIRREL -> null;
             case FROST_MOTH -> Color.fromRGB(200, 240, 255);
             case WISP -> Color.fromRGB(90, 255, 220);
-            case BEETLE -> Color.fromRGB(255, 80, 40);
         };
         c.body = world.spawn(c.at, ItemDisplay.class, d -> {
             d.setItemStack(look);
-            d.setBillboard(kind == Kind.SQUIRREL || kind == Kind.BEETLE ? Display.Billboard.FIXED : Display.Billboard.CENTER);
+            d.setBillboard(kind == Kind.SQUIRREL ? Display.Billboard.FIXED : Display.Billboard.CENTER);
             if (glow != null) {
                 d.setGlowing(true);
                 d.setGlowColorOverride(glow);
@@ -245,7 +231,6 @@ public final class GroveCritters implements Listener {
             case SQUIRREL -> world.playSound(c.at, Sound.ENTITY_FOX_AMBIENT, SoundCategory.NEUTRAL, 0.7f, 1.8f);
             case FROST_MOTH -> world.playSound(c.at, Sound.BLOCK_POWDER_SNOW_STEP, SoundCategory.NEUTRAL, 0.6f, 1.6f);
             case WISP -> world.playSound(c.at, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.NEUTRAL, 0.6f, 1.9f);
-            case BEETLE -> world.playSound(c.at, Sound.ENTITY_SILVERFISH_AMBIENT, SoundCategory.HOSTILE, 0.7f, 1.4f);
         }
         return c;
     }
@@ -307,18 +292,6 @@ public final class GroveCritters implements Listener {
                 c.heading.rotateAroundY(Math.sin(c.phase * 0.3) * 0.08);
                 want = c.heading.clone();
                 speed = dist > 9 ? 0.0d : 0.14d;
-            }
-            case BEETLE -> {
-                want = dist < 0.01 ? new Vector() : toOwner.clone().normalize();
-                speed = dist > 1.2 ? 0.16d : 0.0d;
-                if (dist <= 1.4 && c.age >= c.nextBite) {
-                    c.nextBite = c.age + 30;
-                    double allowed = Math.max(0.0d, owner.getHealth() - 2.0d);
-                    if (allowed > 0) {
-                        owner.damage(Math.min(1.0d, allowed));
-                    }
-                    owner.playSound(owner.getLocation(), Sound.ENTITY_SILVERFISH_HURT, SoundCategory.HOSTILE, 0.8f, 1.3f);
-                }
             }
             default -> {
                 want = new Vector();
@@ -442,11 +415,6 @@ public final class GroveCritters implements Listener {
                 ForageItems.FindData data = ForageItems.roll(Find.GLOAMCAP, CrownFinds.rollGrade(1.5d));
                 isle.finds().drop(player, data, at.clone().add(0, 0.6, 0), at);
                 ForageText.bar(player, "§3The wisp flickers out §7and something falls where it was.");
-            }
-            case BEETLE -> {
-                world.playSound(at, Sound.ENTITY_SILVERFISH_DEATH, SoundCategory.HOSTILE, 0.8f, 1.4f);
-                ForageBridge.coins(player, 15L);
-                isle.events().countBeetle(player);
             }
         }
     }

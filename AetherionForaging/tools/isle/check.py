@@ -171,7 +171,7 @@ def _measure(d, a, b):
 
 
 def check_pads(d, rep):
-    flights = [("Forager's Leap -> landing", (P.LEAP_TOP[0], P.LEAP_TOP[1], P.LEAP_TOP[2]), P.LANDING)]
+    flights = [("Forager's Leap -> landing", (P.LEAP_TOP[0], P.LEAP_TOP[1], P.LEAP_TOP[2]), P.PAD_LANDING)]
     pad = d.isle["marks"].get("leap_return")
     if pad:
         a, y, c, b, _, e = pad["pad"]
