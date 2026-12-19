@@ -62,6 +62,29 @@ public final class BetaNpcService {
         this.plugin = plugin;
         this.store = store;
         this.book = book;
+        moveHome();
+    }
+
+    /**
+     * Round walk2 (Robb 2026-12-19: the courier "stands badly", put him in the corner): once, the stored anchor on
+     * the main island moves to the corner of the capital's plaza. {@code npc.home-rev} keeps it to one time, so a
+     * later /beta placement by an admin stays.
+     */
+    private void moveHome() {
+        FileConfiguration config = plugin.getConfig();
+        if (config.getInt("npc.home-rev", 0) >= 1) {
+            return;
+        }
+        if (config.getBoolean("npc.enabled", false) && "world".equals(config.getString("npc.world"))
+                && Math.hypot(config.getDouble("npc.x") - 15.5, config.getDouble("npc.z") + 175.5) < 150) {   // only the capital's courier
+            config.set("npc.x", 15.5);
+            config.set("npc.y", 78.0);
+            config.set("npc.z", -175.5);
+            config.set("npc.yaw", -45.0);
+            config.set("npc.pitch", 0.0);
+            config.set("npc.home-rev", 1);
+            plugin.saveConfig();
+        }
     }
 
     public boolean hasAnchor() {
