@@ -1,0 +1,112 @@
+{
+ "variants": {
+  "facing=east,half=lower,hinge=left,open=false": {
+   "model": "aetherion:block/door/harbour_left"
+  },
+  "facing=east,half=upper,hinge=left,open=false": {
+   "model": "aetherion:block/door/empty"
+  },
+  "facing=east,half=lower,hinge=left,open=true": {
+   "model": "aetherion:block/door/harbour_left_open"
+  },
+  "facing=east,half=upper,hinge=left,open=true": {
+   "model": "aetherion:block/door/empty"
+  },
+  "facing=east,half=lower,hinge=right,open=false": {
+   "model": "aetherion:block/door/harbour_right"
+  },
+  "facing=east,half=upper,hinge=right,open=false": {
+   "model": "aetherion:block/door/empty"
+  },
+  "facing=east,half=lower,hinge=right,open=true": {
+   "model": "aetherion:block/door/harbour_right_open"
+  },
+  "facing=east,half=upper,hinge=right,open=true": {
+   "model": "aetherion:block/door/empty"
+  },
+  "facing=south,half=lower,hinge=left,open=false": {
+   "model": "aetherion:block/door/harbour_left",
+   "y": 90
+  },
+  "facing=south,half=upper,hinge=left,open=false": {
+   "model": "aetherion:block/door/empty"
+  },
+  "facing=south,half=lower,hinge=left,open=true": {
+   "model": "aetherion:block/door/harbour_left_open",
+   "y": 90
+  },
+  "facing=south,half=upper,hinge=left,open=true": {
+   "model": "aetherion:block/door/empty"
+  },
+  "facing=south,half=lower,hinge=right,open=false": {
+   "model": "aetherion:block/door/harbour_right",
+   "y": 90
+  },
+  "facing=south,half=upper,hinge=right,open=false": {
+   "model": "aetherion:block/door/empty"
+  },
+  "facing=south,half=lower,hinge=right,open=true": {
+   "model": "aetherion:block/door/harbour_right_open",
+   "y": 90
+  },
+  "facing=south,half=upper,hinge=right,open=true": {
+   "model": "aetherion:block/door/empty"
+  },
+  "facing=west,half=lower,hinge=left,open=false": {
+   "model": "aetherion:block/door/harbour_left",
+   "y": 180
+  },
+  "facing=west,half=upper,hinge=left,open=false": {
+   "model": "aetherion:block/door/empty"
+  },
+  "facing=west,half=lower,hinge=left,open=true": {
+   "model": "aetherion:block/door/harbour_left_open",
+   "y": 180
+  },
+  "facing=west,half=upper,hinge=left,open=true": {
+   "model": "aetherion:block/door/empty"
+  },
+  "facing=west,half=lower,hinge=right,open=false": {
+   "model": "aetherion:block/door/harbour_right",
+   "y": 180
+  },
+  "facing=west,half=upper,hinge=right,open=false": {
+   "model": "aetherion:block/door/empty"
+  },
+  "facing=west,half=lower,hinge=right,open=true": {
+   "model": "aetherion:block/door/harbour_right_open",
+   "y": 180
+  },
+  "facing=west,half=upper,hinge=right,open=true": {
+   "model": "aetherion:block/door/empty"
+  },
+  "facing=north,half=lower,hinge=left,open=false": {
+   "model": "aetherion:block/door/harbour_left",
+   "y": 270
+  },
+  "facing=north,half=upper,hinge=left,open=false": {
+   "model": "aetherion:block/door/empty"
+  },
+  "facing=north,half=lower,hinge=left,open=true": {
+   "model": "aetherion:block/door/harbour_left_open",
+   "y": 270
+  },
+  "facing=north,half=upper,hinge=left,open=true": {
+   "model": "aetherion:block/door/empty"
+  },
+  "facing=north,half=lower,hinge=right,open=false": {
+   "model": "aetherion:block/door/harbour_right",
+   "y": 270
+  },
+  "facing=north,half=upper,hinge=right,open=false": {
+   "model": "aetherion:block/door/empty"
+  },
+  "facing=north,half=lower,hinge=right,open=true": {
+   "model": "aetherion:block/door/harbour_right_open",
+   "y": 270
+  },
+  "facing=north,half=upper,hinge=right,open=true": {
+   "model": "aetherion:block/door/empty"
+  }
+ }
+}

@@ -138,6 +138,15 @@ COPY = (
     # WorldDecor shows from a world's decor.json (Morningbell first); their codes on minecraft:turtle_scute.
     'assets/aetherion/models/item/world',
     'assets/aetherion/textures/item/world',
+    # Our doors (door_props.py, 2026-12-19): oak, spruce, dark oak and warped doors wear the cottage, townhouse, keep
+    # and harbour designs (blockstates and block models); the leaves Core's DoorSwing glides are item models whose
+    # codes on minecraft:turtle_scute come from gui_icons.json.
+    'assets/minecraft/blockstates/oak_door.json',
+    'assets/minecraft/blockstates/spruce_door.json',
+    'assets/minecraft/blockstates/dark_oak_door.json',
+    'assets/minecraft/blockstates/warped_door.json',
+    'assets/aetherion/models/block/door',
+    'assets/aetherion/models/item/door',
     # Lullveins items with their own look (gen_lull_items.py): the Lull Drill, a flat handheld sprite; its code on
     # minecraft:netherite_pickaxe comes from gui_icons.json.
     'assets/aetherion/models/item/lull',
