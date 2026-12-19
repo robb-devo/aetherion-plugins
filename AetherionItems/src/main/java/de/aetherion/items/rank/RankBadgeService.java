@@ -45,7 +45,8 @@ public final class RankBadgeService implements Listener {
             new Rank("aetherion", 88, "&8[&5♛&8] &f", "§5§lAetherion"),
             new Rank("mvpplusplus", 90, "&6[MVP&c++&6] &f", "§6MVP§c++"),
             // Ultra extras — high TAB, never parked on the XP row.
-            // Beta 93 (rainbow) · Citrus 94 (citrus dye) · Monkey 95 (content + celestial) · Admin 100.
+            // Builder 92 (cosmetic, no build rights) · Beta 93 (rainbow) · Citrus 94 (citrus dye) · Monkey 95 (content + celestial) · Admin 100.
+            new Rank("builder", 92, "&2[&aBuilder&2] &f", "§a§lBuilder"),
             new Rank("beta", 93, RainbowDye.prefixStatic(), "§d§lBeta Tester"),
             new Rank("citrus", 94, CitrusDye.prefixStatic(), "§e§lCitrus"),
             new Rank("monkey", 95, CelestialDye.monkeyPrefixStatic(), "§b§lMonkey"),
@@ -69,7 +70,7 @@ public final class RankBadgeService implements Listener {
      * <p>
      * Ultras stay until removed — XP progression sync never overwrites them.
      */
-    private static final Set<String> EXTRA = Set.of("admin", "coowner", "monkey", "citrus", "beta", "mvpplusplus");
+    private static final Set<String> EXTRA = Set.of("admin", "coowner", "monkey", "citrus", "beta", "builder", "mvpplusplus");
 
     private static final String DEFAULT_GROUP = "mvpplusplus";
     private static final String DEFAULT_PREFIX = "&6[MVP&c++&6] ";
@@ -308,6 +309,7 @@ public final class RankBadgeService implements Listener {
     /** Text fallback when pack badges are off (ranks.badges: false). */
     private static final String OWNER_TEXT = "§4[§6§lOwner§4] ";
     private static final String COOWNER_TEXT = "§x§f§f§3§f§b§f[§x§f§f§8§b§d§c§lCo-Owner§x§f§f§3§f§b§f] ";
+    private static final String BUILDER_TEXT = "§2[§a§lBuilder§2] ";
 
     /**
      * Chat / compact TAB / nametag dye.
@@ -324,6 +326,7 @@ public final class RankBadgeService implements Listener {
             case "monkey" -> CelestialDye.monkeyBadge();
             case "citrus" -> CitrusDye.badge();
             case "beta" -> RainbowDye.badge();
+            case "builder" -> BUILDER_TEXT;
             default -> "";
         };
     }
@@ -340,6 +343,7 @@ public final class RankBadgeService implements Listener {
             case "monkey" -> CelestialDye.monkeyPrefixStatic();
             case "citrus" -> CitrusDye.prefixStatic();
             case "beta" -> RainbowDye.prefixStatic();
+            case "builder" -> BUILDER_TEXT;
             default -> "";
         };
     }

@@ -9,7 +9,7 @@ live ``minecraft:default`` font, because rank prefixes are legacy strings (LuckP
 cannot pick a font. Codepoints (mirrored in RankGlyphs.java):
 
   U+EA00         space, advance -1 (joins the pieces of a level badge)
-  U+EA10..EA15   owner, coowner, mvpplusplus, monkey, citrus, beta
+  U+EA10..EA16   owner, coowner, mvpplusplus, monkey, citrus, beta, builder
   U+EA20 + 16 * tier + k   level badge of title tier 0..13 (AetherionLevel.titleTier):
                  k = 0 left cap with the tier's emblem, 1 right cap, 2..11 the digits 0..9
 
@@ -41,7 +41,7 @@ S = 2                    # texels per GUI pixel
 H = 18                   # texture height (9 GUI px)
 ASCENT = 8
 NEG = 0xEA00
-COSMETIC = ['owner', 'coowner', 'mvpplusplus', 'monkey', 'citrus', 'beta']
+COSMETIC = ['owner', 'coowner', 'mvpplusplus', 'monkey', 'citrus', 'beta', 'builder']
 COSMETIC_BASE = 0xEA10
 LEVEL_BASE = 0xEA20
 
@@ -86,6 +86,7 @@ EMBLEMS = {
     'gem': [".###.", "#####", ".###.", "..#..", "....."],
     'flame': ["..#..", ".##..", ".###.", "#####", ".###."],
     'heart': [".#.#.", "#####", "#####", ".###.", "..#.."],
+    'hammer': ["..##.", ".####", "..##.", ".#...", "#...."],
 }
 
 
@@ -189,6 +190,9 @@ def cosmetic(kind):
     elif kind == 'citrus':
         r, label, icon, ink = CITRUS, 'CITRUS', None, CITRUS[0]
         icon_c = None
+    elif kind == 'builder':
+        r, label, icon, ink = EMERALD, 'BUILDER', 'hammer', (255, 255, 255)
+        icon_c = EMERALD[5]
     else:
         r, label, icon, ink = VIOLET, 'BETA', None, (255, 255, 255)
         icon_c = None

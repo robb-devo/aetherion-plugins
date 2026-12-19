@@ -70,6 +70,7 @@ final class DevAdminPages {
         inventory.setItem(29, special(extra, "coowner", "§x§f§f§3§f§b§f§lCo-Owner", "§7Shuminite only."));
         inventory.setItem(30, homie(ranks, extra, "monkey", "§b§lMonkey", "§7Celestial dye, then the level tag.",
                 "§7Content Kit: flight, NPC studio, resources,", "§7props, own shards. Not full admin."));
+        inventory.setItem(31, special(extra, "builder", "§a§lBuilder", "§7Cosmetic only: no build rights."));
         inventory.setItem(32, homie(ranks, extra, "citrus", "§e§lCitrus", "§7Citrus dye, then the level tag."));
         inventory.setItem(33, homie(ranks, extra, "beta", "§d§lBeta", "§7Rainbow dye, then the level tag."));
         inventory.setItem(34, special(extra, "mvpplusplus", "§6MVP§c++", "§7Gold and red, then the level tag."));
@@ -146,6 +147,7 @@ final class DevAdminPages {
             case "monkey" -> Material.LIGHT_BLUE_DYE;
             case "citrus" -> Material.LIME_DYE;
             case "beta" -> Material.MAGENTA_DYE;
+            case "builder" -> Material.BRICKS;
             default -> Material.GRAY_DYE;
         };
     }
@@ -276,6 +278,10 @@ final class DevAdminPages {
     // ------------------------------------------------------------------ clicks
 
     boolean handle(Player player, String action, ClickType click) {
+        if ((action.startsWith("rank-") || action.equals("rank-sync")) && !DevMenu.ownsRanks(player)) {
+            DevSay.tell(player, "§cRanks are Robb's to give.");
+            return true;
+        }
         if (action.startsWith("rank-player:")) {
             menu.open(player, Page.RANKS, uuid(action.substring("rank-player:".length())));
             return true;

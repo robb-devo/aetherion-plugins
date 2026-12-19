@@ -93,8 +93,8 @@ final class LuckPermsSilent {
             api.getGroupManager().saveGroup(group);
         });
         // Cosmetic-only ultras. No tools. Do not negate aetherion.dev — an admin
-        // who also wears Citrus or Beta must keep the full DEV tree.
-        for (String cosmetic : List.of("citrus", "beta")) {
+        // who also wears Citrus, Beta or Builder must keep the full DEV tree.
+        for (String cosmetic : List.of("citrus", "beta", "builder")) {
             api.getGroupManager().createAndLoadGroup(cosmetic).thenAccept(group -> {
                 if (group == null) {
                     return;

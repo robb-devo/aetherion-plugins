@@ -62,6 +62,15 @@
   },
   {
    "type": "bitmap",
+   "file": "aetherion:font/badges/rank_builder.png",
+   "ascent": 8,
+   "height": 9,
+   "chars": [
+    "\uea16"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "aetherion:font/badges/level_00_00.png",
    "ascent": 8,
    "height": 9,
