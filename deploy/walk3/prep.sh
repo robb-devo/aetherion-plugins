@@ -1,14 +1,14 @@
 #!/bin/bash
-# prep.sh [--go]: the ONE call after the upload (round walk2). The PC copies this folder (with jars/, jars.sha256,
-# served.zip, pack.path, live.sha1 and the island's delta stage as stage.tar.gz) to staging/walk2.up-<time>; this
-# moves it to staging/walk2, checks it, unpacks the stage (its sha256 must be the one in stage.sha256), looks for a
+# prep.sh [--go]: the ONE call after the upload (round walk3). The PC copies this folder (with jars/, jars.sha256,
+# served.zip, pack.path, live.sha1 and the island's delta stage as stage.tar.gz) to staging/walk3.up-<time>; this
+# moves it to staging/walk3, checks it, unpacks the stage (its sha256 must be the one in stage.sha256), looks for a
 # pending wipe and runs the dry run (stage.sh -> go.sh --dry: the jars against jars.sha256 and this round's marks,
 # every server's live jars against the recent rounds' and the new ones, the graft's own dry run on mmo-r's world, who
 # would wake up in a block, the served pack). Without --go nothing on a server changes; with --go
 # and a clean dry run stage.sh starts go.sh and follows it. Hashes come only from files (never typed).
 set -u
 UP=$(cd "$(dirname "$0")" && pwd)
-DEST=$(dirname "$UP")/walk2
+DEST=$(dirname "$UP")/walk3
 sed -i 's/\r//' "$UP"/*.sh "$UP"/*.py "$UP"/*.txt "$UP"/*.json "$UP/SHA256SUMS" "$UP/stage.sha256" "$UP/stage.expect"
 if [ -e "$DEST" ]; then
   [ -e "$DEST/go.log" ] && { echo "PREP: $DEST has a go.log (the round ran before?) - stop"; exit 1; }
@@ -21,7 +21,7 @@ sha256sum -c --quiet SHA256SUMS || { echo "PREP: bundle files damaged (SHA256SUM
 [ -f stage.tar.gz ] || { echo "PREP: stage.tar.gz is missing (the island's stage from the PC)"; exit 1; }
 sha256sum -c --quiet stage.sha256 || { echo "PREP: stage.tar.gz is not the round's stage (stage.sha256)"; exit 1; }
 rm -rf stage
-# the stage's files lie under stage/ in the tarball (round walk2's does), or at its top: both go to stage/
+# the stage's files lie under stage/ in the tarball (round walk3's does), or at its top: both go to stage/
 if tar tzf stage.tar.gz | grep -q '^stage/'; then
   tar xzf stage.tar.gz --no-same-owner || { echo "PREP: stage.tar.gz could not be unpacked"; exit 1; }
 else

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Round walk2 goes live (2026-12-18, Robb's typed "ja" and go, PR 492 on top of PR 491 / 489 / 488):
+# Round walk3 goes live (2026-12-18, Robb's typed "ja" and go, PR 492 on top of PR 491 / 489 / 488):
 #   island: mmo-r's main world takes the island's 10 changed chunks (a delta stage onto the live island of round
 #           islewalk, graft.py: their blocks, entities and points of interest; every other chunk, the other isles and
 #           the Foraging Isle stay byte for byte) with decor.json (1874 props, 215 seats: the harbour's goods in
@@ -11,7 +11,7 @@
 #           spread out (quests-life.json)). Each server gets exactly those it already loads. Before anything is
 #           touched: every live jar must still be one that a recent round deployed (PREVS) and, held against its new
 #           one, may miss only renumbered inner classes (expected_missing.txt).
-#   pack:   the served pack: zfight pass (no flicker), secret_beacon lamp (9638). Goes first.
+#   pack:   the served pack: unchanged since walk2 (served.zip is rebuilt from the live one; swapped only if it differs).
 # One clickable chat line on every server first, then each backend restarts at once, players or not (Robb 2026-12-11):
 # mmo-r first, the hub last; the proxy keeps running. A backend that does not come up right gets its old jars (on
 # mmo-r also the old island chunks, decor, scenes, island.json and player files) back on its own and the backends

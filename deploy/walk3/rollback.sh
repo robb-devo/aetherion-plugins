@@ -1,5 +1,5 @@
 #!/bin/bash
-# Undo round walk2 by hand (go.sh undoes a backend that does not come up right on its own). Only on Robb's word.
+# Undo round walk3 by hand (go.sh undoes a backend that does not come up right on its own). Only on Robb's word.
 #   bash rollback.sh --server <alias>   that backend's old jars (as before the round), all together, one restart; on
 #                                       mmo-r also the island's chunks before the round: whoever would wake up in one
 #                                       of their blocks goes to the spawn first (nobody's player file is put back),
