@@ -78,7 +78,7 @@ final class JournalDe {
             {"Bubbles and reply chips, or classic chat.", "Sprechblasen mit Antwort-Knöpfen oder klassischer Chat."},
             {"The magenta arrows on the way to your hint: on or off.", "Die magenta Pfeile auf dem Weg zu deinem Hinweis: an oder aus."},
             {"Send a bug report to the team.", "Einen Fehler ans Team melden."},
-            {"The beta checklist.", "Die Beta-Checkliste."},
+            {"Your beta steps, rewards and feedback.", "Deine Beta-Schritte, Belohnungen und Feedback."},
             {"Next steps, and where to find a recipe.", "Nächste Schritte und wo du ein Rezept findest."},
             {"The pet encyclopedia.", "Das Pet-Lexikon."},
             {"Your recent conversations, as a book.", "Deine letzten Gespräche, als Buch."},

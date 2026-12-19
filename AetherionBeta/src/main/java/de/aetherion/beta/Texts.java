@@ -17,34 +17,29 @@ public final class Texts {
 
     /* ------------------------------------------------------------------ courier */
 
-    /** Legacy chat fallback (bubble off). Keep short. */
-    public static String npcGreeting(BetaLang lang, String name) {
-        return t(lang,
-                "§d✦ Patch Courier §8» §fHey §e" + name + "§f — thanks for playing the beta. Here's your §dBeta Journal§f.",
-                "§d✦ Patch-Kurier §8» §fHey §e" + name + "§f — danke, dass du die Beta zockst. Hier ist dein §dBeta-Journal§f.");
+    /** Chat line when the talk bubbles are off. Keep short. */
+    public static String npcSays(BetaLang lang, String line) {
+        return t(lang, "§d✦ Patch Courier §8» §f", "§d✦ Patch-Kurier §8» §f") + line;
     }
 
-    public static String npcFarewell(BetaLang lang) {
+    /**
+     * What the courier says on a click, one short line (Robb 2026-12-19: he always talks, hands the book out again
+     * and says that /beta works too). {@code first}: the player meets him for the first time.
+     */
+    public static String courierLine(BetaLang lang, String name, boolean first, boolean hadBook) {
+        if (first) {
+            return t(lang,
+                    "Hey " + name + "! Thanks for testing. Here's your Beta Journal. /beta opens it too.",
+                    "Hey " + name + "! Danke fürs Testen. Hier ist dein Beta-Journal. /beta öffnet es auch.");
+        }
+        if (hadBook) {
+            return t(lang,
+                    "Your journal is in your bag. /beta opens it anywhere.",
+                    "Dein Journal ist in deiner Tasche. /beta öffnet es überall.");
+        }
         return t(lang,
-                "§7Lost it? §f/checklist",
-                "§7Verloren? §f/checklist");
-    }
-
-    /** TalkUx bubble lines — no chat prefix, short. */
-    public static String bubbleThanks(BetaLang lang, String name) {
-        return t(lang,
-                "Hey " + name + " — thanks for jumping into the beta.",
-                "Hey " + name + " — danke, dass du die Beta zockst.");
-    }
-
-    public static String bubbleBook(BetaLang lang) {
-        return t(lang,
-                "Here's your Beta Journal. It ticks itself off while you play — right-click it or /checklist.",
-                "Hier ist dein Beta-Journal. Es hakt sich beim Spielen selbst ab — Rechtsklick oder /checklist.");
-    }
-
-    public static String bubbleChip(BetaLang lang) {
-        return t(lang, "Got it.", "Alles klar.");
+                "Lost it? Here's a fresh copy. /beta opens it anywhere.",
+                "Verloren? Hier ist eine neue Kopie. /beta öffnet es überall.");
     }
 
     public static String bookGiven(BetaLang lang) {
@@ -56,18 +51,6 @@ public final class Texts {
     }
 
     /* ------------------------------------------------------------------ titles */
-
-    public static String langTitle() {
-        return "§5■ §0Language · Sprache";
-    }
-
-    public static String checklistTitle(BetaLang lang) {
-        return t(lang, "§5■ §0Beta Journal", "§5■ §0Beta-Journal");
-    }
-
-    public static String ratingTitle(BetaLang lang) {
-        return t(lang, "§5■ §0Beta Feedback", "§5■ §0Beta-Feedback");
-    }
 
     public static String adminTitle() {
         return "§5■ §0Beta · Analysis";
@@ -87,9 +70,26 @@ public final class Texts {
         };
     }
 
+    /** A step as one or two short words for its line on the page. */
+    public static String stepShort(BetaLang lang, Milestone m) {
+        return switch (m) {
+            case MEET_GUIDE -> t(lang, "Courier", "Kurier");
+            case QUESTS -> "Quest";
+            case GATHER -> t(lang, "Gathering", "Sammeln");
+            case PET -> "Pet";
+            case BOSS -> t(lang, "World boss", "Welt-Boss");
+            case DUNGEON -> "Dungeon";
+            case ISLAND -> t(lang, "Island", "Insel");
+        };
+    }
+
+    public static String coins(int amount) {
+        return String.format(java.util.Locale.US, "%,d", amount);
+    }
+
     public static String milestoneHint(BetaLang lang, Milestone m) {
         return switch (m) {
-            case MEET_GUIDE -> t(lang, "§7Talk to the courier at the harbour.", "§7Sprich mit dem Kurier am Hafen.");
+            case MEET_GUIDE -> t(lang, "§7Talk to the Patch Courier in front of Miss Ledger's house.", "§7Sprich mit dem Patch-Kurier vor Miss Ledgers Haus.");
             case QUESTS -> t(lang, "§7Right-click any quest NPC.", "§7Rechtsklick auf einen Quest-NPC.");
             case GATHER -> t(lang, "§7Mine, farm, chop or fish.", "§7Minen, farmen, holzen oder angeln.");
             case PET -> t(lang, "§7Catch, equip or pat a pet.", "§7Ein Pet fangen, ausrüsten oder streicheln.");
@@ -141,7 +141,7 @@ public final class Texts {
 
     public static String rewardReadyToast(BetaLang lang, String reward) {
         return JOURNAL + t(lang, "§eReward ready: §f", "§eBelohnung bereit: §f") + reward
-                + " §8— §7/checklist";
+                + " §8— §7/beta";
     }
 
     public static String rewardClaimed(BetaLang lang, String reward, String what) {
@@ -157,44 +157,16 @@ public final class Texts {
         return t(lang, "§dGet a new journal", "§dNeues Journal holen");
     }
 
-    public static String close(BetaLang lang) {
-        return t(lang, "§cClose", "§cSchließen");
-    }
-
     /* ------------------------------------------------------------------ feedback */
-
-    public static String rateButton(BetaLang lang) {
-        return t(lang, "§eRate this session", "§eSession bewerten");
-    }
 
     public static String rateButtonLore(BetaLang lang) {
         return t(lang, "§7Four quick picks — about 20 seconds.", "§7Vier schnelle Klicks — etwa 20 Sekunden.");
-    }
-
-    public static String langButton(BetaLang lang) {
-        return t(lang, "§bLanguage / Sprache", "§bSprache / Language");
     }
 
     public static String submitted(BetaLang lang) {
         return JOURNAL + t(lang,
                 "§aThanks — your feedback is on the beta board.",
                 "§aDanke — dein Feedback liegt auf dem Beta-Board.");
-    }
-
-    public static String qOverall(BetaLang lang) {
-        return t(lang, "§fOverall feel?", "§fGesamteindruck?");
-    }
-
-    public static String qFavorite(BetaLang lang) {
-        return t(lang, "§fFavorite part?", "§fLieblingsteil?");
-    }
-
-    public static String qConfusing(BetaLang lang) {
-        return t(lang, "§fMost confusing?", "§fAm verwirrendsten?");
-    }
-
-    public static String qReturn(BetaLang lang) {
-        return t(lang, "§fWould you come back?", "§fWürdest du wiederkommen?");
     }
 
     public static String choice(BetaLang lang, String key) {

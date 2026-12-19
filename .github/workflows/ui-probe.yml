@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   probe:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[probe]') || contains(github.event.head_commit.message, '[probe tab]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[probe]') || contains(github.event.head_commit.message, '[probe tab]') || contains(github.event.head_commit.message, '[probe beta]')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
@@ -43,11 +43,13 @@ jobs:
         run: |
           mkdir -p build/ui-probe
           mvn -B -q -Dmaven.test.skip=true -pl AetherionCore,AetherionItems -am install
-          mvn -B -pl AetherionItems test -Dtest=SkillArtTest,ManagerChromeTest,JournalSpreadSamplesTest,DevLookTest,HudSceneSamplesTest \
+          mvn -B -q -Dmaven.test.skip=true -pl AetherionBeta install
+          mvn -B -pl AetherionItems test -Dtest=SkillArtTest,ManagerChromeTest,JournalSpreadSamplesTest,DevLookTest,HudSceneSamplesTest,BetaJournalSamplesTest \
             -Dsurefire.failIfNoSpecifiedTests=false \
             "-Dskilltree.samples=$GITHUB_WORKSPACE/build/ui-probe/still.txt" \
             "-Dskilltree.motion=$GITHUB_WORKSPACE/build/ui-probe/motion.txt" \
             "-Djournal.samples=$GITHUB_WORKSPACE/build/ui-probe/journal.txt" \
+            "-Dbeta.samples=$GITHUB_WORKSPACE/build/ui-probe/beta.txt" \
             "-Djournal.spreads=$GITHUB_WORKSPACE/build/ui-probe/spreads.txt" \
             "-Djournal.motion=$GITHUB_WORKSPACE/build/ui-probe/journal-motion.txt" \
             "-Djournal.wire=$GITHUB_WORKSPACE/build/ui-probe/journal-wire.txt" \
@@ -64,9 +66,11 @@ jobs:
           # pack's shader draws the panel; drive.py holds Tab
           mvn -B -q -pl AetherionCore test -Dtest=TabFrameTest -Dsurefire.failIfNoSpecifiedTests=false \
             "-Dtab.samples=$GITHUB_WORKSPACE/build/ui-probe/tab.txt"
-          (cd build/ui-probe && cat still.txt spreads.txt journal.txt hud.txt screens.txt motion.txt journal-motion.txt dev.txt journal-wire.txt kit-click.txt tab.txt > samples.txt)
+          (cd build/ui-probe && touch beta.txt && cat still.txt spreads.txt journal.txt beta.txt hud.txt screens.txt motion.txt journal-motion.txt dev.txt journal-wire.txt kit-click.txt tab.txt > samples.txt)
           # "[probe tab]" in the commit message: only the tab pages (a run of minutes, not of twenty)
           case "$MSG" in *"[probe tab]"*) cp build/ui-probe/tab.txt build/ui-probe/samples.txt ;; esac
+          # "[probe beta]": only the Beta Journal's pages
+          case "$MSG" in *"[probe beta]"*) cp build/ui-probe/beta.txt build/ui-probe/samples.txt ;; esac
           echo "::notice title=samples::$(wc -l < build/ui-probe/samples.txt) pages"
       - name: Client run
         run: bash ci/ui-probe/run.sh

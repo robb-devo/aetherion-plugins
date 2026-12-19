@@ -81,6 +81,8 @@ public final class UiProbe extends JavaPlugin implements Listener {
     }
 
     private final List<Sample> samples = new ArrayList<>();
+    /** Icons per page name ("slot:MATERIAL,..."), from the samples' fourth head field. */
+    private final java.util.Map<String, String> icons = new java.util.HashMap<>();
     /** A table of moving colours: the reds of moving glyphs, the ticks a start counts in, the number of roles. */
     private record Table(int[] reds, int ticks, int roles) {
     }
@@ -142,6 +144,9 @@ public final class UiProbe extends JavaPlugin implements Listener {
                 String[] head = line.substring(0, tab).trim().split(" ");
                 int rows = head.length > 1 ? Math.max(1, Math.min(6, Integer.parseInt(head[1]))) : 6;
                 samples.add(new Sample(head[0], rows, GsonComponentSerializer.gson().deserialize(line.substring(tab + 1))));
+                if (head.length > 3 && head[3].startsWith("items=")) {
+                    icons.put(head[0], head[3].substring(6));
+                }
             }
         } catch (IOException | RuntimeException error) {
             getLogger().warning("[probe] samples unreadable: " + error);
@@ -230,6 +235,21 @@ public final class UiProbe extends JavaPlugin implements Listener {
         page.inventory = inv;
         if (sample.name().startsWith("tip_")) {
             inv.setItem(2 * 9 + 4, tooltip());
+        }
+        // a page's icons, when its sample names them ("items=slot:MATERIAL,..."): the Beta Journal's pages
+        for (String part : icons.getOrDefault(sample.name(), "").split(",")) {
+            int colon = part.indexOf(':');
+            Material material = colon > 0 ? Material.matchMaterial(part.substring(colon + 1)) : null;
+            if (material != null) {
+                try {
+                    int slot = Integer.parseInt(part.substring(0, colon));
+                    if (slot >= 0 && slot < inv.getSize()) {
+                        inv.setItem(slot, new ItemStack(material));
+                    }
+                } catch (NumberFormatException ignored) {
+                    // not a slot
+                }
+            }
         }
         if (wired && sample.name().endsWith("book_opens")) {
             player.closeInventory();    // the book was shut: this page opens it (not one page turning into the next)

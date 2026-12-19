@@ -728,7 +728,7 @@ public final class JournalMenu {
                                 "The magenta arrows on the way to your hint: on or off.")), 1);
                 commands(read, out, true, List.of(
                         new Cmd("Report", "report", JournalIcon.REPORT, "Send a bug report to the team."),
-                        new Cmd("Checklist", "checklist", JournalIcon.CHECKLIST, "The beta checklist."),
+                        new Cmd("Beta", "beta", JournalIcon.CHECKLIST, "Your beta steps, rewards and feedback."),
                         new Cmd("Dev menu", "devmenu", null, Material.COMMAND_BLOCK, "Staff: the Aetherion DEV chest."),
                         new Cmd("Raid ban", "raidban", JournalIcon.RAID_BAN, "Staff: the anti bot-raid menu.")), 1);
             }

@@ -5,8 +5,7 @@ import de.aetherion.beta.BetaLang;
 import de.aetherion.beta.Texts;
 import de.aetherion.beta.data.BetaPlayerData;
 import de.aetherion.beta.menu.AdminBetaMenu;
-import de.aetherion.beta.menu.ChecklistMenu;
-import de.aetherion.beta.menu.LanguageMenu;
+import de.aetherion.beta.menu.BetaMenus;
 
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -33,12 +32,9 @@ public final class BetaCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage("Players only.");
             return true;
         }
-        if (!player.hasPermission("aetherion.beta.admin")) {
-            player.sendMessage("§cNo permission.");
-            return true;
-        }
-        if (args.length == 0) {
-            AdminBetaMenu.openRoot(plugin, player);
+        // Robb 2026-12-19: /beta is the Beta Journal for everyone (the courier says so); staff tools behind it
+        if (args.length == 0 || !player.hasPermission("aetherion.beta.admin")) {
+            BetaMenus.open(plugin, player);
             return true;
         }
         String sub = args[0].toLowerCase(Locale.ROOT);
@@ -50,8 +46,7 @@ public final class BetaCommand implements CommandExecutor, TabCompleter {
                 }
                 if (args[1].equalsIgnoreCase("place")) {
                     plugin.npcs().placeAnchor(player.getLocation(), player);
-                    player.sendMessage("§aBeta guide anchor set here. You should see your courier now.");
-                    player.sendMessage("§8Players who already met him only see him after §f/beta reset <name>§8.");
+                    player.sendMessage("§aPatch Courier set here. Everyone sees him and can always talk to him.");
                     return true;
                 }
                 if (args[1].equalsIgnoreCase("remove")) {
@@ -61,8 +56,8 @@ public final class BetaCommand implements CommandExecutor, TabCompleter {
                 }
                 player.sendMessage("§e/beta npc place §8| §e/beta npc remove");
             }
-            case "checklist" -> ChecklistMenu.open(plugin, player);
-            case "lang" -> LanguageMenu.open(plugin, player);
+            case "board", "admin" -> AdminBetaMenu.openRoot(plugin, player);
+            case "checklist", "journal" -> BetaMenus.open(plugin, player);
             case "book" -> {
                 BetaPlayerData data = plugin.store().get(player.getUniqueId());
                 BetaLang lang = data.langOr(BetaLang.EN);
@@ -84,22 +79,20 @@ public final class BetaCommand implements CommandExecutor, TabCompleter {
                     return true;
                 }
                 plugin.store().reset(target.getUniqueId());
-                org.bukkit.entity.Player online = target.getPlayer();
-                if (online != null) {
-                    plugin.npcs().despawnFor(online);
-                    plugin.npcs().ensureFor(online);
-                }
                 player.sendMessage("§aReset beta data for §f" + (target.getName() != null ? target.getName() : args[1]) + "§a.");
             }
-            default -> player.sendMessage("§e/beta §8| §e/beta npc place §8| §e/beta book §8| §e/beta reset <player> §8| §e/beta reload");
+            default -> player.sendMessage("§e/beta §8| §e/beta board §8| §e/beta npc place §8| §e/beta book §8| §e/beta reset <player> §8| §e/beta reload");
         }
         return true;
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (!sender.hasPermission("aetherion.beta.admin")) {
+            return List.of();
+        }
         if (args.length == 1) {
-            return filter(args[0], Arrays.asList("npc", "checklist", "lang", "book", "reload", "reset"));
+            return filter(args[0], Arrays.asList("board", "npc", "book", "reload", "reset"));
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("npc")) {
             return filter(args[1], Arrays.asList("place", "remove"));

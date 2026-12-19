@@ -1,14 +1,14 @@
 package de.aetherion.beta.command;
 
 import de.aetherion.beta.AetherionBeta;
-import de.aetherion.beta.menu.ChecklistMenu;
-import de.aetherion.beta.menu.LanguageMenu;
+import de.aetherion.beta.menu.BetaMenus;
 
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+/** {@code /checklist}: the Beta Journal (the old name, kept for those who remember it). */
 public final class ChecklistCommand implements CommandExecutor {
 
     private final AetherionBeta plugin;
@@ -23,11 +23,7 @@ public final class ChecklistCommand implements CommandExecutor {
             sender.sendMessage("Players only.");
             return true;
         }
-        if (plugin.langOf(player) == null) {
-            LanguageMenu.open(plugin, player);
-        } else {
-            ChecklistMenu.open(plugin, player);
-        }
+        BetaMenus.open(plugin, player);
         return true;
     }
 }

@@ -4,7 +4,7 @@ main: de.aetherion.beta.AetherionBeta
 api-version: 1.21
 author: Aetherion
 depend: [AetherionCore]
-description: Beta checklist, feedback GUI, and spawn guide NPC.
+description: Beta Journal, feedback page and the Patch Courier.
 
 commands:
   checklist:
@@ -12,9 +12,8 @@ commands:
     usage: /checklist
     aliases: [betafeedback, feedbackbook]
   beta:
-    description: Beta admin tools and player analysis
+    description: Open the Beta Journal (staff - /beta board, npc, book, reset, reload)
     usage: /beta
-    permission: aetherion.beta.admin
 
 permissions:
   aetherion.beta.admin:
