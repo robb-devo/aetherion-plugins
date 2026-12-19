@@ -1925,6 +1925,118 @@ public final class Strands {
         }
     }
 
+    // ------------------------------------------------------------------ roads without Ledger (Robb 2026-12-19)
+
+    /**
+     * After her stamp Miss Ledger is help, never a gate (Robb 2026-12-19: "Sie hilft nur. Sie erschafft keine Barrier").
+     * Whoever walks off on another road starts that road: stepping onto a skill isle, or talking to a person who
+     * belongs to another strand (Vex, the Shaft Foreman, the isles' first people). The road switches with one quiet
+     * note; a player who turned the arrow off keeps it off.
+     */
+    public static void adopt(Player player, Pick pick, QuestManager quests) {
+        if (player == null || pick == null || pick == Pick.NONE || !active(player, quests)) {
+            return;
+        }
+        Pick now = pick(player);
+        if (now == pick || (now == Pick.NONE && explicitPick(player))) {
+            return;
+        }
+        choose(player, pick);
+        try {
+            de.aetherion.core.api.HudNotes.whisper(player, de.aetherion.core.api.BarChrome.Icon.ARROW,
+                    Component.text(LangPack.ui(player, "strand.adopted_title", "Road: {road}")
+                            .replace("{road}", org.bukkit.ChatColor.stripColor(name(player, pick))), NamedTextColor.WHITE),
+                    NamedTextColor.GRAY,
+                    List.of(Component.text(LangPack.ui(player, "strand.adopted_line",
+                            "Your arrow follows this road now. Miss Ledger can switch it."), NamedTextColor.GRAY)), 120);
+        } catch (LinkageError | RuntimeException ignored) {
+            // no notes here: the switch is enough
+        }
+    }
+
+    /**
+     * Talking to a person of another road starts that road. Not when the road the player follows points at this
+     * person right now (the Mining road sends you past Vex and Cinder for the hook).
+     */
+    public static void adoptByNpc(Player player, String npcId, QuestManager quests) {
+        if (player == null || npcId == null || quests == null || !active(player, quests)
+                || isCurrent(player, quests, npcId)) {
+            return;
+        }
+        Pick pick = switch (npcId.toLowerCase(Locale.ROOT)) {
+            case "vex", "ash_scout", "rite_keeper", "arena_proctor" -> Pick.COMBAT;
+            case "foreman", "surveyor" -> Pick.MINE;
+            case "farmer", "farm_isle_guide" -> Pick.FARM;
+            case "lumberjack", "forage_pad_guide", "canopy_clerk" -> Pick.FORAGE;
+            case "fishmonger", "fisher" -> Pick.FISH;
+            default -> null;
+        };
+        if (pick != null) {
+            adopt(player, pick, quests);
+        }
+    }
+
+    /** The skill isle under the player's feet as a road, or null. */
+    private static Pick isleUnderfoot(Player player) {
+        Location at = player.getLocation();
+        try {
+            de.aetherion.core.api.MiningAccess mining = AetherServices.mining();
+            if (mining != null && mining.onMineIsle(at)) {
+                return Pick.MINE;
+            }
+            de.aetherion.core.api.FarmAccess farm = AetherServices.farming();
+            if (farm != null && farm.onFarmIsle(at)) {
+                return Pick.FARM;
+            }
+            de.aetherion.core.api.FishAccess fish = AetherServices.fishing();
+            if (fish != null && fish.onFishIsle(at)) {
+                return Pick.FISH;
+            }
+            de.aetherion.core.api.ForageAccess forage = AetherServices.foraging();
+            if (forage != null && forage.onForageIsle(at)) {
+                return Pick.FORAGE;
+            }
+        } catch (LinkageError | RuntimeException ignored) {
+            // an isle plugin missing or older
+        }
+        return null;
+    }
+
+    /**
+     * Miss Ledger once the roads are open (Robb 2026-12-19: "lass sie einen kurzen Satz sagen und dann direkt ein Menü"):
+     * one short line, then at once the menu: help with the road one is on, change the road, other topics.
+     */
+    public static boolean ledgerMenu(Player player, QuestNPC ledger, QuestManager quests) {
+        if (!active(player, quests) || ledger == null) {
+            return false;
+        }
+        TalkUx talk = TalkUx.get();
+        say(player, ledger, LangPack.say(player, "ledger.menu_hello", "What can I do for you, {player}?"));
+        if (talk == null || !talk.enabledFor(player)) {
+            player.sendMessage("§7" + statusLine(player, quests));
+            sendChooser(player, false);
+            return true;
+        }
+        List<TalkUx.Choice> choices = new ArrayList<>();
+        choices.add(new TalkUx.Choice(LangPack.say(player, "ledger.menu_help.label", "Help with my road"), NamedTextColor.GOLD, () -> {
+            say(player, ledger, statusLine(player, quests));
+            String held = heldQuestNote(player, quests);
+            if (held != null) {
+                say(player, ledger, held);
+            }
+        }, false, LangPack.say(player, "ledger.menu_help.echo", "What's next for me?")));
+        choices.add(new TalkUx.Choice(LangPack.say(player, "ledger.menu_change.label", "Change my road"), NamedTextColor.AQUA,
+                () -> offerRoads(player, ledger, quests), false,
+                LangPack.say(player, "ledger.menu_change.echo", "I want another road.")));
+        choices.add(new TalkUx.Choice(LangPack.say(player, "ledger.desk.more", "More topics…"), NamedTextColor.GRAY,
+                () -> de.aetherion.quests.ui.LedgerBriefingGUI.open(player, "Miss Ledger"), false, null));
+        if (!talk.choices(player, ledger.getId(), ledger.getName(), choices)) {
+            player.sendMessage("§7" + statusLine(player, quests));
+            sendChooser(player, false);
+        }
+        return true;
+    }
+
     /** Ledger's desk chip "Where next?" once the strands run: her status line and the four roads. */
     public static boolean deskPrompt(Player player, QuestNPC ledger, QuestManager quests) {
         if (!active(player, quests)) {
@@ -1982,7 +2094,8 @@ public final class Strands {
 
     private static TalkUx.Choice chip(Player player, QuestNPC ledger, QuestManager quests, Pick pick,
                                       NamedTextColor color, String echo) {
-        return new TalkUx.Choice(chipLabel(player, pick), color, () -> {
+        String label = (flag(player, LEDGER_CLOSED) && explicitPick(player) && pick(player) == pick ? "✓ " : "") + chipLabel(player, pick);
+        return new TalkUx.Choice(label, color, () -> {
             choose(player, pick);
             say(player, ledger, statusLine(player, quests));
             String held = heldQuestNote(player, quests);
@@ -2099,6 +2212,10 @@ public final class Strands {
         FightRoad.tick(player, quests);
         if (!active(player, quests)) {
             return;
+        }
+        Pick isle = isleUnderfoot(player);
+        if (isle != null) {
+            adopt(player, isle, quests);
         }
         try {
             String boss = flag(player, FIRST_BOSS_CARD) ? null : firstRiteBoss(player);

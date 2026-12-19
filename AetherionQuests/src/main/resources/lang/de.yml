@@ -246,6 +246,8 @@ ui:
     wilds_action: "Die Karte gehört dir · halt Ausschau nach einem Glitzern abseits vom Weg"
   # Skill strands: the arrow after Ledger's stamp (listener/Strands.java, 2026-12-03)
   strand:
+    adopted_title: "Weg: {road}"
+    adopted_line: "Dein Pfeil folgt jetzt diesem Weg. Miss Ledger kann ihn wechseln."
     name_mine: "★ Mining"
     name_farm: "Farming"
     name_forage: "Foraging"
@@ -1549,6 +1551,13 @@ talk:
     picked_default: "Keine Wahl? Dann Eisen: mehr von dem, was das Teil kann. Am §eAmboss§f: Gegenstand oben drauf, Booster darunter."
     fused_short: "Eingesetzt. Er bleibt drauf, auch beim Aufwerten. Mehr Booster findest du beim Spielen."
   ledger:
+    menu_hello: "Was kann ich für dich tun, {player}?"
+    menu_help:
+      label: "Hilfe zu meinem Weg"
+      echo: "Was ist als Nächstes dran?"
+    menu_change:
+      label: "Weg wechseln"
+      echo: "Ich will einen anderen Weg."
     next_temper: "Als Nächstes: §eTemper§f, Südstraße Richtung Minen. Booster — die andere Hälfte deines Builds."
     autopickup_soon: "Achte auf den Balken unten: Level §e5§f, und Drops fliegen zu dir. Du bist Level §e{0}§f."
     loadout_ok: "Knoten gelernt, Codex offen. Gut. Abgeheftet."
