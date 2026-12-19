@@ -79,6 +79,22 @@ hosts the Lullveins, section "The Lullveins move to mmo-m"), and since 2026-11-2
 `morningbell`; every new player starts there, see "Tutorial isle Morningbell"). On 11-02 mmo-m was behind `main` on Core, Items and Quests, had no
 Helm agent and lacked the `aetherion-armor` datapack the other backends carry; nothing there is meant for players yet.
 
+## Polish 2026-12-19: locked teleports, the Hollow, turning things (cloud session, branch `claude/polish-1219`, NOT live)
+
+Robb's picks from the polish list (English first, German at the very end; the HUD stays as it is).
+- **Locked teleports** (Hub `LockedPlaces`): `/farm`, `/mining`, the Teleports page & co. on a locked place show one
+  note: "<place> · locked", how it opens, "/farm again: the way". The same command within 30 s puts the camp or the
+  isle's Leap pad on the compass (`CompassGoal`) with ground arrows for ~20 s. Southridge (`mines`) opens on a walk-in
+  (radius 30) like the other camps.
+- **The Hollow** (Items `HollowLife`): office-tube flicker (`state`, same for everyone), the tube prop swaps to
+  `secret_beacon_off` (9639, new pack model) while out, a relay click when it catches; the figure turns to face a
+  player whenever nobody looks at it; Core `PropSpin` turns the rings round the seed (9629, -27 deg/s).
+- **Turning things**: Guilds `MachineFx` mills, wheels, stones and reels glide 30 ticks ahead like `PropSpin`
+  (no halt per second). The Morningbell windmill/forge-wheel patch is generated (project files
+  `polish-1219/morningbell-turning/turning_patch.json`, 266 cells, 2 props); apply with `apply_turning.py` on mmo-t
+  at deploy (rcon lines + decor.json, restart).
+- Deploy: Hub, Items, Core, Guilds jars; the served pack (new model 9639).
+
 ## Round islewalk: the island walked through (2026-12-18, cloud session, branch `claude/islewalk-final`; live 2026-12-18 13:42-13:54 CET, round islewalk, PR #484-#487)
 
 Nine branches of the round in one PR on `main` `f2ed029`. Built and checked in the cloud, live since round islewalk (2026-12-18 13:54 CET). The bullets
