@@ -79,6 +79,23 @@ hosts the Lullveins, section "The Lullveins move to mmo-m"), and since 2026-11-2
 `morningbell`; every new player starts there, see "Tutorial isle Morningbell"). On 11-02 mmo-m was behind `main` on Core, Items and Quests, had no
 Helm agent and lacked the `aetherion-armor` datapack the other backends carry; nothing there is meant for players yet.
 
+## Island fixes 2026-12-19: the inn's roof, double doors, turret houses, cherry trunks (cloud session, branch `claude/island-fix-1219`, NOT live)
+
+- **Live = generator**: the capital's building cells on live match a bare build of `main` (24 of 341,677 differ, no
+  cluster). Robb's hole in the inn's roof by the north wall was the generator's: a dormer ran back half the wing's
+  *longer* side and opened the back slope (`kit.py _dormer_part`, now measured across the wing).
+- **Double doors** (`kit.py _door`): both leaves swung into the middle; a pair now hangs on its outer jambs like
+  vanilla's own pairing (the leaf whose partner is on its counterclockwise side: hinge right). 20 pairs.
+- **Turret houses** (#496) back in.
+- **Cherry trunks**: the bloom forest x 150..307, z -464..-315 stands on acacia live (~6,500 logs); no building on
+  the island uses acacia log or wood, so `fill ... replace` per axis turns it to cherry.
+- **Live without a graft**: `livepatch.py <live out> <new out> <dir> --skip 496,-528,1071,31 --cherry
+  150,70,-464,307,102,-315` from two bare builds: 441 setblocks in 38 chunks plus the cherry fills
+  (`apply.rcon`/`rollback.rcon`, forceload around each chunk) and `decor_patch.json` (18 props moved in the turret
+  rooms; `livepatch.py --decor` patches the live decor.json, restart). Bundle in the project files
+  `polish-1219/island-patch/`. Deploy: Quests jar (#496's quests-life.json), the rcon lines, the decor patch, restart
+  mmo-r.
+
 ## Round islewalk: the island walked through (2026-12-18, cloud session, branch `claude/islewalk-final`; live 2026-12-18 13:42-13:54 CET, round islewalk, PR #484-#487)
 
 Nine branches of the round in one PR on `main` `f2ed029`. Built and checked in the cloud, live since round islewalk (2026-12-18 13:54 CET). The bullets
