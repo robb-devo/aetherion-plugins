@@ -1,7 +1,7 @@
 package de.aetherion.beta;
 
 import de.aetherion.beta.data.BetaPlayerData;
-import de.aetherion.beta.menu.ChecklistMenu;
+import de.aetherion.beta.menu.BetaMenus;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.CoinAccess;
 
@@ -86,7 +86,7 @@ public final class BetaJournal {
             player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.55f, 1.5f);
         }
         announceNewRewards(plugin, player, data, wasReady);
-        ChecklistMenu.refresh(plugin, player);
+        BetaMenus.refresh(plugin, player);
     }
 
     /** Call after something that can unlock a reward outside milestones (feedback submit). */
@@ -176,7 +176,7 @@ public final class BetaJournal {
                     Texts.t(lang, "§7Closed beta · 2026", "§7Closed Beta · 2026"),
                     Texts.t(lang, "§7Every step in the journal, ticked.", "§7Jeder Schritt im Journal, abgehakt."),
                     "",
-                    Texts.t(lang, "§8Keepsake — thanks for testing Aetherion.", "§8Andenken — danke fürs Testen von Aetherion.")
+                    Texts.t(lang, "§8Keepsake — thanks for testing Lullvane.", "§8Andenken — danke fürs Testen von Lullvane.")
             ));
             meta.setEnchantmentGlintOverride(true);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);

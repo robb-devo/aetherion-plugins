@@ -102,10 +102,10 @@ public final class AdminBetaMenu {
         inventory.setItem(37, GuiUtil.named(
                 Material.AMETHYST_SHARD,
                 "§dFeedback answers",
-                "§7Overall: §f" + label(lang, data.answers().get(RatingMenu.Q_OVERALL)),
-                "§7Favorite: §f" + label(lang, data.answers().get(RatingMenu.Q_FAVORITE)),
-                "§7Confusing: §f" + label(lang, data.answers().get(RatingMenu.Q_CONFUSING)),
-                "§7Return: §f" + label(lang, data.answers().get(RatingMenu.Q_RETURN))
+                "§7Overall: §f" + label(lang, data.answers().get(Feedback.Q_OVERALL)),
+                "§7Favorite: §f" + label(lang, data.answers().get(Feedback.Q_FAVORITE)),
+                "§7Confusing: §f" + label(lang, data.answers().get(Feedback.Q_CONFUSING)),
+                "§7Return: §f" + label(lang, data.answers().get(Feedback.Q_RETURN))
         ));
         inventory.setItem(40, GuiUtil.named(Material.ARROW, "§eBack to board"));
         admin.openInventory(inventory);

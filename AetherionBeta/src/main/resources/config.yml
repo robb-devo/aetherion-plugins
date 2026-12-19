@@ -1,4 +1,4 @@
-# Personal guide NPC anchor. Set with: /beta npc place
+# The Patch Courier (one for everyone, always talks). Set with: /beta npc place
 npc:
   enabled: false
   world: world
@@ -7,7 +7,7 @@ npc:
   z: 0.5
   yaw: 0.0
   pitch: 0.0
-  # Display name shown above each player's personal guide
+  # Name over his head
   name-en: "§d✦ Patch Courier"
   name-de: "§d✦ Patch-Kurier"
 

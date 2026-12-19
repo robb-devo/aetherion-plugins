@@ -24,6 +24,13 @@
       <scope>provided</scope>
     </dependency>
     <dependency>
+      <!-- tests only: BetaJournalSamplesTest draws the Beta Journal's pages for the client probe -->
+      <groupId>de.aetherion</groupId>
+      <artifactId>AetherionBeta</artifactId>
+      <version>${aetherion.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
       <groupId>me.clip</groupId>
       <artifactId>placeholderapi</artifactId>
       <scope>provided</scope>

@@ -2,9 +2,7 @@ package de.aetherion.beta.listener;
 
 import de.aetherion.beta.AetherionBeta;
 import de.aetherion.beta.menu.AdminBetaMenu;
-import de.aetherion.beta.menu.ChecklistMenu;
-import de.aetherion.beta.menu.LanguageMenu;
-import de.aetherion.beta.menu.RatingMenu;
+import de.aetherion.beta.menu.BetaMenus;
 
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -22,32 +20,24 @@ public final class MenuListener implements Listener {
         this.plugin = plugin;
     }
 
+    /** Nothing on the journal's pages is an item to take: drags over them stay put. */
+    @EventHandler
+    public void onDrag(org.bukkit.event.inventory.InventoryDragEvent event) {
+        if (event.getView().getTopInventory().getHolder() instanceof BetaMenus.Holder) {
+            event.setCancelled(true);
+        }
+    }
+
     @EventHandler
     public void onClick(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player player)) {
             return;
         }
-        if (event.getView().getTopInventory().getHolder() instanceof LanguageMenu.Holder) {
+        if (event.getView().getTopInventory().getHolder() instanceof BetaMenus.Holder holder) {
             event.setCancelled(true);
             if (event.getClickedInventory() != null
                     && event.getClickedInventory().equals(event.getView().getTopInventory())) {
-                LanguageMenu.handle(plugin, player, event.getSlot());
-            }
-            return;
-        }
-        if (event.getView().getTopInventory().getHolder() instanceof ChecklistMenu.Holder) {
-            event.setCancelled(true);
-            if (event.getClickedInventory() != null
-                    && event.getClickedInventory().equals(event.getView().getTopInventory())) {
-                ChecklistMenu.handle(plugin, player, event.getSlot());
-            }
-            return;
-        }
-        if (event.getView().getTopInventory().getHolder() instanceof RatingMenu.Holder) {
-            event.setCancelled(true);
-            if (event.getClickedInventory() != null
-                    && event.getClickedInventory().equals(event.getView().getTopInventory())) {
-                RatingMenu.handle(plugin, player, event.getSlot());
+                BetaMenus.click(player, holder, event.getRawSlot(), event.getClick());
             }
             return;
         }
@@ -80,12 +70,7 @@ public final class MenuListener implements Listener {
         switch (event.getAction()) {
             case RIGHT_CLICK_AIR, RIGHT_CLICK_BLOCK -> {
                 event.setCancelled(true);
-                Player player = event.getPlayer();
-                if (plugin.langOf(player) == null) {
-                    LanguageMenu.open(plugin, player);
-                } else {
-                    ChecklistMenu.open(plugin, player);
-                }
+                BetaMenus.open(plugin, event.getPlayer());
             }
             default -> {
             }

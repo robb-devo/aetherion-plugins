@@ -41,7 +41,7 @@ public final class AetherionBeta extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, store::saveDirty, 20L * 60, 20L * 60);
         getServer().getScheduler().runTaskLater(this, npcs::respawnAll, 40L);
 
-        getLogger().info("AetherionBeta enabled — /checklist for players, /beta for analysis.");
+        getLogger().info("AetherionBeta enabled — /beta (and /checklist) open the Beta Journal.");
     }
 
     @Override

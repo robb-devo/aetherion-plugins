@@ -37,13 +37,6 @@ public final class SessionListener implements Listener {
         BetaPlayerData data = plugin.store().get(player.getUniqueId());
         data.setName(player.getName());
         data.startSession();
-        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-            if (!player.isOnline()) {
-                return;
-            }
-            plugin.npcs().hideNewNpcFromOthers(player);
-            plugin.npcs().ensureFor(player);
-        }, 20L);
     }
 
     @EventHandler
@@ -51,13 +44,13 @@ public final class SessionListener implements Listener {
         Player player = event.getPlayer();
         BetaPlayerData data = plugin.store().get(player.getUniqueId());
         data.endSession();
-        plugin.npcs().despawnFor(player);
+        plugin.npcs().forget(player);
         plugin.store().unload(player.getUniqueId());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onNpc(PlayerInteractEntityEvent event) {
-        // The Patch Courier is a FancyNpcs body now: its clicks route through FancyBody, not this event.
+        // The Patch Courier is a FancyNpcs body: his clicks route through FancyBody, not this event.
         Entity entity = event.getRightClicked();
         if (AetherEntities.isQuestNpc(entity)) {
             BetaJournal.progress(plugin, event.getPlayer(), Milestone.QUESTS);
