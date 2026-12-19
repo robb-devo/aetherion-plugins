@@ -13,7 +13,8 @@ emerald only at the very bottom):
   the S3 hall and Sunder Cut     iron, redstone, gold, lapis
   the S4 halls                   gold, lapis, redstone, a little emerald
 
-The town, the Haul Road, the station rings and the floor of the cavern carry no ore: mining happens in the mine.
+The town, the Haul Road and the station rings carry no ore: mining happens in the mine. On the floor of the cavern
+only the ring round the Last Lamp does (Robb 2026-12-19), clear of the lamp, the lift and Kalle's pad.
 One slow noise field decides which ore a stretch of rock carries (so a face is "the copper face", not confetti),
 a faster one cuts the veins out of it. The heart of a vein is a dense block of the same ore.
 """
@@ -32,11 +33,15 @@ TABLE = {
     "sunder_cut":     (0.24, [("gold", 35), ("lapis", 35), ("iron", 30)]),
     "rootdeep":       (0.26, [("gold", 30), ("lapis", 30), ("redstone", 25), ("emerald", 15)]),
     "emberseam":      (0.26, [("gold", 40), ("redstone", 35), ("lapis", 15), ("emerald", 10)]),
+    # Robb 2026-12-19: "unten, bei last lamp, paar erze adden": a few veins round Hollis' camp on the cavern floor
+    "last_lamp":      (0.16, [("gold", 30), ("lapis", 25), ("redstone", 25), ("iron", 12), ("emerald", 8)]),
 }
 FLOOR_SHARE = 0.35            # a quarry floor carries this much of the ore a wall does
 HEART = 0.04                  # share of a zone's ore that is a dense block
 DENSE = {"coal": "coal_block", "copper": "raw_copper_block", "iron": "raw_iron_block", "redstone": "redstone_block",
          "gold": "raw_gold_block", "lapis": "lapis_block"}
+LAMP = (39.5, 574.5)          # the Last Lamp's post (pillar.floor)
+LIFT = (53.5, 543.5)          # where the lift sets down (pillar.lift, mark floor_lift)
 ROCK = ("stone", "andesite", "tuff", "deepslate", "cobbled_deepslate", "blackstone", "smooth_basalt", "basalt")
 DARK = ("deepslate", "cobbled_deepslate", "blackstone", "smooth_basalt", "basalt")
 
@@ -78,7 +83,14 @@ def _zones(P, sy):
         line = P.CX - 2.2 * np.sin(P.UN / 15.0)
         return (np.abs(P.XI + 0.5 - line) < 9.0) & (P.UN > P.funnel(125) + P.LEDGE_W + 1) & (P.UN < 112)
 
-    zones = {"terraces": terraces, "sunder_cut": sunder}
+    def last_lamp(y):
+        if not (P.FLOOR <= y <= P.FLOOR + 5):
+            return None
+        d = np.hypot(P.XI + 0.5 - LAMP[0], P.ZI + 0.5 - LAMP[1])
+        lift = np.hypot(P.XI + 0.5 - LIFT[0], P.ZI + 0.5 - LIFT[1])
+        return (d > 6.0) & (d < 26.0) & (P.R > 9.0) & (lift > 8.0)
+
+    zones = {"terraces": terraces, "sunder_cut": sunder, "last_lamp": last_lamp}
     for name in P.HALLS:
         zones[name] = hall(name)
     return zones

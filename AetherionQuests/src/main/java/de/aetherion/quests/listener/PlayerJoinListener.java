@@ -40,6 +40,9 @@ public class PlayerJoinListener implements Listener {
                 return;
             }
 
+            // a "Border Rites" taken before Vex and Cinder goes back to the Warden (Robb 2026-12-19)
+            de.aetherion.quests.listener.Strands.healRiteOrder(player, questManager);
+
             questManager.enforceSingleQuest(player);
 
             questManager.backfillAetherXp(player);
