@@ -6245,5 +6245,7 @@ dark oak = keep (iron bands, peep hatch), warped = harbour (teal Dutch door, por
 - Core: `de.aetherion.core.world.DoorSwing` (config `doors.swing`, default on). On a click or redstone toggle of
   such a door, nearby players get the lower half as `half=upper` (drawn empty, same hitbox), an item display glides
   the leaf about the hinge in 7 ticks, then the real block comes back. Nothing saved; villager/mob toggles snap.
-- Live: pack swap + Core jar on every server. Next: the main island generator gives shore buildings warped doors,
-  mine and border dark oak, the farm oak (after the island-fix block patch, branch `claude/island-fix-1219`).
+- Main island generator: the shore tower's door is warped (harbour), the mine shed's and the border post's dark oak
+  (keep), the farm's oak (cottage); the town's houses (kit.py) stay spruce (townhouse). Live as a block patch: the
+  door cells from livepatch.py (two bare builds, before and after), no graft.
+- Live: pack swap (build_served_pack.py) + Core jar on every server.

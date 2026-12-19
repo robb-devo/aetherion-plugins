@@ -1060,8 +1060,8 @@ def weigh_house(w):
             c.set(x, yy, 3, kit.BOARDS.at(wx, wy, wz))
     for yy in (1, 2):
         c.set(W // 2, yy, 3, "air")
-    c.set(W // 2, 1, 3, "spruce_door[facing=north,half=lower,hinge=left,open=false,powered=false]")
-    c.set(W // 2, 2, 3, "spruce_door[facing=north,half=upper,hinge=left,open=false,powered=false]")
+    c.set(W // 2, 1, 3, "dark_oak_door[facing=north,half=lower,hinge=left,open=false,powered=false]")
+    c.set(W // 2, 2, 3, "dark_oak_door[facing=north,half=upper,hinge=left,open=false,powered=false]")
     c.set(2, 3, 3, "glass_pane"), c.set(W - 3, 3, 3, "glass_pane")
     kit.note(c, "scale", W // 2, 1, zf - 2, face="south")
     kit.note(c, "oreheap", 2, 1, zf - 1)

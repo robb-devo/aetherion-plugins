@@ -747,8 +747,8 @@ def yard(w, g, log=print):
     dxr = (bx1 + bx2) // 2
     for yy in (Y + 1, Y + 2):
         w.set(dxr, yy, bz2, "air")
-    w.set(dxr, Y + 1, bz2, "spruce_door[facing=south,half=lower,hinge=left,open=false]")
-    w.set(dxr, Y + 2, bz2, "spruce_door[facing=south,half=upper,hinge=left,open=false]")
+    w.set(dxr, Y + 1, bz2, "dark_oak_door[facing=south,half=lower,hinge=left,open=false]")
+    w.set(dxr, Y + 2, bz2, "dark_oak_door[facing=south,half=upper,hinge=left,open=false]")
     for x in (bx1 + 2, bx2 - 2):
         w.set(x, Y + 2, bz2, "glass_pane")
         w.set(x - 1, Y + 2, bz2 + 1, "spruce_trapdoor[facing=south,open=true,half=bottom]")

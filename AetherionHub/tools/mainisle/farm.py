@@ -448,8 +448,8 @@ def windmill(w, g):
     for y in (y0 + 1, y0 + 2):                                           # the door, east
         w.set(cx + int(r0), y, cz, "air")
         w.set(cx + int(r0) - 1, y, cz, "air")
-    w.set(cx + int(r0), y0 + 1, cz, "spruce_door[facing=west,half=lower,hinge=left,open=false,powered=false]")
-    w.set(cx + int(r0), y0 + 2, cz, "spruce_door[facing=west,half=upper,hinge=left,open=false,powered=false]")
+    w.set(cx + int(r0), y0 + 1, cz, "oak_door[facing=west,half=lower,hinge=left,open=false,powered=false]")
+    w.set(cx + int(r0), y0 + 2, cz, "oak_door[facing=west,half=upper,hinge=left,open=false,powered=false]")
     for k in (10, 16):                                                   # windows to the four winds
         r = int(round(rad(k)))
         for (dx, dz) in ((r, 0), (-r, 0), (0, r), (0, -r)):
