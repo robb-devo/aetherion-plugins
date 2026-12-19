@@ -1,6 +1,13 @@
 # Aetherion — Project state (read this first)
 
-Snapshot: **2026-12-10** (the Exile's lamps, the Faded, the island's books and names, the King's Road in the Borderlands, section "The Exile at the isles' level; what the Exile and the Borderlands tell"; before it every Exile boss in its own modelled matter, section "Every Exile boss in its own matter; the rifts' shades, the site rites"; before it the summoning round). Older: **2026-12-09** (Mining strand nearly done: last polish live 2026-12-09, the big design items live the same day at 12:22 CET, section "The big design items after the last polish"; next Combat, then the other skills). Older: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
+**Current state, 2026-12-19 (doc sweep):** everything on `main` up to `d2d2ec93` (PR #495) is **live on all ten
+servers** (hub, mmo-t, mmo-r, mmo-i, mmo-c, mmo-m, mmo-d, mmo-d1, mmo-d2, mmo-d3) since round **walk2**, 2026-12-19
+02:00-02:12 CET. **Not live yet:** PR #496 "Turret houses" (`0e2081af`, merged 02:23 CET, after that deploy; island
+generator and the main island's life plan, needs an island graft on mmo-r). Sections below that still say "NOT live"
+or "branch ..." without a deploy line were written before their round went out; when in doubt, this paragraph and
+"Live rounds since 2026-12-13" under "Live plugin builds" win.
+
+Older snapshot: **2026-12-10** (the Exile's lamps, the Faded, the island's books and names, the King's Road in the Borderlands, section "The Exile at the isles' level; what the Exile and the Borderlands tell"; before it every Exile boss in its own modelled matter, section "Every Exile boss in its own matter; the rifts' shades, the site rites"; before it the summoning round). Older: **2026-12-09** (Mining strand nearly done: last polish live 2026-12-09, the big design items live the same day at 12:22 CET, section "The big design items after the last polish"; next Combat, then the other skills). Older: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
 Newest section: **Robb's fourth run, round 2** (2026-12-06, after his test at 05:01 CET; at the end: EXP inside the status tile, the mission first top right, keys in words, the caption over the item name, the crab alone and dug out of the sand, sparrows on the Bell Steps, the map on Vince's lantern wall). Before it: **Robb's fourth run** (2026-12-06, PR #327, live since 04:03 CET; at the end: one place for each kind of screen info, EXP slower
 and told in one spot, no vanilla XP bar, the lift's cage on its rope, the Haul Road repaired before the first
 station, a stall for the gear trader, the wall map by the casino). Before it: **Robb's third run, round 3: the gaps closed** (2026-12-05, PR #318 + #321, live since 19:14 CET; at the end: the hub's moon gate at five wide, the chat net on the hub, the wipe's last stores). Before it: **Robb's third run, round 2: one display language, no chat, what really moved the camera** (2026-12-05, PR #316, live since 15:22 CET; at the end). Before it: **The private island's start, tidied** (2026-12-05; at the end). Before it: **Robb's third run: a wipe that reaches every backend, the first path, gallop, chest plates** (2026-12-05, PR #314, live since 13:26 CET; at the end). Before it: **The new Mining Isle: a pillar, 300 blocks down** (2026-12-04, live on mmo-r since 22:17 CET, own mine props since 22:52 CET; at the end). Before it: **Place names top right, and /place** (2026-12-04, live since 21:36 CET; at the end). Before it: **Round 5: Brann's anvil, old loadouts wiped, the last isle chat** (2026-12-04, live since 19:55 CET; at the end). Before it: **Brann's anvil: a drop hammer instead of the stone frame** (2026-12-04, live since 19:55 CET; at the end). Before it: **Mining test round 4: loadouts rebuilt as a wardrobe** and **Mining test round 3: the isle's set pieces and the specimen clutter** (2026-12-04, live since 19:11 CET; at the end). Before it: **Mining test round 2: guidance you can see** (2026-12-04, live since 18:46 CET; at the end). Before it: **Mining test round 1: quiet chat, every isle NPC in the bubble** (2026-12-04, live since 17:46 CET; at the end). Before it: **Jump pads: one fixed arc** (2026-12-04, live on mmo-r since 17:17 CET, the flatter arcs since 17:40 CET; at the end). Before it: **Temper's horseshoes have their own look** (2026-12-04, live since 15:37 CET; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, live since 15:37 CET; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
@@ -66,10 +73,11 @@ hosts the Lullveins, section "The Lullveins move to mmo-m"), and since 2026-11-2
 `morningbell`; every new player starts there, see "Tutorial isle Morningbell"). On 11-02 mmo-m was behind `main` on Core, Items and Quests, had no
 Helm agent and lacked the `aetherion-armor` datapack the other backends carry; nothing there is meant for players yet.
 
-## Round islewalk: the island walked through (2026-12-18, cloud session, branch `claude/islewalk-final`, NOT live)
+## Round islewalk: the island walked through (2026-12-18, cloud session, branch `claude/islewalk-final`; live 2026-12-18 13:42-13:54 CET, round islewalk, PR #484-#487)
 
-Nine branches of the round in one PR on `main` `f2ed029`. Built and checked in the cloud; nothing of it has run on a
-server or been seen in the game.
+Nine branches of the round in one PR on `main` `f2ed029`. Built and checked in the cloud, live since round islewalk (2026-12-18 13:54 CET). The bullets
+"Turret houses", "Beta courier" and "Round walk2" further down are later rounds: walk2 and the courier are live since
+2026-12-19 02:12 CET, the turret houses (PR #496) are not live yet.
 
 - **Island** (`AetherionHub/tools/mainisle`): the crane's slewing head on the crane house and the cog under it; the
   Tarn toll bar across the bridge head with its path level; Anker Harbour's west end eased; prop placement rules
@@ -170,6 +178,40 @@ its worlds, each with a void main world `deep` and the antechamber at its spawn.
   them over on its next PC access.
 - Live jar hashes, deploy times and backups are logged per deploy in `aetherion-ops/docs/LIVE_STATE_*.md` on Robb's PC
   (newest on top); the table below is the summary.
+
+## Live rounds since 2026-12-13 (newest first; details and rollbacks in `aetherion-ops/docs/LIVE_STATE_*.md`)
+
+Since round deepsplit (2026-12-17) a full round covers ten servers; before it seven. Every round below was clean in
+the logs (no stack line of ours) and nothing was rolled back. "Not seen in the game" holds for most of them.
+
+| Round | When (CET) | PRs | What changed on the servers |
+|---|---|---|---|
+| walk2 | 12-19 02:00-02:12 | #494, #495 | all 10; Core `320fe741`, Items `07c018b3`, Quests `93b4ab22`, AetherMobs `069abf1c`, BossEngine `dc6c654e`, Dungeons `dc7e7b81`, Beta `4e87b2e4`, Hub `1d849b96`, Pit `df5e50a0`; pack `f6774dc3`; 81 chunks grafted on mmo-r |
+| deeptactics | 12-18 23:13-23:26 | #493 | all 10, jars only; Dungeons `b80dfbc0`, BossEngine `c9de7f71`, Items `bf11a891` |
+| hollow | 12-18 19:50-20:02 | #488-#492 | all 10; Core `a1938f29`, Items `af3362e7`; no pack |
+| islewalk | 12-18 13:42-13:54 | #484-#487 | all 10; Core `a4910847`; pack `931a979d` |
+| vexfirst | 12-18 01:25-01:34 | (direct commit `d3bcef12`) | Quests `cd07c6ac` on the nine backends with Quests |
+| questplaces | 12-18 01:13-01:23 | #483 | all 10; Core `6fe0731c`; pack `5d9e501b` |
+| nickirun | 12-18 00:04-00:17 | #482 | all 10, jars only; Core `9d45ebf7` |
+| hubmap | 12-17 21:21 | #481 | hub only; pack `4c66e360` |
+| liftfix | 12-17 20:58-21:11 | #480 | all 10, jars only |
+| deepsplit | 12-17 17:45-18:14 | #478 | the Deep's floors on mmo-d1/2/3 |
+| islelife | 12-17 17:32-17:38 | #479 | all 7; pack `d13e8bdd`; 237 chunks grafted on mmo-r |
+| deepway | 12-17 14:58-15:04 | #477 | all 7, jars only |
+| deeppolish | 12-17 13:06-13:13 | #475 | all 7; pack `91b62f31` |
+| forageisle | 12-17 11:55-12:01 | #473 | all 7; pack `d11c8e98`; new Foraging Isle "The Old Heart" |
+| islepolish | 12-17 10:40-10:46 | #471 | all 7; pack `858d78fe` |
+| deep | 12-17 01:41-01:47 | #469 | all 7; pack `70f1dcb4`; the Deep (dungeons rebuilt) |
+| fishmode | 12-16 22:47-22:51 | | the six MMO backends; Fishing fix |
+| mainisle | 12-16 16:22-16:27 | direct push `b40c3bab`, with #457-#462 | all 7; pack `70bb5eb1`, Items `a9f3a2cd`; new main island on mmo-r, the Stash, one combat curve |
+| smoothbody | 12-14 00:30-00:33 | #455 | BossEngine `beee68b1` |
+| mbfix | 12-13/14 | #454 | mmo-r/c/t/d only; the rest came with the later full rounds |
+| lullsounds | 12-13 20:54-21:00 | #453 | all 7; Core `237a71fe`, Items `3a5d56f2`; pack `8425ccbc` |
+| mbv2 | 12-13 19:38-19:46 | #451 | all 7, jars only |
+| deadcontent | 12-13 | #448, #449 | all 7 |
+| lullmove | 12-13 14:16-14:22 | #440, #442 | all 7; Core `3bce590a`, Mining `67b4e0b0` |
+
+The tables of rounds 1 to 12 below are history.
 
 ## Live plugin builds (sha256 prefix, 2026-12-05 03:24 CET)
 
@@ -775,7 +817,7 @@ lobby. Hub and Fishing left mmo-d on 10-20 (jars in `plugins.bak-pre-mmod-cleanu
 there Dungeons registers `/spawn` and `/hub` itself and sends players back to the main world. StressBots left mmo-r and mmo-d on 10-19 (jar in the ship backup, data folder kept).
 Old Farming left mmo-d on 10-19 (it piled ~283k ambient mobs into one chunk).
 
-## The Stash replaces the sacks (2026-12-15, cloud session, branch `claude/stash`, NOT live)
+## The Stash replaces the sacks (2026-12-15, cloud session, branch `claude/stash`, PR #461; live since round mainisle, 2026-12-16)
 
 Robb 2026-12-15: the backpacks (Hypixel-like sacks) go; in their place a Stash in the Journal under Storage, laid
 out like the skill pages (every category, click one, a page of its resources), led to by the red thread on mmo-r,
@@ -1772,7 +1814,7 @@ rarities, habitats, the rig and the gaits stay as they were; what changed is wha
 - **Open**: rarity looks beyond the shiny atlas and the effects (a crest or the like per rarity is not modelled),
   menu icons are still heads, German pet texts.
 
-## Neko, a hidden pet for two players (2026-12-18, branch `claude/neko-pet`)
+## Neko, a hidden pet for two players (2026-12-18, branch `claude/neko-pet`, PR #486 live since round islewalk, PR #490 since round hollow, both 2026-12-18)
 
 Robb's wish for Nicki: her black-and-white cat as a pet. Only `/neko` brings her, and only for two accounts.
 - **Bond**: `pet/NekoBond` holds the two account ids as SHA-256 of `"lullvane-neko:" + uuid` (public repo). No rank,
