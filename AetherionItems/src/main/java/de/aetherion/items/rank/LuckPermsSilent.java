@@ -38,6 +38,21 @@ final class LuckPermsSilent {
             "essentials.fly.safelogin"
     };
 
+    /** Builder: own game mode (vanilla /gamemode and Essentials), on top of the Content Kit. */
+    static final String[] BUILDER_PERMISSIONS = {
+            "minecraft.command.gamemode",
+            "essentials.gamemode",
+            "essentials.gamemode.survival",
+            "essentials.gamemode.creative",
+            "essentials.gamemode.adventure",
+            "essentials.gamemode.spectator",
+            "essentials.gm",
+            "essentials.gmc",
+            "essentials.gms",
+            "essentials.gma",
+            "essentials.gmsp"
+    };
+
     private static final String FULL_DEV = "aetherion.dev";
 
     static {
@@ -93,8 +108,8 @@ final class LuckPermsSilent {
             api.getGroupManager().saveGroup(group);
         });
         // Cosmetic-only ultras. No tools. Do not negate aetherion.dev — an admin
-        // who also wears Citrus, Beta or Builder must keep the full DEV tree.
-        for (String cosmetic : List.of("citrus", "beta", "builder")) {
+        // who also wears Citrus or Beta must keep the full DEV tree.
+        for (String cosmetic : List.of("citrus", "beta")) {
             api.getGroupManager().createAndLoadGroup(cosmetic).thenAccept(group -> {
                 if (group == null) {
                     return;
@@ -105,6 +120,19 @@ final class LuckPermsSilent {
                 api.getGroupManager().saveGroup(group);
             });
         }
+        // Builder (Robb 19.12., for his cousin): the Content Kit plus their own game mode, so they can build in
+        // creative. Not the full DEV tree.
+        api.getGroupManager().createAndLoadGroup("builder").thenAccept(group -> {
+            if (group == null) {
+                return;
+            }
+            group.data().add(PermissionNode.builder("aetherion.rank.builder").value(true).build());
+            grantContentKit(group);
+            for (String node : BUILDER_PERMISSIONS) {
+                group.data().add(PermissionNode.builder(node).value(true).build());
+            }
+            api.getGroupManager().saveGroup(group);
+        });
         for (String staff : List.of("moderator", "mod")) {
             api.getGroupManager().loadGroup(staff).thenAccept(optional -> optional.ifPresent(group -> {
                 grantContentKit(group);

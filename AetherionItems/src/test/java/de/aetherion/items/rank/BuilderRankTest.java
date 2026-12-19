@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Builder (Robb 19.12.): a permanent cosmetic special rank anyone can be given from the Dev Menu. */
+/** Builder (Robb 19.12.): a permanent special rank anyone can be given from the Dev Menu (own game mode + Content Kit). */
 class BuilderRankTest {
 
     @Test

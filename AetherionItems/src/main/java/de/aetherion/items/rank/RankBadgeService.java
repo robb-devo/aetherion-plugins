@@ -46,6 +46,7 @@ public final class RankBadgeService implements Listener {
             new Rank("mvpplusplus", 90, "&6[MVP&c++&6] &f", "§6MVP§c++"),
             // Ultra extras — high TAB, never parked on the XP row.
             // Builder 92 (cosmetic, no build rights) · Beta 93 (rainbow) · Citrus 94 (citrus dye) · Monkey 95 (content + celestial) · Admin 100.
+            // Builder: Content Kit and own game mode (LuckPermsSilent.BUILDER_PERMISSIONS), not full DEV.
             new Rank("builder", 92, "&2[&aBuilder&2] &f", "§a§lBuilder"),
             new Rank("beta", 93, RainbowDye.prefixStatic(), "§d§lBeta Tester"),
             new Rank("citrus", 94, CitrusDye.prefixStatic(), "§e§lCitrus"),
@@ -605,6 +606,10 @@ public final class RankBadgeService implements Listener {
         applyLuckPerms(playerId, aetherionGroup(playerId), extraFor(playerId));
         Player online = Bukkit.getPlayer(playerId);
         if (online != null && online.isOnline()) {
+            // Builder could switch to creative: taking the rank away puts them back on their feet.
+            if ("builder".equals(key) && !online.isOp() && online.getGameMode() != org.bukkit.GameMode.SURVIVAL) {
+                online.setGameMode(org.bukkit.GameMode.SURVIVAL);
+            }
             paint(online);
         }
         return true;
