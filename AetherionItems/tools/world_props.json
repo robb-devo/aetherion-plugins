@@ -3898,6 +3898,17 @@
   "foot": 0,
   "lights": []
  },
+ "secret_beacon": {
+  "cmd": 9638,
+  "foot": 2.4,
+  "lights": [
+   [
+    8.0,
+    9.6,
+    8.0
+   ]
+  ]
+ },
  "secret_bones": {
   "cmd": 9620,
   "foot": 0.0,

@@ -616,7 +616,12 @@ def build(w, g, log=print):
     for i, (x, z) in enumerate(P.CAPITAL_WALL):
         if any(abs(x - gx) + abs(z - gz) < 26 for (gx, gz, _) in P.GATES.values()):
             continue
-        ramparts.tower(w, t, x, z, size=7, floors=3, seed=i)
+        # no two neighbouring towers wear the same cap: roofing, cap profile and height change round the wall
+        v = (i * 5 + 2) % 6
+        rf = (kit.SLATE, kit.REDTILE, kit.SHINGLE, kit.SLATE, kit.REDWOOD, kit.TEAL)[v]
+        pr = ("steep", "pavilion", "spire", "needle", "pavilion", "steep")[v]
+        ramparts.tower(w, t, x, z, size=7, floors=(3, 3, 4, 3, 3, 4)[v], prof=pr,
+                       style=ramparts.TOWER.but(roof=rf), seed=i)
     for name, (gx, gz, side) in P.GATES.items():
         ramparts.gatehouse(w, t, gx, gz, side, name=name, seed=len(name))
     plots = layout(t)

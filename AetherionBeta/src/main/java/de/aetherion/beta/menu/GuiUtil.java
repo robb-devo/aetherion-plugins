@@ -5,10 +5,17 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 public final class GuiUtil {
+
+    private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
 
     private GuiUtil() {
     }
@@ -21,11 +28,16 @@ public final class GuiUtil {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.setDisplayName(name);
+            // like every page of the journal: no vanilla italics on names and lore
+            meta.displayName(LEGACY.deserialize(name).decoration(TextDecoration.ITALIC, false));
             if (lore != null && !lore.isEmpty()) {
-                meta.setLore(lore);
+                List<Component> lines = new ArrayList<>();
+                for (String line : lore) {
+                    lines.add(LEGACY.deserialize(line).decoration(TextDecoration.ITALIC, false));
+                }
+                meta.lore(lines);
             }
-            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
+            meta.addItemFlags(ItemFlag.values());
             item.setItemMeta(meta);
         }
         return item;

@@ -420,6 +420,8 @@ def stope_cells(Xg, Yg, Zg):
 def _flight(v, x1, x2, z0, dz, y0, n, stairs):
     """A flight of n steps down: the first step's block at (z0, y0), each next one a cell on (dz) and one down,
     five cells of air over each (Robb, 2026-12-17: a block more headroom, nobody bumps the head on the way down).
+    Round walk2 (Robb 2026-12-19: "die Treppe geht nicht bis ganz nach oben"): the top step stands in the floor it
+    leaves (y0 is the floor's own block), no longer a block below it.
     The steps go into `stairs` as (x1, x2, y, z, facing, step)."""
     up = "north" if dz > 0 else "south"                                  # the way one climbs it
     for i in range(n):
@@ -442,14 +444,14 @@ def deep_cavity():
     v.box(lx, L3 + 1, lz, lx, FLOOR, lz)                                  # the ladderway
     # incline A: from the hall's south end down to level II (two flights, a landing between)
     v.box(87, FLOOR + 1, 126, 89, FLOOR + 5, 130)
-    _flight(v, 87, 89, 131, 1, FLOOR - 1, 9, stairs)                     # y 75..67, z 131..139
+    _flight(v, 87, 89, 130, 1, FLOOR, 10, stairs)                        # y 76..67, z 130..139 (the top step is at the floor)
     v.box(87, FLOOR - 9, 140, 93, FLOOR - 5, 142)                        # the landing (floor 66)
-    _flight(v, 91, 93, 139, -1, FLOOR - 11, 7, stairs)                   # y 65..59, z 139..133
+    _flight(v, 91, 93, 140, -1, FLOOR - 10, 8, stairs)                   # y 66..59, z 140..133
     v.box(91, L2 + 1, 130, 93, L2 + 5, 132)
     # incline B: from the station of level II down to level III
-    _flight(v, 91, 93, sz1 - 1, -1, L2 - 1, 9, stairs)                   # y 57..49, z 117..109
+    _flight(v, 91, 93, sz1, -1, L2, 10, stairs)                          # y 58..49, z 118..109
     v.box(87, L2 - 9, 106, 93, L2 - 5, 108)                              # the landing (floor 48)
-    _flight(v, 87, 89, 109, 1, L2 - 11, 7, stairs)                       # y 47..41, z 109..115
+    _flight(v, 87, 89, 108, 1, L2 - 10, 8, stairs)                       # y 48..41, z 108..115
     v.box(87, L3 + 1, 116, 89, L3 + 5, 117)
     # level II: the haulage drift west, the crosscut north, the crib, the gallery east
     v.box(57, L2 + 1, 120, sx1 - 1, L2 + 4, 124)

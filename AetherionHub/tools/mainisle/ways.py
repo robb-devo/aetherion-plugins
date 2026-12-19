@@ -162,7 +162,7 @@ def lamps(w, g, log=print):
     return count
 
 
-def _city_ok(w, t, x, z, y, stages, held):
+def _city_ok(w, t, x, z, y, stages, held, strict=True):
     u = t.get(x, z)
     if u not in (T.FORE, T.SQUARE, T.GREEN, T.FREE):
         return False
@@ -173,8 +173,16 @@ def _city_ok(w, t, x, z, y, stages, held):
         return False
     if not PR.solid(w, x, y - 1, z) or not all(PR.free(w, x, y + k, z) for k in range(3)):
         return False
+    if strict:
+        # Robb 2026-12-19: posts stood weirdly, wedged in an alley beside a bench. A post gets open ground: no house
+        # or wall within two cells, no bench, lamp or other note within three.
+        for ax in range(-2, 3):
+            for az in range(-2, 3):
+                if t.get(x + ax, z + az) in (T.BUILT, T.WALL, T.YARD, T.KEEP):
+                    return False
     for (hx, hz, r) in held:
-        if abs(hx - x) <= r and abs(hz - z) <= r:
+        reach = max(r, 3) if strict else r
+        if abs(hx - x) <= reach and abs(hz - z) <= reach:
             return False
     if stages.hit((x - 0.2, y, z - 0.2, x + 1.2, y + 3.0, z + 1.2)):
         return False
@@ -205,29 +213,32 @@ def signposts(w, g, log=print):
         if not w.inside(ax, 0, az):
             continue
         best = None
-        for dx in range(-6, 7):
-            for dz in range(-6, 7):
-                x, z = ax + dx, az + dz
-                y = kit.feet(w, x, z, P.TOWN_Y + 6) if w.inside(x, 0, z) else None
-                if y is None or abs(y - (P.TOWN_Y + 1)) > 2 and where != "quay":
-                    continue
-                if where == "quay":
-                    if not (PR.solid(w, x, y - 1, z) and all(PR.free(w, x, y + k, z) for k in range(3))):
+        for strict in (True, False):
+            for dx in range(-8 if strict else -6, 9 if strict else 7):
+                for dz in range(-8 if strict else -6, 9 if strict else 7):
+                    x, z = ax + dx, az + dz
+                    y = kit.feet(w, x, z, P.TOWN_Y + 6) if w.inside(x, 0, z) else None
+                    if y is None or abs(y - (P.TOWN_Y + 1)) > 2 and where != "quay":
                         continue
-                    if any(abs(hx - x) <= r and abs(hz - z) <= r for (hx, hz, r) in held):
+                    if where == "quay":
+                        if not (PR.solid(w, x, y - 1, z) and all(PR.free(w, x, y + k, z) for k in range(3))):
+                            continue
+                        if any(abs(hx - x) <= r and abs(hz - z) <= r for (hx, hz, r) in held):
+                            continue
+                        if stages.hit((x - 0.2, y, z - 0.2, x + 1.2, y + 3.0, z + 1.2)):
+                            continue
+                        ix, iz = x - P.X0, z - P.Z0
+                        if g.h2[iz, ix] >= 0:                                   # beside the quay's road, not on it
+                            continue
+                        if not any(g.h2[iz + b2, ix + a2] >= 0 for a2, b2 in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                            continue
+                    elif not _city_ok(w, t, x, z, y, stages, held, strict):
                         continue
-                    if stages.hit((x - 0.2, y, z - 0.2, x + 1.2, y + 3.0, z + 1.2)):
-                        continue
-                    ix, iz = x - P.X0, z - P.Z0
-                    if g.h2[iz, ix] >= 0:                                   # beside the quay's road, not on it
-                        continue
-                    if not any(g.h2[iz + b2, ix + a2] >= 0 for a2, b2 in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                        continue
-                elif not _city_ok(w, t, x, z, y, stages, held):
-                    continue
-                d = dx * dx + dz * dz
-                if best is None or d < best[0]:
-                    best = (d, x, y, z)
+                    d = dx * dx + dz * dz
+                    if best is None or d < best[0]:
+                        best = (d, x, y, z)
+            if best is not None:
+                break
         if best is None:
             lost.append(where)
             continue

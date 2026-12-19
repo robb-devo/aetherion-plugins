@@ -1092,6 +1092,14 @@ class Placer:
             return self.miss(n, "no room")
         y, up = seat
         e = put(w, name, x + 0.5, y, z + 0.5, yaw=yaw_of(face), scale=scale, up=up, src=n["key"])
+        track = getattr(w, "rail_cells", None) or {}
+        if track:
+            # Robb 2026-12-19: a big cart stood across the minecarts' rails. A wheeled prop keeps two cells off a track.
+            box = world_box(e)
+            for (rx, ry, rz) in track:
+                if abs(ry - y) <= 1 and box[0] - 0.6 <= rx + 0.5 <= box[3] + 0.6 and box[2] - 0.6 <= rz + 0.5 <= box[5] + 0.6:
+                    w.props.remove(e)
+                    return self.miss(n, "on a track")
         body(w, x, y, z, cells, e["yaw"])
         self.done(n["key"])
 
@@ -1745,6 +1753,38 @@ def weed(w, log=print):
     log("props: %d cells of grass and flowers cut where a thing stands" % cut)
 
 
+def rail_cells(w):
+    """Every straight rail block of the world: {(x, y, z): yaw of the track prop that replaces it}."""
+    import numpy as np
+    ids = {}
+    for i, name in enumerate(w.palette):
+        base = name.replace("minecraft:", "")
+        if base.startswith(("rail", "powered_rail", "detector_rail", "activator_rail")):
+            if "shape=east_west" in base:
+                ids[i] = 90.0
+            elif "shape=north_south" in base:
+                ids[i] = 0.0
+    out = {}
+    if ids:
+        yy, zz, xx = np.nonzero(np.isin(w.blocks, list(ids)))
+        for iy, iz, ix in zip(yy.tolist(), zz.tolist(), xx.tolist()):
+            out[(ix + w.x0, iy + w.y0, iz + w.z0)] = ids[int(w.blocks[iy, iz, ix])]
+    return out
+
+
+def rails_to_props(w, cells, log=print):
+    """Round walk2 (Robb 2026-12-19: "wir haben auf mmo-t eigene Mine Rails gebaut, wieso nutzt du hier wieder die
+    Vanilla"): the island's tracks are the pack's own rail piece, one a block, like the Morningbell quarry's."""
+    n = 0
+    for (x, y, z), yaw in sorted(cells.items()):
+        if w.name(x, y, z).startswith(("rail", "powered_rail", "detector_rail", "activator_rail")):
+            w.set(x, y, z, "air")
+            put(w, "rail", x + 0.5, y, z + 0.5, yaw=yaw, src="rail")
+            n += 1
+    log("props: %d vanilla rails became the pack's own rail pieces" % n)
+    return n
+
+
 MOOR_REACH = 9.5                                                    # a line is never longer than this
 HULL_BAND = (2, 8)                                                  # the rail: this far above the water
 
@@ -1825,11 +1865,13 @@ def moor(w, log=print):
 def dress(w, g, log=print):
     """Lamps first (their light cells are taken), then every note."""
     rules = Rules(w, g)
+    w.rail_cells = rail_cells(w)                                         # before the notes: a wagon keeps off a track
     lost = lamps(w, g, rules, log)
     p = Placer(w, g, log, rules)
     for n in getattr(w, "notes", []):
         if w.inside(n["x"], n["y"], n["z"]):
             p.settle(n)
+    rails_to_props(w, w.rail_cells, log)
     weed(w, log)
     moor(w, log)
     n_props = len(w.props)

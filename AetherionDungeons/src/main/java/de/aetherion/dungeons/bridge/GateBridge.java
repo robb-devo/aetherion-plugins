@@ -119,7 +119,6 @@ public final class GateBridge implements Listener {
                 || !tune.b("hub-portal.enabled")) {
             return;
         }
-        herald(event);
         if (!inPortal(event.getTo()) || inPortal(event.getFrom())) {
             return;
         }
@@ -134,44 +133,8 @@ public final class GateBridge implements Listener {
         toHub(player);
     }
 
-    /** When each player last heard Rook's word at the Deepgate. */
-    private final Map<UUID, Long> heard = new ConcurrentHashMap<>();
-    private static final long HERALD_AGAIN_MS = 15L * 60_000L;
-
-    /**
-     * Somebody walks up to the Deepgate: Rook, who keeps it, says where the stair goes (2026-12-17, Robb: "niemand
-     * sagt bescheid"). On the caption plate, never the chat; once in a quarter of an hour. {@code hub-portal.herald}
-     * false keeps him quiet; {@code hub-portal.herald-radius} (blocks round the gate, default 9) is how near.
-     */
-    private void herald(PlayerMoveEvent event) {
-        Location to = event.getTo();
-        Location from = event.getFrom();
-        if (to == null || to.getWorld() == null || (from.getBlockX() == to.getBlockX() && from.getBlockY() == to.getBlockY()
-                && from.getBlockZ() == to.getBlockZ())
-                || !tune.main().getBoolean("hub-portal.herald", true)
-                || !to.getWorld().getName().equalsIgnoreCase(tune.s("hub-portal.world"))) {
-            return;
-        }
-        double reach = tune.main().getDouble("hub-portal.herald-radius", 9.0);
-        double dx = to.getX() - tune.d("hub-portal.x");
-        double dz = to.getZ() - tune.d("hub-portal.z");
-        double dy = to.getY() - tune.d("hub-portal.y");
-        if (dx * dx + dz * dz > reach * reach || Math.abs(dy) > 7.0 || inPortal(to)) {
-            return;
-        }
-        Player player = event.getPlayer();
-        long now = System.currentTimeMillis();
-        Long last = heard.get(player.getUniqueId());
-        if (last != null && now - last < HERALD_AGAIN_MS) {
-            return;
-        }
-        heard.put(player.getUniqueId(), now);
-        de.aetherion.core.api.Spoken.line(player, "Rook", Say.t(player,
-                "This is the Deepgate. The stair goes down to the Undercroft, the Dungeon Hub. A few steps and the dark"
-                        + " takes you there.",
-                "Das ist das Deepgate. Die Treppe führt hinab in die Unterkirche, zum Dungeon Hub. Ein paar Stufen, dann"
-                        + " trägt dich das Dunkel hin."));
-    }
+    // Rook keeps the Deepgate and says nothing (Robb 2026-12-19: his word on the caption plate, bottom centre, was
+    // wrong: "er soll da einfach nur davor stehen"). The gate is marked by the building itself.
 
     /**
      * LOWEST: the character must be in place before other plugins' join handlers read it (loadouts, quests, pets).
@@ -188,7 +151,6 @@ public final class GateBridge implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         cooldown.remove(event.getPlayer().getUniqueId());
         joinGrace.remove(event.getPlayer().getUniqueId());
-        heard.remove(event.getPlayer().getUniqueId());
     }
 
     /** Join (and plugin reload): one pipeline for every arrival. */
