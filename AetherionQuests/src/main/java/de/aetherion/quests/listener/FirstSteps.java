@@ -126,6 +126,10 @@ public final class FirstSteps {
                     Strands.ledgerClosing(player, npc, questManager);
                     return true;
                 }
+                // the roads are open: one short line and her menu at once (Robb 2026-12-19)
+                if (Strands.ledgerMenu(player, npc, questManager)) {
+                    return true;
+                }
                 if (MountChain.flag(player, HookChain.DONE) && once(player, LEDGER_OPEN)) {
                     say(player, "ledger", "first_steps.ledger_open",
                             "Horse and hook: now the whole island is yours. Talk to me when you want a road, I send you anywhere.");

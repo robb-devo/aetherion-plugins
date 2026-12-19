@@ -376,6 +376,8 @@ public class NpcListener implements Listener {
         if ("ledger".equalsIgnoreCase(npc.getId()) && FirstSteps.ledger(player, npc, questManager)) {
             return;
         }
+        // a person of another road starts that road; Ledger is no gate (Robb 2026-12-19)
+        Strands.adoptByNpc(player, npc.getId(), questManager);
         if ("booster_tutor".equalsIgnoreCase(npc.getId()) && MountChain.temper(player, npc)) {
             return;
         }

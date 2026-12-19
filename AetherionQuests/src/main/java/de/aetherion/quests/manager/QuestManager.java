@@ -585,6 +585,18 @@ public class QuestManager {
         }
 
 
+        // Robb 2026-12-19 (after Border Rites aborted Vex's lesson): taking a quest never drops a quest a skill road
+        // stands on. The new one waits until that one is done; dropping it stays a choice in the Journal.
+        Quest road = runningRoadQuest(player, quest);
+        if (road != null) {
+            boolean german = de.aetherion.quests.lang.LangPack.german(player);
+            player.sendMessage(german
+                    ? "§7Erst §f" + titleFor(player, road) + "§7 abschließen: die Quest gehört zu deinem Weg."
+                    : "§7Finish §f" + titleFor(player, road) + "§7 first: it is part of your road.");
+            return false;
+        }
+
+
         // A-15: finished quests (READY) are never dropped. Dropping an active quest that has progress waits for a
         // second accept of the same quest within a minute, so nobody loses work by clicking the wrong chip.
         List<Quest> atRisk = activeWithProgress(player, quest);
@@ -2473,6 +2485,24 @@ public class QuestManager {
      * Active quests other than {@code keep} with at least one counted objective step, and a held story step (the
      * Lullaby, {@code lullaby_*}) even without one: a rite boss kill would be lost for it (design 3.4, A-15 a).
      */
+    /** The quests the skill roads stand on (Strands, FightRoad): accepting another quest never drops one of them. */
+    private static final java.util.Set<String> ROAD_QUESTS = java.util.Set.of(
+            "lesson_steel", "border_rites", "first_shift", "canopy_sample", "a_good_catch", "a_simple_craft");
+
+    /** A road quest other than {@code next} that runs right now, or null. */
+    private Quest runningRoadQuest(Player player, Quest next) {
+        for (String id : ROAD_QUESTS) {
+            if (next != null && id.equalsIgnoreCase(next.getId())) {
+                continue;
+            }
+            Quest quest = getQuest(id);
+            if (quest != null && getQuestState(player, quest) == QuestState.ACTIVE) {
+                return quest;
+            }
+        }
+        return null;
+    }
+
     private List<Quest> activeWithProgress(Player player, Quest keep) {
         List<Quest> out = new ArrayList<>();
         for (Quest quest : quests.values()) {
