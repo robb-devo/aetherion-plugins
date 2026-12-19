@@ -311,6 +311,9 @@ ui:
       m3_ready_one: "Otto · ein Auftrag bereit zur Abgabe"
       m3_ready: "Otto · {n} Aufträge bereit zur Abgabe"
       m3b: "Für Spitzhacke 3 abbauen und pressen: Comp. Copper {c}/2 · Comp. Iron {i}/2"
+      m3_ore: "Für Spitzhacke 3 abbauen: Kupfer {c}/256 · Eisen {i}/256"
+      m3_press_copper: "Herstellen: Compressed Copper · Rezeptbuch"
+      m3_press_iron: "Herstellen: Compressed Iron · Rezeptbuch"
       m3_pad: "Spring zur Mining-Insel · bau dort Kupfer und Eisen für Spitzhacke 3 ab"
       iron_any: "Bau Eisen ab {n} · überall"
       m8: "Fahr mit dem Lift zur Last Lamp · dann Kalles Kettenschacht hinab"
@@ -520,6 +523,9 @@ ui:
       forage_done: "Die Foraging-Insel gehört dir, bis hinauf zum Old Heart. Pells Lumber Board, Junipers Forest Ledger und die Crown Finds zahlen weiter, und der Ritustisch am Wayshrine nimmt dein Kernholz."
       fish_done: "Die Fishing-Insel gehört dir. Odile kauft deine Trophäen, Tillys Köder und Hesks Räucherei zahlen weiter, und ab und zu kreist der Eldermaw im großen See."
       none: "Kein Pfeil. Such dir einen Weg bei Miss Ledger oder im Journal aus, wann immer du willst."
+  rite_keeper:
+    gate_vex: "§7Der Rite Warden wartet. Erst die Lektion von §eSergeant Vex§7 am Tor der Borderlands."
+    gate_cinder: "§7Der Rite Warden wartet. Erst soll §eCinder§7 dir in den Borderlands einen Enterhaken knoten."
 
 progress:
   catch_pet: "Fang ein Pet"
