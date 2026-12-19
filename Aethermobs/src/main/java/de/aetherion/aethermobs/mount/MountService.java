@@ -9,6 +9,7 @@ import de.aetherion.core.AetherKeys;
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudFocus;
+import de.aetherion.core.api.HudNotes;
 import de.aetherion.core.api.AetherServices;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -155,7 +156,8 @@ public final class MountService implements Listener, Runnable {
         this.ownerKey = new NamespacedKey(plugin, "mount_owner");
         this.ownedKey = new NamespacedKey(plugin, "mounts_owned");
         this.entityKey = new NamespacedKey(plugin, "mount_entity");
-        this.toldKey = new NamespacedKey(plugin, "mount_gallop_told");
+        // a new key (Robb 2026-12-19: he never noticed the old action bar line), so everybody sees the card again
+        this.toldKey = new NamespacedKey(plugin, "mount_gallop_told2");
         try {
             de.aetherion.core.api.HudFocus.slim(FOCUS);
         } catch (LinkageError older) {
@@ -448,8 +450,24 @@ public final class MountService implements Listener, Runnable {
         }
         pdc.set(toldKey, PersistentDataType.INTEGER, told + 1);
         boolean de = AetherServices.german(player);
-        ActionBarLane.show(player, Component.text(de ? "Galopp: Linksklick oder zweimal kurz Vorwärts."
-                : "Gallop: left-click or tap forward twice.", NamedTextColor.GRAY), 120, 0);
+        // Robb 2026-12-19: show it properly, the action bar line went unnoticed. A note card beside the compass
+        // (the same as every other hint), the action bar only where the pack's HUD is off.
+        boolean shown = false;
+        try {
+            shown = HudNotes.show(player, BarChrome.Icon.PAW,
+                    Component.text(de ? "Schneller reiten" : "Ride faster"), NamedTextColor.GOLD,
+                    java.util.List.of(
+                            Component.text(de ? "Zweimal kurz W oder Sprint-Taste: Galopp" : "Double-tap W or Sprint: gallop",
+                                    NamedTextColor.GRAY),
+                            Component.text(de ? "Linksklick treibt auch an" : "Left-click spurs it on too",
+                                    NamedTextColor.GRAY)), 160);
+        } catch (LinkageError | RuntimeException older) {
+            // an older Core: the action bar below
+        }
+        if (!shown) {
+            ActionBarLane.show(player, Component.text(de ? "Galopp: zweimal kurz W, Sprint-Taste oder Linksklick."
+                    : "Gallop: double-tap W, Sprint or left-click.", NamedTextColor.GRAY), 120, 0);
+        }
     }
 
     // ------------------------------------------------------------------ gallop + breath

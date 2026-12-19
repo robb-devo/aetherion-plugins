@@ -262,6 +262,12 @@ COPY = (
     'assets/minecraft/models/item/fishing_rod_t3.json',
     'assets/minecraft/models/item/fishing_rod_t4.json',
     'assets/minecraft/models/item/fishing_rod_t5.json',
+    # the blueprint tools of the ore trolls and the Surveyor (same generator, same rule; Robb 2026-12-19)
+    'assets/minecraft/models/item/vein_siphon.json',
+    'assets/minecraft/models/item/canopy_cleaver.json',
+    'assets/minecraft/models/item/bounty_hoe.json',
+    'assets/minecraft/models/item/tide_latch.json',
+    'assets/minecraft/models/item/resonance_scythe.json',
 )
 # The skill pages (gen_skill_tree_art.py, 2026-12-11): the art font and its atlases, and the vanilla text moved to
 # the pages' rows (skt_<y>.json, one per row height the generator uses).
@@ -330,6 +336,10 @@ DROP = (
     # hand and the bag. The models decide alone now (2026-11-29).
 ) + tuple('assets/minecraft/%s/cit/aetherion_items/catch_sphere_%s.properties' % (kind, tier)
           for kind in ('citresewn', 'optifine') for tier in ('common', 'rare', 'epic', 'legendary'))
+# The first pack's CIT rules for three blueprint tools (the tool's name -> a flat sprite): on Robb's modpack they would
+# draw the old sprite over the 3D models of 2026-12-19. The Resonance Scythe's rule names paper (its page), it stays.
+DROP += tuple('assets/minecraft/%s/cit/aetherion_items/tool_%s.properties' % (kind, tool)
+              for kind in ('citresewn', 'optifine') for tool in ('vein_siphon', 'bounty_hoe', 'tide_latch'))
 STAMP = (2026, 1, 1, 0, 0, 0)
 
 
