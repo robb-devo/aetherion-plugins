@@ -82,9 +82,10 @@ public final class FriendCommands {
         }
         player.sendMessage(t(player, "§7Request sent to §f" + other.name() + "§7.",
                 "§7Anfrage an §f" + other.name() + " §7geschickt."));
-        Mailbox.note(other.id(), "Friend request", "Freundschaftsanfrage",
-                "§f" + player.getName() + " §7· /friend accept " + player.getName(),
-                "§f" + player.getName() + " §7· /friend accept " + player.getName());
+        // Robb 2026-12-19: in the chat, with how to take it (clickable, so the chat gate lets it through)
+        Mailbox.ask(other.id(), "§e" + player.getName() + " §7wants to be your friend §8(/friend accept " + player.getName() + ")§7.",
+                "§e" + player.getName() + " §7möchte dein Freund sein §8(/friend accept " + player.getName() + ")§7.",
+                "/friend accept " + player.getName(), "/friend deny " + player.getName());
     }
 
     /**

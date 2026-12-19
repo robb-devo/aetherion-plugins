@@ -322,9 +322,7 @@ public final class StrikeRhythm {
         Location ear = at == null ? player.getLocation() : at.clone().add(0.5, 0.5, 0.5);
         if (state.beat % 4 == 1) {
             de.aetherion.core.api.Vfx.own(player, "mine.strike_good", 0.8f, 0.85f);
-            if (state.tier.ordinal() >= Tier.SEAM.ordinal()) {
-                player.playSound(ear, Sound.BLOCK_ANVIL_PLACE, SoundCategory.PLAYERS, 0.08f, 1.6f);
-            }
+            // Robb 19.12.: the anvil clang on every fourth strike got on his nerves (worst in Ember Hour), gone.
             return;
         }
         state.noteStep += state.direction;

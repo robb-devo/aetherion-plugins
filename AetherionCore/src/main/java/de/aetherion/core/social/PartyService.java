@@ -140,7 +140,10 @@ public final class PartyService implements PartyAccess {
         }
         PartyBook.invite(target, leader.getUniqueId(), leader.getName());
         leader.sendMessage("§aInvited §f" + targetName + "§a. They have 60 seconds.");
-        Mailbox.send(target, "§e" + leader.getName() + " §7invited you to a party. §a/party accept");
+        // Robb 2026-12-19: a short chat line with how to take it (clickable, so the chat gate lets it through)
+        Mailbox.ask(target, "§e" + leader.getName() + " §7invited you to a party §8(60s, /party accept)§7.",
+                "§e" + leader.getName() + " §7lädt dich in eine Party ein §8(60s, /party accept)§7.",
+                "/party accept", "/party deny");
         return true;
     }
 

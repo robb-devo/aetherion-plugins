@@ -503,8 +503,9 @@ public final class MineEvents implements Listener {
                 if (activeTicks % 20 == 0) {
                     for (Player visitor : visitors) {
                         de.aetherion.core.api.Vfx.particle(visitor, Particle.LAVA, visitor.getLocation().add(0, 2.5, 0), 1, 5.0, 1.0, 5.0, 0.0);
-                        if (activeTicks % 100 == 0) {
-                            visitor.playSound(visitor.getLocation(), Sound.BLOCK_ANVIL_LAND, SoundCategory.AMBIENT, 0.12f, 0.6f);
+                        // Robb 19.12.: no anvil clang every five seconds, just a soft lava pop now and then.
+                        if (activeTicks % 300 == 0) {
+                            visitor.playSound(visitor.getLocation(), Sound.BLOCK_LAVA_POP, SoundCategory.AMBIENT, 0.25f, 0.8f);
                         }
                     }
                 }

@@ -491,6 +491,27 @@ final class FightRoad {
         }
     }
 
+    /**
+     * Why the Rite Warden's job cannot be taken yet, or null. Robb 2026-12-19: taking "Border Rites" in the Borderlands
+     * aborted Vex's running lesson (one active quest at a time) and passed Cinder's hook, which broke a friend's whole
+     * road. The road runs Vex, the kit, Cinder, then the Warden, so his job waits for Vex's lesson and Cinder's knot.
+     * Whoever already beat a rite boss is past all of it.
+     */
+    static String riteNotYet(Player player, QuestManager quests) {
+        if (player == null || quests == null || Strands.riteBossKilled(player)) {
+            return null;
+        }
+        if (!QuestStoryGate.questCompleted(player, quests, "lesson_steel")) {
+            return LangPack.ui(player, "rite_keeper.gate_vex",
+                    "§7The Rite Warden waits. First finish §eSergeant Vex§7's lesson at the Borderlands gate.");
+        }
+        if (!MountChain.flag(player, HookChain.DONE) && !Strands.flag(player, SEEN_HOOK)) {
+            return LangPack.ui(player, "rite_keeper.gate_cinder",
+                    "§7The Rite Warden waits. First let §eCinder§7 tie you a grappling hook in the Borderlands.");
+        }
+        return null;
+    }
+
     /** The Warden's job is taken, running or done. */
     static boolean taken(Player player, QuestManager quests) {
         Quest rites = quests.getQuest("border_rites");

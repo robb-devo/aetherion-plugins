@@ -227,10 +227,11 @@ def underground(w, g, log=print):
     ids = np.full(cav.shape, w.id("stone"), np.uint16)
     hallside = (Xg >= DECK[0] - 1)
     skin &= Yg <= FLOOR + 15                                             # none up the shaft over the hall's dome
+    # Robb 2026-12-19: "in der shabby mine etwas vermehren": shares up about 40 % (hall and faces below)
     for name, share, seed, (a, b, c2, d2), scale in (
-            ("coal_ore", 0.12, 4431, (0.8, 0.0, 0.0, 0.5), 4.2),
-            ("iron_ore", 0.095, 4433, (0.0, 0.9, -0.6, 0.0), 3.8),
-            ("copper_ore", 0.075, 4435, (-0.7, 0.3, 0.4, 0.6), 3.6)):
+            ("coal_ore", 0.16, 4431, (0.8, 0.0, 0.0, 0.5), 4.2),
+            ("iron_ore", 0.14, 4433, (0.0, 0.9, -0.6, 0.0), 3.8),
+            ("copper_ore", 0.115, 4435, (-0.7, 0.3, 0.4, 0.6), 3.6)):
         f = land.fbm01(Xg + a * Yg + b * Zg * 0.2, Zg + c2 * Yg + d2 * Xg * 0.2, scale, 2, seed)
         sel = skin & hallside if name != "coal_ore" else skin
         thr = np.quantile(f[sel], 1 - share)
@@ -386,9 +387,9 @@ FLOOR3 = Mix([("gravel", 2.2), ("cobbled_deepslate", 2.4), ("tuff", 2), ("coarse
 RUBBLE = Mix([("gravel", 3), ("cobblestone", 2), ("tuff", 2), ("cobbled_deepslate", 1.5), ("andesite", 1.5),
               ("coarse_dirt", 1.2)], scale=1.4, seed=739)
 FACE_ORES = {                                   # where mining is meant below the hall: share of each ore in the face
-    "west": (("coal_ore", 0.13), ("iron_ore", 0.10)),
-    "north": (("iron_ore", 0.11), ("copper_ore", 0.11)),
-    "stope": (("coal_ore", 0.09), ("iron_ore", 0.08), ("copper_ore", 0.065)),
+    "west": (("coal_ore", 0.17), ("iron_ore", 0.15)),
+    "north": (("iron_ore", 0.16), ("copper_ore", 0.16)),
+    "stope": (("coal_ore", 0.13), ("iron_ore", 0.12), ("copper_ore", 0.10)),
 }
 # the crew at work (AetherionMining MineCrew): id -> (x, y, z, facing, how they work, a second spot: where a cart run
 # ends, or where a shovel tips). Treve hews in the hall, Senara hauls level II's drift to the cage, Kitto practises on

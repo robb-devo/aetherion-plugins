@@ -287,6 +287,9 @@ public final class OreTrollListener implements Listener {
             }
             setAttr(zombie, Attribute.GENERIC_MAX_HEALTH, MAX_HP);
             setAttr(zombie, Attribute.GENERIC_ATTACK_DAMAGE, TROLL_ATTACK);
+            // Robb 2026-12-19: "viel zu schnell ... minimal slowen": a baby zombie runs at 0.23 x 1.5; 0.18 base is
+            // about a fifth slower, still quicker than a walking player
+            setAttr(zombie, Attribute.GENERIC_MOVEMENT_SPEED, 0.18);
             zombie.setHealth(MAX_HP);
         });
         if (troll == null || !troll.isValid()) {

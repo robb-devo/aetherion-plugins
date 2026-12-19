@@ -689,6 +689,29 @@ public final class Strands {
     }
 
     /** A rite boss (T1, the four of the powder altar) stands in this player's Codex. */
+    /** Why the Rite Warden's "Border Rites" cannot be taken yet (Vex's lesson, Cinder's hook), or null. */
+    public static String riteNotYet(Player player, QuestManager quests) {
+        return FightRoad.riteNotYet(player, quests);
+    }
+
+    /**
+     * Puts back a "Border Rites" that was taken out of order (before Vex's lesson or Cinder's hook, Robb 2026-12-19):
+     * the job goes back to the Warden, so Vex's lesson can run again without the one-quest rule aborting either.
+     * Returns true when it did.
+     */
+    public static boolean healRiteOrder(Player player, QuestManager quests) {
+        if (player == null || quests == null) {
+            return false;
+        }
+        de.aetherion.quests.model.Quest rites = quests.getQuest("border_rites");
+        if (rites == null || quests.getQuestState(player, rites) != de.aetherion.quests.model.QuestState.ACTIVE
+                || riteNotYet(player, quests) == null) {
+            return false;
+        }
+        quests.abandonQuest(player, rites);
+        return true;
+    }
+
     public static boolean riteBossKilled(Player player) {
         return firstRiteBoss(player) != null;
     }
@@ -876,11 +899,22 @@ public final class Strands {
                 String label = LangPack.ui(player, "strand.label.m3b", "For Pickaxe 3, mine and press: Comp. Copper {c}/2 · Comp. Iron {i}/2")
                         .replace("{c}", Integer.toString(Math.min(2, inv.compCopper)))
                         .replace("{i}", Integer.toString(Math.min(2, inv.compIron)));
+                // Robb 2026-12-19: the Recipe Book only calls once there is something to craft ("das soll erst kommen,
+                // wenn man den scheiss hat"). 128 ingots press into one Compressed Copper/Iron; with a press's worth in
+                // the bag the ring goes to that recipe, otherwise the card just says how much ore is still missing.
+                if (inv.compCopper < 2 && inv.copper >= 128) {
+                    yield craft(stage, LangPack.ui(player, "strand.label.m3_press_copper", "Craft: Compressed Copper · Recipe Book"),
+                            status, goal, CompressedResource.RAW_COPPER.compressedId());
+                }
+                if (inv.compIron < 2 && inv.iron >= 128) {
+                    yield craft(stage, LangPack.ui(player, "strand.label.m3_press_iron", "Craft: Compressed Iron · Recipe Book"),
+                            status, goal, CompressedResource.RAW_IRON.compressedId());
+                }
                 if (onIsle) {
-                    // the Journal's Recipes tile wears the call ring here: it leads on to Pickaxe 3's page, where the
-                    // Insta Craft button lists what is still missing (2026-12-09, Robb: "ist im journal recipes
-                    // farblich markiert, aber wenn ich drauf gehe, wird nichts weiter angezeigt")
-                    yield new View(Pick.MINE, stage.name(), ANYWHERE, label, status, goal, null, "RECIPES", "mining_pickaxe_3");
+                    String oreLabel = LangPack.ui(player, "strand.label.m3_ore", "For Pickaxe 3, mine: Copper {c}/256 · Iron {i}/256")
+                            .replace("{c}", Integer.toString(Math.min(256, inv.compCopper * 128 + inv.copper)))
+                            .replace("{i}", Integer.toString(Math.min(256, inv.compIron * 128 + inv.iron)));
+                    yield new View(Pick.MINE, stage.name(), ANYWHERE, oreLabel, status, goal, null, null, null);
                 }
                 // off the isle the arrow leads to the pad: say so, not only what the pickaxe needs (Robb 2026-12-04:
                 // "wieso hat es auf das portal zur insel gezeigt")
@@ -892,17 +926,17 @@ public final class Strands {
                     LangPack.ui(player, "strand.label.d2_bell", "Walk down to the Galleries · ring the station bell"),
                     LangPack.ui(player, "strand.status.d2_bell",
                             "Next: down the Haul Road to the Galleries Station (y 10). Ring its bell, and the lift stops there for you. Redstone joins the ore down there."),
-                    LangPack.ui(player, "strand.label.d2_mine", "Mine in the Galleries: Mining {n}/{goal}"),
+                    LangPack.ui(player, "strand.label.d2_mine", "Reach Mining skill level {goal} in the Galleries · now {n}/{goal}"),
                     LangPack.ui(player, "strand.status.d2_mine",
-                            "Next: Mining {goal} in the Galleries' halls, the Long Cut and the Needle Gallery. Then on down to the Deep Works."),
+                            "Next: raise your Mining skill to level {goal} (it counts levels, not blocks) in the Galleries' halls, the Long Cut and the Needle Gallery. Then on down to the Deep Works."),
                     LangPack.say(player, "strand.goal.galleries", "the Galleries Station on the Mining Isle"), isle, inv);
             case D3 -> descent(player, stage, "s3", DEEP_WORKS_LEVEL,
                     LangPack.ui(player, "strand.label.d3_bell", "Walk down to the Deep Works · ring the station bell"),
                     LangPack.ui(player, "strand.status.d3_bell",
                             "Next: the Deep Works Station (y -35). Gold and lapis grow down there; ring the bell so the lift stops for you."),
-                    LangPack.ui(player, "strand.label.d3_mine", "Mine in the Deep Works: Mining {n}/{goal}"),
+                    LangPack.ui(player, "strand.label.d3_mine", "Reach Mining skill level {goal} in the Deep Works · now {n}/{goal}"),
                     LangPack.ui(player, "strand.status.d3_mine",
-                            "Next: Mining {goal} in the Great Works and the Sunder Cut. Then the Undercroft, the deepest station."),
+                            "Next: raise your Mining skill to level {goal} (it counts levels, not blocks) in the Great Works and the Sunder Cut. Then the Undercroft, the deepest station."),
                     LangPack.say(player, "strand.goal.deep_works", "the Deep Works on the Mining Isle"), isle, inv);
             case D4 -> descent(player, stage, "s4", 0,
                     LangPack.ui(player, "strand.label.d4_bell", "Walk down to the Undercroft · ring the station bell"),
@@ -915,14 +949,14 @@ public final class Strands {
                     ? new View(Pick.MINE, stage.name(), onMineIsle(player) ? ANYWHERE : MINE_PAD,
                     LangPack.ui(player, "strand.label.m7_press", "Build a Pocket Press · it presses ore while you dig"),
                     LangPack.ui(player, "strand.status.m7_press",
-                            "Next: a Pocket Press for your off hand (Recipe Book, Charms): two Compressed Cobblestone, one Compressed Coal, one Compressed Copper. It presses full stacks while you dig, so your bag holds out in the Lullveins. Mining {n}/30 goes on meanwhile.")
+                            "Next: a Pocket Press for your off hand (Recipe Book, Charms): two Compressed Cobblestone, one Compressed Coal, one Compressed Copper. It presses full stacks while you dig, so your bag holds out in the Lullveins. Your Mining skill level ({n}/30) keeps rising meanwhile.")
                             .replace("{n}", Integer.toString(miningLevel(player))),
                     LangPack.say(player, "strand.goal.undercroft", "the Undercroft on the Mining Isle"),
                     onMineIsle(player) ? null : isle, "RECIPES", "charm_press")
                     : descent(player, stage, "s4", LULL_LEVEL, null, null,
-                    LangPack.ui(player, "strand.label.m7_mine", "Mine in the Undercroft: Mining {n}/{goal}"),
+                    LangPack.ui(player, "strand.label.m7_mine", "Reach Mining skill level {goal} in the Undercroft · now {n}/{goal}"),
                     LangPack.ui(player, "strand.status.m7_mine",
-                            "Next: Mining {goal} in the Undercroft's halls, Rootdeep Grotto and the Emberseam. Then the lift down to the Last Lamp, and Kalle's Chain Shaft into the Lullveins."),
+                            "Next: raise your Mining skill to level {goal} (it counts levels, not blocks) in the Undercroft's halls, Rootdeep Grotto and the Emberseam. Then the lift down to the Last Lamp, and Kalle's Chain Shaft into the Lullveins."),
                     LangPack.say(player, "strand.goal.undercroft", "the Undercroft on the Mining Isle"), isle, inv);
             case M8 -> view(stage, onMineIsle(player) ? CHAIN_SHAFT : MINE_PAD,
                     LangPack.ui(player, "strand.label.m8", "Take the lift to the Last Lamp · ride Kalle's Chain Shaft down"),

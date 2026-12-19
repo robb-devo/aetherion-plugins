@@ -732,6 +732,38 @@ def rod_display(body, shift):
 DISPLAY_OF = {tier: rod_display for tier in RODS}
 
 
+# The blueprint tools from the ore trolls and the Surveyor (BlueprintKind; Robb 2026-12-19: "die ore troll tools
+# müssen auch 3d werden"). Each one is the iron row of its family with colours of its own, so it reads as a special
+# piece beside the tier line: the names the live material files map their codes to (CustomItem.create...).
+BLUEPRINTS = {
+    # Vein Siphon (iron_pickaxe 3102): dark steel, a violet stone and a violet vein let into the spine
+    "vein_siphon": (pickaxe, dict(TIERS["mining_pickaxe_2"], material="iron_pickaxe", cmd=3102,
+                                  haft="#4a3326", grip="#3a2f4f", grip_d="#262036", trim="#b9bfcc", pommel="#b9bfcc",
+                                  head="#7d8796", head_d="#535b69", bit="#e3d4ff", gem="#a35bff", gem_glow=0.35,
+                                  inlay="#b98cff", inlay_glow=0.3, bits=(3, 2))),
+    # Canopy Cleaver (iron_axe 3112): a broad pale-green blade, green leather, a leaf-green stone
+    "canopy_cleaver": (axe, dict(TIERS["mining_pickaxe_2"], material="iron_axe", cmd=3112,
+                                 haft="#6b4a2e", grip="#2f5a35", grip_d="#1f3d24", trim="#c9b27e", pommel="#c9b27e",
+                                 head="#a9b8a4", head_d="#73836f", bit="#eef7e6", gem="#5fd36a", gem_glow=0.25)),
+    # Bounty Hoe (iron_hoe 3122, drawn as a scythe like every hoe): a golden blade on walnut
+    "bounty_hoe": (scythe, dict(TIERS["mining_pickaxe_2"], material="iron_hoe", cmd=3122,
+                                haft="#7a4f2e", grip="#7a3b22", grip_d="#552816", trim="#f0c75a", pommel="#f0c75a",
+                                head="#e2b04a", head_d="#a8792a", bit="#fff1c2", gem="#ffcf4a", gem_glow=0.3)),
+    # Tide Latch (fishing_rod 3142): a sea-blue rod, brass fittings, an aqua line
+    "tide_latch": (rod, dict(TIERS["mining_pickaxe_2"], material="fishing_rod", cmd=3142, reel=3.5, line="#bff6ff",
+                             haft="#2f6f9e", grip="#d8c79a", grip_d="#a8976a", trim="#e0b55a", pommel="#e0b55a",
+                             head="#4fa6d8", head_d="#2f6f9e", bit="#dff7ff", gem="#3fd6e0", gem_glow=0.3)),
+    # Resonance Scythe (netherite_hoe 3303): night-violet blade, lavender runes that ring, splinters over it
+    "resonance_scythe": (scythe, dict(TIERS["mining_pickaxe_5"], material="netherite_hoe", cmd=3303,
+                                      haft="#2a2230", grip="#4b3a6b", grip_d="#31264a", trim="#cfc3ff",
+                                      pommel="#cfc3ff", head="#4a4160", head_d="#2e283f", bit="#efe8ff",
+                                      tip="#b9a8ff", gem="#c7b6ff", inlay="#d9ceff", crest_col="#b9a8ff")),
+}
+TIERS.update({tier: row for tier, (_maker, row) in BLUEPRINTS.items()})
+MAKERS.update({tier: maker for tier, (maker, _row) in BLUEPRINTS.items()})
+DISPLAY_OF["tide_latch"] = rod_display
+
+
 # =================================================================================================== display
 def build(tier):
     """(body, atlas, atlas size, model, display's shift) of one tier, shaded and packed."""

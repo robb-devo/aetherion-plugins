@@ -556,6 +556,16 @@ public class QuestManager {
         }
 
 
+        if ("border_rites".equalsIgnoreCase(quest.getId())
+                && currentState != QuestState.ACTIVE && currentState != QuestState.READY) {
+            String notYet = de.aetherion.quests.listener.Strands.riteNotYet(player, this);
+            if (notYet != null) {
+                player.sendMessage(notYet);
+                return false;
+            }
+        }
+
+
         if (
                 currentState == QuestState.ACTIVE
                         || currentState == QuestState.READY

@@ -41,8 +41,8 @@ import java.util.function.BiConsumer;
 
 /**
  * The friends page on every game server ({@code /friend}, the journal's Friends button): the requests waiting
- * (click to accept, right-click to decline) and the friends, online anywhere in the network or not (click to visit
- * their island: that one crosses to the Isles). Reads {@link FriendBook}, so it shows the same list everywhere.
+ * (click to accept, right-click to decline) and the friends, online anywhere in the network or not. A click on a
+ * friend opens their card (Robb 2026-12-19: no instant trip): visit their island, party invite, write, remove. Reads {@link FriendBook}, so it shows the same list everywhere.
  */
 public final class FriendsPage implements Listener, PluginMessageListener {
 
@@ -100,6 +100,8 @@ public final class FriendsPage implements Listener, PluginMessageListener {
             inventory.setItem(i, pane.clone());
         }
         holder.slots.clear();
+        holder.friend = null;
+        holder.removeArmed = false;
         FriendBook.Page page = FriendBook.read(player.getUniqueId());
         inventory.setItem(INFO, named(Material.PLAYER_HEAD, "§f" + t(player, "Friends", "Freunde"),
                 t(player, "§7Friends: §f", "§7Freunde: §f") + page.friends.size() + " §8/ " + FriendBook.MAX_FRIENDS,
@@ -135,8 +137,7 @@ public final class FriendsPage implements Listener, PluginMessageListener {
                     online ? t(player, "§aOnline", "§aOnline") + (where.isEmpty() ? "" : " §8· §7" + where)
                             : t(player, "§8Offline", "§8Offline"),
                     "",
-                    t(player, "§eClick §7to visit their island", "§eKlick §7besucht ihre Insel"),
-                    t(player, "§8Shift + right-click: remove", "§8Shift + Rechtsklick: entfernen")));
+                    t(player, "§eClick §7for more", "§eKlick §7für mehr")));
             holder.slots.put(slot, new Entry(friend, name, false));
             slot++;
         }
@@ -191,15 +192,100 @@ public final class FriendsPage implements Listener, PluginMessageListener {
             ChromePage.retitle(player, ChromePage.Theme.AETHER, t(player, "Friends", "Freunde"));
             return;
         }
-        if (event.getClick() == ClickType.SHIFT_RIGHT) {
-            FriendBook.remove(me, entry.id());
-            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.4f, 0.7f);
-            fill(player, holder);
-            ChromePage.retitle(player, ChromePage.Theme.AETHER, t(player, "Friends", "Freunde"));
+        if (holder.friend == null) {
+            // Robb 2026-12-19: one click is no trip to their island any more, it opens a small card about the friend
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.4f, 1.2f);
+            card(player, holder, entry);
             return;
         }
-        player.closeInventory();
-        visit.accept(player, entry.name());
+        Entry friend = holder.friend;
+        switch (entry.action()) {
+            case BACK -> {
+                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.4f, 0.9f);
+                fill(player, holder);
+                ChromePage.retitle(player, ChromePage.Theme.AETHER, t(player, "Friends", "Freunde"));
+            }
+            case VISIT -> {
+                player.closeInventory();
+                visit.accept(player, friend.name());
+            }
+            case PARTY -> {
+                player.closeInventory();
+                player.performCommand("party invite " + friend.name());
+            }
+            case MESSAGE -> {
+                player.closeInventory();
+                player.sendMessage(net.kyori.adventure.text.Component.text(
+                                t(player, "Click to write to " + friend.name(), "Klick, um " + friend.name() + " zu schreiben"),
+                                net.kyori.adventure.text.format.NamedTextColor.YELLOW)
+                        .clickEvent(net.kyori.adventure.text.event.ClickEvent.suggestCommand("/msg " + friend.name() + " ")));
+            }
+            case REMOVE -> {
+                if (!holder.removeArmed) {
+                    holder.removeArmed = true;
+                    player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.4f, 0.6f);
+                    card(player, holder, friend);
+                    return;
+                }
+                FriendBook.remove(me, friend.id());
+                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.4f, 0.7f);
+                fill(player, holder);
+                ChromePage.retitle(player, ChromePage.Theme.AETHER, t(player, "Friends", "Freunde"));
+            }
+            default -> {
+            }
+        }
+    }
+
+    /** The card about one friend: who and where, and what one can do (visit, party, write, remove). */
+    private void card(Player player, Holder holder, Entry entry) {
+        Inventory inventory = holder.inventory;
+        boolean armed = holder.removeArmed && holder.friend != null && holder.friend.id().equals(entry.id());
+        ItemStack pane = ChromePage.spacer();
+        for (int i = 0; i < SIZE; i++) {
+            inventory.setItem(i, pane.clone());
+        }
+        holder.slots.clear();
+        holder.friend = entry;
+        holder.removeArmed = armed;
+        String where = Presence.where(entry.id());
+        boolean online = !where.isEmpty() || online(entry.name());
+        inventory.setItem(13, head(entry.id(), (online ? "§a" : "§7") + entry.name(),
+                online ? t(player, "§aOnline", "§aOnline") + (where.isEmpty() ? "" : " §8· §7" + where)
+                        : t(player, "§8Offline", "§8Offline")));
+        put(holder, 29, named(Material.GRASS_BLOCK, "§e" + t(player, "Visit their island", "Ihre Insel besuchen"),
+                t(player, "§7Takes you to " + entry.name() + "'s island,", "§7Bringt dich zur Insel von " + entry.name() + ","),
+                t(player, "§7if they have one.", "§7wenn es eine gibt.")), Action.VISIT);
+        if (online) {
+            put(holder, 31, named(Material.CAKE, "§e" + t(player, "Invite to your party", "In deine Party einladen"),
+                    t(player, "§7They get a line to accept.", "§7Sie bekommen eine Zeile zum Annehmen.")), Action.PARTY);
+            put(holder, 33, named(Material.WRITABLE_BOOK, "§e" + t(player, "Write a message", "Nachricht schreiben"),
+                    "§8/msg " + entry.name()), Action.MESSAGE);
+        } else {
+            inventory.setItem(31, named(Material.GRAY_DYE, "§8" + t(player, "Invite to your party", "In deine Party einladen"),
+                    t(player, "§8Only while they are online.", "§8Nur wenn sie online sind.")));
+            inventory.setItem(33, named(Material.GRAY_DYE, "§8" + t(player, "Write a message", "Nachricht schreiben"),
+                    t(player, "§8Only while they are online.", "§8Nur wenn sie online sind.")));
+        }
+        put(holder, 40, named(armed ? Material.RED_DYE : Material.BARRIER,
+                armed ? "§c" + t(player, "Click again to remove", "Nochmal klicken zum Entfernen")
+                        : "§7" + t(player, "Remove friend", "Freund entfernen"),
+                armed ? t(player, "§7" + entry.name() + " leaves your list.", "§7" + entry.name() + " verlässt deine Liste.")
+                        : t(player, "§8Asks once more first.", "§8Fragt vorher noch einmal.")), Action.REMOVE);
+        put(holder, 45, ChromePage.icon(named(Material.ARROW, "§7" + t(player, "Back", "Zurück")), ChromePage.BACK), Action.BACK);
+        ItemStack close = new ItemStack(Material.BARRIER);
+        ItemMeta meta = close.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName("§c" + t(player, "Close", "Schließen"));
+            close.setItemMeta(meta);
+        }
+        inventory.setItem(CLOSE, close);
+        ChromePage.retitle(player, ChromePage.Theme.AETHER, entry.name());
+    }
+
+    private static void put(Holder holder, int slot, ItemStack item, Action action) {
+        holder.inventory.setItem(slot, item);
+        holder.slots.put(slot, new Entry(holder.friend.id(), holder.friend.name(), false, action));
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -252,7 +338,8 @@ public final class FriendsPage implements Listener, PluginMessageListener {
             // a page that is open now shows the answer
             Bukkit.getScheduler().runTask(plugin, () -> {
                 for (Player online : Bukkit.getOnlinePlayers()) {
-                    if (online.getOpenInventory().getTopInventory().getHolder() instanceof Holder holder) {
+                    if (online.getOpenInventory().getTopInventory().getHolder() instanceof Holder holder
+                            && holder.friend == null) {
                         fill(online, holder);
                     }
                 }
@@ -291,12 +378,20 @@ public final class FriendsPage implements Listener, PluginMessageListener {
         return item;
     }
 
-    private record Entry(UUID id, String name, boolean asking) {
+    private enum Action { NONE, BACK, VISIT, PARTY, MESSAGE, REMOVE }
+
+    private record Entry(UUID id, String name, boolean asking, Action action) {
+        Entry(UUID id, String name, boolean asking) {
+            this(id, name, asking, Action.NONE);
+        }
     }
 
     private static final class Holder implements InventoryHolder {
         Inventory inventory;
         final Map<Integer, Entry> slots = new HashMap<>();
+        /** The friend whose card is open, null on the list. */
+        Entry friend;
+        boolean removeArmed;
 
         @Override
         public Inventory getInventory() {

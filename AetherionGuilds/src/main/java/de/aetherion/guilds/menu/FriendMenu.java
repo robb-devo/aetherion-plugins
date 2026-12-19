@@ -45,9 +45,8 @@ public final class FriendMenu {
         inventory.setItem(4, named(
                 Material.PLAYER_HEAD,
                 "§bFriends",
-                "§7Click a friend to visit their island.",
-                "§7Offline friends with an island work too.",
-                "§7Shift-click to guild-invite.",
+                "§7Click a friend for their card:",
+                "§7visit, party, guild invite.",
                 "§7Pending: §f" + incoming.size(),
                 "§7Friends: §f" + list.size(),
                 "",
@@ -79,6 +78,10 @@ public final class FriendMenu {
             return;
         }
         if (slot == BACK_SLOT) {
+            if (player.getOpenInventory().getTopInventory().getHolder() instanceof Holder h && h.friend != null) {
+                open(player);
+                return;
+            }
             player.closeInventory();
             player.performCommand("guild");
             return;
@@ -93,26 +96,104 @@ public final class FriendMenu {
             open(player);
             return;
         }
+        OfflinePlayer other = Bukkit.getOfflinePlayer(targetId);
+        String name = other.getName() == null ? targetId.toString() : other.getName();
         Player online = Bukkit.getPlayer(targetId);
-        if (online == null || !online.isOnline()) {
-            OfflinePlayer other = Bukkit.getOfflinePlayer(targetId);
-            String name = other.getName() == null ? targetId.toString() : other.getName();
+        Holder holder = player.getOpenInventory().getTopInventory().getHolder() instanceof Holder h ? h : null;
+        if (holder == null || holder.friend == null) {
+            // Robb 2026-12-19: one click is no trip to their island any more; it opens a small card about the friend
+            card(player, targetId);
+            return;
+        }
+        String action = actionOf(clicked);
+        if ("visit".equals(action)) {
             friends.visit(player, name);
             player.closeInventory();
             return;
         }
-        if (shift) {
-            Guild guild = guilds.byPlayer(player.getUniqueId());
-            GuildRank rank = guild == null ? null : guild.rank(player.getUniqueId());
-            if (guild == null || rank == null || !rank.canInvite()) {
-                player.sendMessage("§cYour guild rank cannot invite.");
-                return;
-            }
-            guilds.invite(player, online);
+        if ("party".equals(action) && online != null) {
+            player.closeInventory();
+            player.performCommand("party invite " + name);
             return;
         }
-        friends.visit(player, online.getName());
-        player.closeInventory();
+        if ("remove".equals(action)) {
+            if (!holder.removeArmed) {
+                card(player, targetId);
+                Holder again = (Holder) player.getOpenInventory().getTopInventory().getHolder();
+                again.removeArmed = true;
+                player.getOpenInventory().getTopInventory().setItem(40, act(named(Material.RED_DYE,
+                        "§cClick again to remove", "§7" + name + " leaves your list."), targetId, "remove"));
+                return;
+            }
+            friends.remove(player, name);
+            open(player);
+            return;
+        }
+        if (!"guild".equals(action) || online == null) {
+            return;
+        }
+        Guild guild = guilds.byPlayer(player.getUniqueId());
+        GuildRank rank = guild == null ? null : guild.rank(player.getUniqueId());
+        if (guild == null || rank == null || !rank.canInvite()) {
+            player.sendMessage("§cYour guild rank cannot invite.");
+            return;
+        }
+        guilds.invite(player, online);
+    }
+
+    /** The card about one friend: who and where, and what one can do (visit, party, guild invite, remove). */
+    public void card(Player player, UUID id) {
+        OfflinePlayer other = Bukkit.getOfflinePlayer(id);
+        String name = other.getName() == null ? id.toString().substring(0, 8) : other.getName();
+        Player online = Bukkit.getPlayer(id);
+        boolean isOnline = online != null && online.isOnline();
+        Holder holder = new Holder();
+        holder.friend = id;
+        Inventory inventory = Bukkit.createInventory(holder, 54, "§8" + name);
+        ItemStack pane = ChromePage.spacer();
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            inventory.setItem(slot, pane.clone());
+        }
+        ItemStack face = head(id, false);
+        ItemMeta faceMeta = face.getItemMeta();
+        if (faceMeta != null) {
+            faceMeta.setLore(List.of(isOnline ? "§aOnline" : "§8Offline"));
+            faceMeta.getPersistentDataContainer().remove(new org.bukkit.NamespacedKey("aetherionguilds", "friend"));
+            face.setItemMeta(faceMeta);
+        }
+        inventory.setItem(13, face);
+        inventory.setItem(29, act(named(Material.GRASS_BLOCK, "§eVisit their island", "§7Takes you to " + name + "'s island,",
+                "§7if they have one."), id, "visit"));
+        inventory.setItem(31, isOnline
+                ? act(named(Material.CAKE, "§eInvite to your party", "§7They get a line to accept."), id, "party")
+                : named(Material.GRAY_DYE, "§8Invite to your party", "§8Only while they are online."));
+        inventory.setItem(33, isOnline
+                ? act(named(Material.WHITE_BANNER, "§eInvite to your guild", "§7Needs a rank that can invite."), id, "guild")
+                : named(Material.GRAY_DYE, "§8Invite to your guild", "§8Only while they are online."));
+        inventory.setItem(40, act(named(Material.BARRIER, "§7Remove friend", "§8Asks once more first."), id, "remove"));
+        inventory.setItem(BACK_SLOT, named(Material.ARROW, "§eBack"));
+        inventory.setItem(CLOSE_SLOT, named(Material.BARRIER, "§cClose"));
+        ChromePage.open(player, inventory, ChromePage.Theme.AETHER);
+    }
+
+    private ItemStack act(ItemStack item, UUID id, String action) {
+        ItemStack out = tagged(item, id);
+        ItemMeta meta = out.getItemMeta();
+        if (meta != null) {
+            meta.getPersistentDataContainer().set(new org.bukkit.NamespacedKey("aetherionguilds", "friend_action"),
+                    org.bukkit.persistence.PersistentDataType.STRING, action);
+            out.setItemMeta(meta);
+        }
+        return out;
+    }
+
+    private static String actionOf(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) {
+            return null;
+        }
+        return item.getItemMeta().getPersistentDataContainer().get(
+                new org.bukkit.NamespacedKey("aetherionguilds", "friend_action"),
+                org.bukkit.persistence.PersistentDataType.STRING);
     }
 
     private ItemStack head(UUID id, boolean pending) {
@@ -132,14 +213,9 @@ public final class FriendMenu {
             lore.add(pending ? "§ePending request" : (isOnline ? "§aOnline" : "§8Offline"));
             if (pending) {
                 lore.add("§eClick to accept");
-            } else if (isOnline) {
-                lore.add("§eClick to visit island");
-                lore.add("§eShift-click to guild-invite");
             } else {
-                lore.add("§eClick to visit their island");
-                lore.add("§8if they have one.");
+                lore.add("§eClick for more");
             }
-            lore.add("§8/friend remove " + name);
             meta.setLore(lore);
             item.setItemMeta(meta);
         }
@@ -191,6 +267,10 @@ public final class FriendMenu {
     }
 
     public static final class Holder implements InventoryHolder {
+        /** The friend whose card is open, null on the list. */
+        UUID friend;
+        boolean removeArmed;
+
         @Override
         public Inventory getInventory() {
             return null;

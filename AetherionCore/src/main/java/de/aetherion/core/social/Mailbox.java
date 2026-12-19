@@ -93,12 +93,71 @@ public final class Mailbox {
         send(to, body);
     }
 
+    /** Marks a question with two buttons, one chat line (clickable lines pass the chat gate). */
+    static final String ASK = "\u0001ask\n";
+
+    /**
+     * A short chat line with [Accept] [Decline] buttons for a player, here or on another server (Robb 2026-12-19: a
+     * party invite or a friend request may show in the chat, with how to take it). Line and labels in both languages;
+     * the commands run as the reader clicks.
+     */
+    public static void ask(UUID to, String lineEn, String lineDe, String acceptCommand, String declineCommand) {
+        if (to == null) {
+            return;
+        }
+        String body = ASK + clean(lineEn) + "\n" + clean(lineDe) + "\n" + clean(acceptCommand) + "\n" + clean(declineCommand);
+        Player here = Bukkit.getPlayer(to);
+        if (here != null && here.isOnline()) {
+            hand(here, body);
+            return;
+        }
+        send(to, body);
+    }
+
+    private static void handAsk(Player player, String[] parts) {
+        boolean german = false;
+        de.aetherion.core.api.LangAccess lang = de.aetherion.core.api.AetherServices.lang();
+        try {
+            german = lang != null && lang.german(player);
+        } catch (RuntimeException ignored) {
+            // English then
+        }
+        String line = parts.length > (german ? 1 : 0) ? parts[german ? 1 : 0] : "";
+        String yes = parts.length > 2 ? parts[2] : "";
+        String no = parts.length > 3 ? parts[3] : "";
+        var legacy = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection();
+        net.kyori.adventure.text.Component out = legacy.deserialize(line);
+        if (!yes.isEmpty()) {
+            out = out.append(net.kyori.adventure.text.Component.text("  "))
+                    .append(net.kyori.adventure.text.Component.text(german ? "[Annehmen]" : "[Accept]",
+                                    net.kyori.adventure.text.format.NamedTextColor.GREEN)
+                            .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand(yes))
+                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(
+                                    net.kyori.adventure.text.Component.text(yes, net.kyori.adventure.text.format.NamedTextColor.GRAY))));
+        }
+        if (!no.isEmpty()) {
+            out = out.append(net.kyori.adventure.text.Component.text(" "))
+                    .append(net.kyori.adventure.text.Component.text(german ? "[Ablehnen]" : "[Decline]",
+                                    net.kyori.adventure.text.format.NamedTextColor.RED)
+                            .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand(no))
+                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(
+                                    net.kyori.adventure.text.Component.text(no, net.kyori.adventure.text.format.NamedTextColor.GRAY))));
+        }
+        player.sendMessage(out);
+        player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_PLING,
+                org.bukkit.SoundCategory.PLAYERS, 0.5f, 1.4f);
+    }
+
     private static String clean(String text) {
         return text == null ? "" : text.replace('\n', ' ');
     }
 
     /** One line or note handed to a player on this server. */
     static void hand(Player player, String text) {
+        if (text.startsWith(ASK)) {
+            handAsk(player, text.substring(ASK.length()).split("\n", -1));
+            return;
+        }
         if (!text.startsWith(NOTE)) {
             player.sendMessage(text);
             return;
