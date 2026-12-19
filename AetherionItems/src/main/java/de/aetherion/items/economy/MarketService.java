@@ -72,6 +72,7 @@ public final class MarketService implements Listener {
     private final AetherionItems plugin;
     private final ItemValueService values;
     private final CoinService coins;
+    private final MarketPayouts payouts;
     private final File file;
     private final Map<UUID, MarketListing> listings = new ConcurrentHashMap<>();
     private final Map<UUID, List<ItemStack>> returns = new ConcurrentHashMap<>();
@@ -82,6 +83,7 @@ public final class MarketService implements Listener {
         this.plugin = plugin;
         this.values = values;
         this.coins = coins;
+        this.payouts = new MarketPayouts(plugin, coins);
         this.file = new File(plugin.getDataFolder(), "market.yml");
         load();
         plugin.getServer().getScheduler().runTaskTimer(plugin, this::expireDue, 20L * 30, 20L * 60);
@@ -622,18 +624,26 @@ public final class MarketService implements Listener {
                 return;
             }
         }
-        coins.add(held.seller(), held.price());
         giveOrDrop(player, held.item().clone());
         save();
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.5f, 1.4f);
         player.sendMessage("§aBought §f" + held.item().getAmount() + "× " + displayName(held.item())
                 + " §afor §6" + format(held.price()) + " coins§a.");
-        Player seller = Bukkit.getPlayer(held.seller());
-        if (seller != null && seller.isOnline()) {
-            Spoken.line(seller, "§6" + label(held.channel()) + " §8» §a+" + format(held.price())
-                    + " coins §7· §f" + player.getName() + " §7bought your §f" + held.item().getAmount() + "× "
-                    + displayName(held.item()));
-            seller.playSound(seller.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6f, 1.5f);
+        String sold = "§6" + label(held.channel()) + " §8» §a+" + format(held.price())
+                + " coins §7· §f" + player.getName() + " §7bought your §f" + held.item().getAmount() + "× "
+                + displayName(held.item());
+        // Coins that change hands are never boosted (the XP booster turned every sale into +5 % new coins).
+        // A seller who is not settled here gets a payout file: memory on this JVM would be overwritten by the
+        // next transfer import from the backend they logged out on.
+        if (payouts.canCreditHere(held.seller())) {
+            coins.addTransfer(held.seller(), held.price(), true);
+            Player seller = Bukkit.getPlayer(held.seller());
+            if (seller != null) {
+                Spoken.line(seller, sold);
+                seller.playSound(seller.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6f, 1.5f);
+            }
+        } else {
+            payouts.queue(held.seller(), held.price(), sold + " §7(while you were away)");
         }
     }
 

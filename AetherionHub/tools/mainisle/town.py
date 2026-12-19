@@ -420,6 +420,46 @@ def tag_doors(w, n0, role):
 FORMS = ("gable", "eaves", "corner", "stone", "tower", "workshop", "cross", "hall")
 
 
+def _open_turret(c, b, form, spec, W, D, F):
+    """A turret or tower that stands in a house is no room of its own with its walls across the house (Robb
+    2026-12-19: houses with a tower inside): where its walls lie inside the house, a doorway two wide opens in
+    them on every storey the house has."""
+    try:
+        if form == "corner":
+            tw = spec.get("tw", 5)
+            right = (spec.get("tower") == "right") or (spec.get("tower") not in ("left", "right") and b.seed % 2)
+            tx1 = W - tw if right else 0
+            floors = range(F)
+            # the turret's wall toward the house's depth (its north face, z = D - tw) and the one toward the hall
+            zc = D - tw
+            xs = range(tx1 + 1, tx1 + tw - 1) if True else ()
+            mid = tx1 + tw // 2
+            for f in floors:
+                y = b.fy(f) + 1
+                for dx in (0, 1):
+                    for dy in (0, 1):
+                        c.set(mid + dx - (1 if tw % 2 == 0 else 0), y + dy, zc, "air")
+            xw = tx1 if right else tx1 + tw - 1
+            zmid = D - tw // 2 - 1
+            for f in floors:
+                y = b.fy(f) + 1
+                for dz in (0, 1):
+                    for dy in (0, 1):
+                        c.set(xw, y + dy, zmid + dz, "air")
+        elif form == "tower":
+            tw = spec.get("tw", 7)
+            right = spec.get("side") == "right" or (spec.get("side") not in ("left", "right") and b.seed % 2)
+            xw = (W - tw) if right else (tw - 1)
+            zmid = D - tw // 2 - 2
+            for f in range(max(2, F - 2)):
+                y = b.fy(f) + 1
+                for dz in (0, 1):
+                    for dy in (0, 1):
+                        c.set(xw, y + dy, zmid + dz, "air")
+    except (AttributeError, KeyError):
+        pass
+
+
 def fine(w, town, lot, style, spec, ground=5):
     """One of a town's few remarkable houses: its form chosen for its place, not by chance (the capital sets each by
     hand). spec: form (FORMS) and what the form takes:
@@ -555,5 +595,6 @@ def fine(w, town, lot, style, spec, ground=5):
         b.chimney(x, z, rise=spec.get("rise", 2), wide=spec.get("chimney_wide", 1))
     n0 = len(getattr(w, "notes", []))
     b.build()
+    _open_turret(c, b, form, spec, W, D, F)
     tag_doors(w, n0, b.role)
     return b

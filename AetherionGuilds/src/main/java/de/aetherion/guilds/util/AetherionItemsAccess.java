@@ -146,6 +146,15 @@ public final class AetherionItemsAccess {
         coins.add(player, amount);
     }
 
+    /** Bank withdrawals and refunds: these coins already existed, so no XP-booster bonus. */
+    public static void returnCoins(Player player, long amount) {
+        CoinAccess coins = AetherServices.coins();
+        if (coins == null || player == null || amount <= 0L) {
+            return;
+        }
+        coins.addTransfer(player, amount);
+    }
+
     public static String itemId(ItemStack item) {
         if (item == null || !item.hasItemMeta()) {
             return null;
