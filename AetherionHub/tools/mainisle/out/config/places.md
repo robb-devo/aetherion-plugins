@@ -136,7 +136,7 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | isle_clerk | 58.5 78 -195.5 | faces south (yaw 0) | npcs.yml |
 | trader | -15.5 78 -223.5 | faces south (yaw 0) | npcs.yml |
 | auction_house | 22.5 78 -180.5 | faces south (yaw 0) | npcs.yml |
-| bazaar | 61.5 78 -169.5 | faces south (yaw 0) | npcs.yml |
+| bazaar | 64.5 78 -169.5 | faces south (yaw 0) | npcs.yml |
 | gear_trader | 52.5 78 -92.5 | faces north (yaw 180) | npcs.yml |
 | fence | -56.5 78 -127.5 | faces north (yaw 180) | npcs.yml |
 | larder | 19.5 78 -231.5 | faces east (yaw -90) | IsleCast capital |
@@ -264,7 +264,7 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 |---|---|---|---|
 | apprentice | shipwright's apprentice; main 114.5 65.0 -293.5, home 68.5 65.0 -269.5, hull 116.5 65.0 -296.5 | 3 posts, 2 walks | worker |
 | auction_house | auctioneer; main 22.5 78.0 -180.5 | 1 posts, 0 walks | stays |
-| bazaar | bazaar keeper; main 61.5 78.0 -169.5 | 1 posts, 0 walks | stays |
+| bazaar | bazaar keeper; main 64.5 78.0 -169.5 | 1 posts, 0 walks | stays |
 | beekeeper | beekeeper; main 254.5 73.0 -133.5, home 256.5 73.0 -142.5 | 2 posts, 1 walks | homebody |
 | bench_cynic | bench philosopher; main 18.5 78.0 -146.5, break 32.5 78.0 -146.5, evening 21.5 78.0 -235.5, home -4.5 78.0 -126.5 | 4 posts, 4 walks | idler |
 | bookie | bookie; main 60.5 78.0 -129.5 | 1 posts, 0 walks | stays |
@@ -305,15 +305,15 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | hermit | hermit; main -289.5 70.0 -310.5, home -294.5 70.0 -312.5, light_fire -285.5 70.0 -310.5, tune -285.5 70.0 -310.5 | 4 posts, 4 walks | inside |
 | isle_clerk | isle clerk; main 58.5 78.0 -195.5 | 1 posts, 0 walks | stays |
 | journeyman | journeyman smith; main 37.5 78.0 -96.5, work 34.5 78.0 -97.5, home 51.5 78.0 -114.5 | 3 posts, 3 walks | nightshift |
-| keep_apothecary | apothecary; main 43.5 78.0 -210.5, evening 26.5 78.0 -227.5, home 45.5 78.0 -207.5 | 3 posts, 3 walks | shop |
+| keep_apothecary | apothecary; main 43.5 78.0 -211.5, evening 26.5 78.0 -227.5, home 39.5 78.0 -207.5 | 3 posts, 3 walks | shop |
 | keep_baker | baker; main 60.5 78.0 -209.5, break 68.5 78.0 -190.5, home 64.5 78.0 -206.5 | 3 posts, 3 walks | baker |
 | keep_books | bookseller; main 42.5 78.0 -197.5, evening 26.5 78.0 -232.5, home 47.5 78.0 -198.5 | 3 posts, 3 walks | shop |
 | keep_butcher | butcher; main 78.5 78.0 -229.5, evening 59.5 65.0 -288.5, home 82.5 78.0 -228.5 | 3 posts, 3 walks | shop |
 | keep_clock | clockmaker; main 22.5 78.0 -191.5, evening 24.5 78.0 -235.5, home 20.5 78.0 -194.5 | 3 posts, 3 walks | shop |
 | keep_cobbler | cobbler; main -33.5 78.0 -166.5, evening 11.5 78.0 -90.5, home -30.5 78.0 -168.5 | 3 posts, 3 walks | shop |
-| keep_jeweller | jeweller; main 23.5 78.0 -203.5, evening 26.5 78.0 -235.5, home 17.5 78.0 -201.5 | 3 posts, 3 walks | shop |
+| keep_jeweller | jeweller; main 23.5 78.0 -202.5, evening 26.5 78.0 -235.5, home 17.5 78.0 -201.5 | 3 posts, 3 walks | shop |
 | keep_potter | potter; main -25.5 78.0 -151.5, evening 12.5 78.0 -92.5, home -22.5 78.0 -146.5 | 3 posts, 3 walks | shop |
-| keep_saddler | saddler; main -51.5 78.0 -150.5, evening 13.5 78.0 -95.5, home -56.5 78.0 -153.5 | 3 posts, 3 walks | shop |
+| keep_saddler | saddler; main -57.5 78.0 -149.5, evening 13.5 78.0 -95.5, home -50.5 78.0 -146.5 | 3 posts, 3 walks | shop |
 | keep_tailor | tailor; main -18.5 78.0 -129.5, home -23.5 78.0 -130.5 | 2 posts, 1 walks | shop |
 | lamp_lighter | lamplighter; main 22.5 65.0 -275.5, home 65.5 65.0 -267.5, lamp_01_on 35.5 68.5 -270.5, lamp_01_off 35.5 68.5 -270.5, lamp_02_on 35.5 68.5 -270.5, lamp_02_off 35.5 68.5 -270.5, lamp_03_on 28.5 68.5 -270.5, lamp_03_off 28.5 68.5 -270.5, lamp_04_on 29.5 71.5 -263.5, lamp_04_off 29.5 71.5 -263.5, lamp_05_on 22.5 65.0 -293.5, lamp_05_off 22.5 65.0 -293.5, lamp_06_on 23.5 65.0 -300.5, lamp_06_off 23.5 65.0 -300.5, lamp_07_on 12.5 65.0 -292.5, lamp_07_off 12.5 65.0 -292.5, lamp_08_on 8.5 65.0 -300.5, lamp_08_off 8.5 65.0 -300.5, lamp_09_on -2.5 65.0 -300.5, lamp_09_off -2.5 65.0 -300.5, lamp_10_on -7.5 65.0 -294.5, lamp_10_off -7.5 65.0 -294.5 | 22 posts, 43 walks | lamps |
 | lamplighter_town | lamplighter; main 29.5 79.0 -149.5, home 29.5 78.0 -114.5, lamp_01_on 60.5 78.0 -216.5, lamp_01_off 60.5 78.0 -216.5, lamp_02_on 48.5 78.0 -215.5, lamp_02_off 48.5 78.0 -215.5, lamp_03_on 36.5 78.0 -195.5, lamp_03_off 36.5 78.0 -195.5, lamp_04_on 28.5 78.0 -194.5, lamp_04_off 28.5 78.0 -194.5, lamp_05_on 27.5 78.0 -199.5, lamp_05_off 27.5 78.0 -199.5, lamp_06_on 55.5 78.0 -188.5, lamp_06_off 55.5 78.0 -188.5, lamp_07_on 76.5 78.0 -200.5, lamp_07_off 76.5 78.0 -200.5 | 16 posts, 30 walks | lamps |
@@ -397,7 +397,7 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 |---|---|---|---|
 | ledger | -2 -164 |  | Lullvane |
 | auction_house | 22 -181 |  | Lullvane |
-| bazaar | 61 -170 |  | Lullvane |
+| bazaar | 64 -170 |  | Lullvane |
 | vince | 39 -127 |  | Lullvane |
 | rook | 47 -146 |  | Lullvane |
 | quartermaster | 8 -129 |  | Lullvane |

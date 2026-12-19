@@ -7,7 +7,7 @@ day and its walks; the jar reads `quests-life.json`.
 |---|---|---|---|---|
 | apprentice (ambient) | shipwright's apprentice | worker | main 114.5 65 -293.5 (look); home 68.5 65 -269.5 (-); hull 116.5 65 -296.5 (saw, plane, tar) | 2 |
 | auction_house | auctioneer | stays | main 22.5 78 -180.5 (ledger, look) | 0 |
-| bazaar | bazaar keeper | stays | main 61.5 78 -169.5 (arrange, count) | 0 |
+| bazaar | bazaar keeper | stays | main 64.5 78 -169.5 (arrange, count) | 0 |
 | beekeeper | beekeeper | homebody | main 254.5 73 -133.5 (smoke_bees, look); home 256.5 73 -142.5 (-) | 1 |
 | bench_cynic | bench philosopher | idler | main 18.5 78 -146.5 (read, look); break 32.5 78 -146.5 (eat, look); evening 21.5 78 -235.5 (drink, chat); home -4.5 78 -126.5 (-) | 4 |
 | bookie | bookie | stays | main 60.5 78 -129.5 (ledger) | 0 |
@@ -48,15 +48,15 @@ day and its walks; the jar reads `quests-life.json`.
 | hermit | hermit | inside | main -289.5 70 -310.5 (read); home -294.5 70 -312.5 (look); light_fire -285.5 70 -310.5 (look); tune -285.5 70 -310.5 (music) | 4 |
 | isle_clerk | isle clerk | stays | main 58.5 78 -195.5 (ledger, read) | 0 |
 | journeyman (ambient) | journeyman smith | nightshift | main 37.5 78 -96.5 (hammer, sharpen); work 34.5 78 -97.5 (sharpen, hammer); home 51.5 78 -114.5 (-) | 3 |
-| keep_apothecary (ambient) | apothecary | shop | main 43.5 78 -210.5 (arrange, serve, polish); evening 26.5 78 -227.5 (drink, chat); home 45.5 78 -207.5 (-) | 3 |
+| keep_apothecary (ambient) | apothecary | shop | main 43.5 78 -211.5 (arrange, serve, polish); evening 26.5 78 -227.5 (drink, chat); home 39.5 78 -207.5 (-) | 3 |
 | keep_baker (ambient) | baker | baker | main 60.5 78 -209.5 (arrange, serve, carry); break 68.5 78 -190.5 (read, look); home 64.5 78 -206.5 (-) | 3 |
 | keep_books (ambient) | bookseller | shop | main 42.5 78 -197.5 (read, arrange, ledger); evening 26.5 78 -232.5 (drink, chat); home 47.5 78 -198.5 (-) | 3 |
 | keep_butcher (ambient) | butcher | shop | main 78.5 78 -229.5 (serve, arrange, gut_fish); evening 59.5 65 -288.5 (drink, chat); home 82.5 78 -228.5 (-) | 3 |
 | keep_clock (ambient) | clockmaker | shop | main 22.5 78 -191.5 (polish, arrange, ledger); evening 24.5 78 -235.5 (drink, chat); home 20.5 78 -194.5 (-) | 3 |
 | keep_cobbler (ambient) | cobbler | shop | main -33.5 78 -166.5 (hammer, arrange, serve); evening 11.5 78 -90.5 (drink, chat); home -30.5 78 -168.5 (-) | 3 |
-| keep_jeweller (ambient) | jeweller | shop | main 23.5 78 -203.5 (polish, arrange, count); evening 26.5 78 -235.5 (drink, chat); home 17.5 78 -201.5 (-) | 3 |
+| keep_jeweller (ambient) | jeweller | shop | main 23.5 78 -202.5 (polish, arrange, count); evening 26.5 78 -235.5 (drink, chat); home 17.5 78 -201.5 (-) | 3 |
 | keep_potter (ambient) | potter | shop | main -25.5 78 -151.5 (arrange, serve, polish); evening 12.5 78 -92.5 (drink, chat); home -22.5 78 -146.5 (-) | 3 |
-| keep_saddler (ambient) | saddler | shop | main -51.5 78 -150.5 (arrange, polish, serve); evening 13.5 78 -95.5 (drink, chat); home -56.5 78 -153.5 (-) | 3 |
+| keep_saddler (ambient) | saddler | shop | main -57.5 78 -149.5 (arrange, polish, serve); evening 13.5 78 -95.5 (drink, chat); home -50.5 78 -146.5 (-) | 3 |
 | keep_tailor (ambient) | tailor | shop | main -18.5 78 -129.5 (arrange, count, serve); home -23.5 78 -130.5 (-) | 1 |
 | lamp_lighter | lamplighter | lamps | main 22.5 65 -275.5 (look); home 65.5 65 -267.5 (-); lamp_01_on 35.5 68.5 -270.5 (light_lamp); lamp_01_off 35.5 68.5 -270.5 (light_lamp); lamp_02_on 35.5 68.5 -270.5 (light_lamp); lamp_02_off 35.5 68.5 -270.5 (light_lamp); lamp_03_on 28.5 68.5 -270.5 (light_lamp); lamp_03_off 28.5 68.5 -270.5 (light_lamp); lamp_04_on 29.5 71.5 -263.5 (light_lamp); lamp_04_off 29.5 71.5 -263.5 (light_lamp); lamp_05_on 22.5 65 -293.5 (light_lamp); lamp_05_off 22.5 65 -293.5 (light_lamp); lamp_06_on 23.5 65 -300.5 (light_lamp); lamp_06_off 23.5 65 -300.5 (light_lamp); lamp_07_on 12.5 65 -292.5 (light_lamp); lamp_07_off 12.5 65 -292.5 (light_lamp); lamp_08_on 8.5 65 -300.5 (light_lamp); lamp_08_off 8.5 65 -300.5 (light_lamp); lamp_09_on -2.5 65 -300.5 (light_lamp); lamp_09_off -2.5 65 -300.5 (light_lamp); lamp_10_on -7.5 65 -294.5 (light_lamp); lamp_10_off -7.5 65 -294.5 (light_lamp) | 43 |
 | lamplighter_town (ambient) | lamplighter | lamps | main 29.5 79 -149.5 (look); home 29.5 78 -114.5 (-); lamp_01_on 60.5 78 -216.5 (light_lamp); lamp_01_off 60.5 78 -216.5 (light_lamp); lamp_02_on 48.5 78 -215.5 (light_lamp); lamp_02_off 48.5 78 -215.5 (light_lamp); lamp_03_on 36.5 78 -195.5 (light_lamp); lamp_03_off 36.5 78 -195.5 (light_lamp); lamp_04_on 28.5 78 -194.5 (light_lamp); lamp_04_off 28.5 78 -194.5 (light_lamp); lamp_05_on 27.5 78 -199.5 (light_lamp); lamp_05_off 27.5 78 -199.5 (light_lamp); lamp_06_on 55.5 78 -188.5 (light_lamp); lamp_06_off 55.5 78 -188.5 (light_lamp); lamp_07_on 76.5 78 -200.5 (light_lamp); lamp_07_off 76.5 78 -200.5 (light_lamp) | 30 |
