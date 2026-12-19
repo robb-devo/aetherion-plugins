@@ -93,7 +93,10 @@ Robb's picks from the polish list (English first, German at the very end; the HU
   (no halt per second). The Morningbell windmill/forge-wheel patch is generated (project files
   `polish-1219/morningbell-turning/turning_patch.json`, 266 cells, 2 props); apply with `apply_turning.py` on mmo-t
   at deploy (rcon lines + decor.json, restart).
-- Deploy: Hub, Items, Core, Guilds jars; the served pack (new model 9639).
+- **Fishing Isle gates** (Fishing `FishGates`, models `fish_props.py` 8526 frame, 8527 leaf): the frame stands, the
+  leaves swing open over 16 ticks with a door sound; each gate reads its walkway at runtime (recentred, piles on the
+  outer walkway cells, +0.5 on bottom slabs), so no pile over air and no gate sunk in a slab.
+- Deploy: Hub, Items, Core, Guilds, Fishing jars; the served pack (new models 9639, 8526, 8527).
 
 ## Round islewalk: the island walked through (2026-12-18, cloud session, branch `claude/islewalk-final`; live 2026-12-18 13:42-13:54 CET, round islewalk, PR #484-#487)
 
