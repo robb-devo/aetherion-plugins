@@ -28,6 +28,12 @@ commands:
     usage: /stash [all]
     aliases: [vorrat, ablage]
 
+  scifi:
+    description: To the Hollow's mouth on the main island (staff)
+    usage: /scifi
+    aliases: [hollow]
+    permission: aetherion.dev
+
   place:
     description: Draw the place names shown top right (staff)
     usage: /place

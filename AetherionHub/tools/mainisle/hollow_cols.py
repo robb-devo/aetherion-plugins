@@ -9,6 +9,7 @@ AetherionItems/src/main/resources/hollow.cols, one "x z lo hi" a line, which Aet
     python3 hollow_cols.py <out dir> [<target file>]
 """
 import collections
+import math
 import json
 import os
 import sys
@@ -91,9 +92,13 @@ def main():
     marks = os.path.join(os.path.dirname(target), "hollow.marks")
     sec = walk.marks
     with open(marks, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write("# the Hollow's marks (hollow_cols.py): terminal x y z, core x y z, flicker x y z level\n")
+        fh.write("# the Hollow's marks (hollow_cols.py): terminal x y z, core x y z, mouth x y z yaw, flicker x y z level\n")
         fh.write("terminal %d %d %d\n" % tuple(int(v) for v in sec["terminal"]))
         fh.write("core %.2f %.2f %.2f\n" % tuple(sec["core"]))
+        # /scifi (Items ScifiCommand): the rim by the hole, looking at it
+        mx, my, mz = sec["mouth"]
+        hx, hz = (sec["gully"][0] + sec["gully"][2]) / 2.0, (sec["gully"][1] + sec["gully"][3]) / 2.0
+        fh.write("mouth %.1f %.1f %.1f %.0f\n" % (mx, my, mz, math.degrees(math.atan2(-(hx - mx), hz - mz))))
         for (x, y, z, lv) in walk.lights:
             fh.write("flicker %d %d %d %d\n" % (x, y, z, lv))
     print("the Hollow: %d flickering lights -> %s" % (len(walk.lights), marks))

@@ -1,6 +1,7 @@
-# the Hollow's marks (hollow_cols.py): terminal x y z, core x y z, flicker x y z level
+# the Hollow's marks (hollow_cols.py): terminal x y z, core x y z, mouth x y z yaw, flicker x y z level
 terminal -398 46 -75
 core -393.50 47.55 -78.50
+mouth -395.5 77.0 -83.5 135
 flicker -348 63 -100 4
 flicker -336 48 -79 4
 flicker -318 61 -86 4
