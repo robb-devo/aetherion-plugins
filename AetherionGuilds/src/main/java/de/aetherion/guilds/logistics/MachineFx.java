@@ -723,35 +723,51 @@ final class MachineFx {
 
     private long clock;
 
+    /** Ticks each turning glide runs: one and a half of the once-a-second call (see {@link #animate}). */
+    static final int GLIDE = 30;
+    /**
+     * The compact Twin-Stone Mill's sails, radians a second: they used to step three eighths a second (135 degrees),
+     * more than half a turn in one glide of {@link #GLIDE}; 100 degrees a second still reads as the fast one.
+     */
+    static final double COMPACT_SAILS = Math.toRadians(100.0);
+
+    /** The angle after {@code seconds} at {@code perSecond} radians a second, kept within two turns. */
+    static float turned(double seconds, double perSecond) {
+        double a = (seconds * perSecond) % (4 * Math.PI);
+        return (float) (a < 0 ? a + 4 * Math.PI : a);
+    }
+
     private void animate(World world, Props props, View view, long tick) {
         PlacedStructure s = view.structure();
         boolean working = view.working();
         if (!working || props.body.isEmpty()) {
             return;
         }
-        long beat = tick / 20L;
-        int phase = (int) (beat % 4L);
-        // sails step a quarter turn a second (the compact Twin-Stone Mill three eighths, it grinds 3x as fast; the old
-        // one an eighth). Count eight steps round so the client never turns them back at the wrap.
-        int sailStep = s.level() >= 2 ? (int) (beat % 8L) : phase;
-        double sailTurn = s.level() < 2 ? Math.PI / 2 : CompactBodies.handles(s.templateId()) ? 3 * Math.PI / 4 : Math.PI / 4;
+        // 2026-12-19 (Robb: mills and wheels "sollen überall laufen", as on the main island since round islewalk):
+        // this runs once a second. Each call sends the pose of GLIDE ticks from now and a glide of exactly GLIDE
+        // ticks, so the next call takes over at two thirds of the way and the client never holds a pose (it used to
+        // step a quarter turn a second in a 20-tick glide: a halt whenever a call came a tick late). Every glide stays
+        // under half a turn, so the client's short-way slerp turns the right way.
+        double at = (tick + GLIDE) / 20.0;                            // seconds, GLIDE ticks ahead
+        double quarter = Math.PI / 2;
+        double sails = s.level() < 2 ? quarter : CompactBodies.handles(s.templateId()) ? COMPACT_SAILS : Math.PI / 4;
         for (BodyPart bp : props.body) {
             String role = bp.part().role();
             Quaternionf turn = switch (role) {
-                case "wheel" -> new Quaternionf().rotateX((float) (phase * Math.PI / 2));
-                case "sails" -> new Quaternionf().rotateZ((float) (-sailStep * sailTurn));
-                case "stone" -> new Quaternionf().rotateY((float) (phase * Math.PI / 2));
-                case "stone2" -> new Quaternionf().rotateY((float) (-phase * Math.PI / 2));
-                case "jib" -> new Quaternionf().rotateY((float) (Math.sin(tick / 40.0) * 0.45));
+                case "wheel" -> new Quaternionf().rotateX(turned(at, quarter));
+                case "sails" -> new Quaternionf().rotateZ(-turned(at, sails));
+                case "stone" -> new Quaternionf().rotateY(turned(at, quarter));
+                case "stone2" -> new Quaternionf().rotateY(-turned(at, quarter));
+                case "jib" -> new Quaternionf().rotateY((float) (Math.sin((tick + GLIDE) / 40.0) * 0.45));
                 // sheaves and winding drums (their spokes stand in the x-y plane)
-                case "reel" -> new Quaternionf().rotateZ((float) (-phase * Math.PI / 2));
+                case "reel" -> new Quaternionf().rotateZ(-turned(at, quarter));
                 default -> null;
             };
             if (turn == null || !bp.entity().isValid()) {
                 continue;
             }
             bp.entity().setInterpolationDelay(0);
-            bp.entity().setInterpolationDuration(20);
+            bp.entity().setInterpolationDuration(GLIDE);
             bp.entity().setTransformation(PropBodies.transform(bp.part(), s.rot(), turn, 0f, 0f));
         }
         if (CompactBodies.handles(s.templateId())) {

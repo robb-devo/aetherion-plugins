@@ -425,9 +425,8 @@ public final class HubService {
         }
 
         if (!isUnlocked(player, spawn.id()) && !player.hasPermission("aetherionhub.admin")) {
-            boolean german = de.aetherion.core.api.AetherServices.german(player);
-            note(player, placeName(spawn, german), german ? "Noch nicht entdeckt" : "Not discovered yet");
-            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 1f);
+            // 2026-12-19: how it opens and where to go, and the way on a second ask (LockedPlaces)
+            LockedPlaces.refuse(this, player, spawn);
             return false;
         }
 

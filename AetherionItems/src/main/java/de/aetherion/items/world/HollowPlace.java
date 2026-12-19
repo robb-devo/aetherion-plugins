@@ -60,6 +60,16 @@ public final class HollowPlace {
         return COLUMNS.size();
     }
 
+    /** The world that holds the main island (its island file), or null on a server without it. */
+    public static World islandWorld() {
+        for (World world : org.bukkit.Bukkit.getWorlds()) {
+            if (island(world)) {
+                return world;
+            }
+        }
+        return null;
+    }
+
     private static boolean island(World world) {
         return ISLAND.computeIfAbsent(world.getName(),
                 name -> new File(world.getWorldFolder(), IslandFile.FILE).isFile());

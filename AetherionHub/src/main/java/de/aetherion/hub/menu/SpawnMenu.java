@@ -202,8 +202,7 @@ public final class SpawnMenu {
 
         boolean german = de.aetherion.core.api.AetherServices.german(player);
         if (!hub.isUnlocked(player, clicked.id())) {
-            HubService.note(player, HubService.placeName(clicked, german), german ? "Noch nicht entdeckt" : "Not discovered yet");
-            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 1f);
+            de.aetherion.hub.service.LockedPlaces.refuse(hub, player, clicked);
             return;
         }
 
@@ -256,7 +255,8 @@ public final class SpawnMenu {
         if (!unlocked) {
             lore.add(german ? "§cGesperrt" : "§cLocked");
             if ("farm".equalsIgnoreCase(spawn.id()) || "capital".equalsIgnoreCase(spawn.id())
-                    || "borderlands".equalsIgnoreCase(spawn.id()) || "timber_yard".equalsIgnoreCase(spawn.id())) {
+                    || "borderlands".equalsIgnoreCase(spawn.id()) || "timber_yard".equalsIgnoreCase(spawn.id())
+                    || "mines".equalsIgnoreCase(spawn.id())) {
                 lore.add(german ? "§7Geh einmal hin, dann ist er frei." : "§7Walk there to unlock.");
             } else {
                 lore.add(german ? "§7Kommt mit der Geschichte" : "§7Unlock through the story,");
