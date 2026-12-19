@@ -1,0 +1,8 @@
+isle main
+blocks_sha256 6adddaa11fde00b20577977e09630a201231c32b2111db90bce4c35513e39e6b
+props 1961
+seats 215
+staged_chunks 81
+scenes 7
+delta_of f49f4772949e173f70b51b86a7c6f4f2043374c4294c18a6fd514e160e1b8992
+island_file {'boards': 1, 'casino': 8, 'fauna': 13, 'chests': 15}

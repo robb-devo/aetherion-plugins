@@ -1,5 +1,5 @@
 #!/bin/bash
-# stage.sh [--go] (round hollow)
+# stage.sh [--go] (round walk2)
 # jars.sha256 (written on the PC from the built jars: "<sha256>  <Plugin>.jar", one line per plugin of ALL_PLUGINS)
 # is tidied (line ends, a byte order mark, upper case), then go.sh --dry checks the staged jars against it. With
 # --go and a clean dry run, go.sh starts in the background (go.log; it keeps running if this connection drops) and

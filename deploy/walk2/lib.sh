@@ -1,4 +1,4 @@
-# Round hollow (2026-12-18): the Hollow as a place of its own with a cipher name (Items, AetherMobs), the people spread
+# Round walk2 (2026-12-18): the Hollow as a place of its own with a cipher name (Items, AetherMobs), the people spread
 # out (Quests), and on mmo-r a delta stage of 10 chunks with decor.json (the harbour's goods). What go.sh,
 # rollback.sh, stage.sh, prep.sh and waitdone.sh share. Sourced, never run.
 . /root/aetherion-ops/ae-lib.sh
@@ -17,12 +17,12 @@ ISLE=mmor
 ALL_PLUGINS="AetherionCore AetherionItems AetherionQuests AetherMobs BossEngine AetherionMining AetherionForaging AetherionFarming AetherionFishing AetherionDungeons AetherionBeta AetherionHub AetherionPit AetherionGuilds AetherionTutorial SamuraiBoss AetherionGnomon"
 # the one chat line every server shows before it restarts (Robb 2026-12-11: restart at once, players or not, after
 # one short line; Core's ChatGate keeps clickable lines in the chat; game text is English)
-NOTICE='tellraw @a {"text":"Network restart: a place for the Hollow, people spread out, the harbour dressed. Back in a few minutes.","color":"gold","clickEvent":{"action":"copy_to_clipboard","value":"Restart"}}'
+NOTICE='tellraw @a {"text":"Network restart: the island polished, towers and benches, a stranger Hollow. Back in a few minutes.","color":"gold","clickEvent":{"action":"copy_to_clipboard","value":"Restart"}}'
 # the rounds before this one, newest first: every live jar must still be one of their jars (a hash in their
 # jars.sha256), so nothing deployed since by another hand is overwritten unseen. vexfirst (main d3bcef12, the last
 # live main) came after questplaces (2026-12-18, all 17 jars of main ac252cb4 on every backend). After these, every
 # other round's *.sha256 on the host counts too (newest first), whatever folder name a round had.
-PREVS="deepgear deepsigil islewalk vexfirst questplaces nickirun hubmap liftfix deepsplit islelife deepway deeppolish forageisle islepolish deep mainisle curvestash"
+PREVS="hollow deepgear deepsigil islewalk vexfirst questplaces nickirun hubmap liftfix deepsplit islelife deepway deeppolish forageisle islepolish deep mainisle curvestash"
 # where a player who would wake up in a block goes: the capital's spawn (Hub start-spawn "capital")
 SPAWN="19.5 78 -163.5"
 shopt -s nullglob
@@ -249,7 +249,7 @@ world_of() { # world_of <server dir>: its main world folder (level-name)
   local n; n=$(grep -E '^level-name=' "$1/server.properties" 2>/dev/null | head -1 | cut -d= -f2- | tr -d '\r')
   echo "$1/${n:-world}"
 }
-GRAFTED_MARK=.hollow-grafted
+GRAFTED_MARK=.walk2-grafted
 graft_dry() { python3 -I "$SG/graft.py" --world "$1" --stage "$SG" --backup "$ST/graft-dry-backup"; }
 # graft_lines <file>: the dry run's or the apply's summary (no per-region lines)
 graft_lines() { grep -E '^(chunks:|shared chunks:|decor.json:|scenes.json:|island.json:|dry run:|APPLIED:)|cannot be grafted' "$1" | san | cut -c1-220; }

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Round hollow goes live (2026-12-18, Robb's typed "ja" and go, PR 492 on top of PR 491 / 489 / 488):
+# Round walk2 goes live (2026-12-18, Robb's typed "ja" and go, PR 492 on top of PR 491 / 489 / 488):
 #   island: mmo-r's main world takes the island's 10 changed chunks (a delta stage onto the live island of round
 #           islewalk, graft.py: their blocks, entities and points of interest; every other chunk, the other isles and
 #           the Foraging Isle stay byte for byte) with decor.json (1874 props, 215 seats: the harbour's goods in
@@ -11,7 +11,7 @@
 #           spread out (quests-life.json)). Each server gets exactly those it already loads. Before anything is
 #           touched: every live jar must still be one that a recent round deployed (PREVS) and, held against its new
 #           one, may miss only renumbered inner classes (expected_missing.txt).
-#   pack:   unchanged (not part of this round).
+#   pack:   the served pack: zfight pass (no flicker), secret_beacon lamp (9638). Goes first.
 # One clickable chat line on every server first, then each backend restarts at once, players or not (Robb 2026-12-11):
 # mmo-r first, the hub last; the proxy keeps running. A backend that does not come up right gets its old jars (on
 # mmo-r also the old island chunks, decor, scenes, island.json and player files) back on its own and the backends
@@ -148,6 +148,9 @@ has_file "$(J AetherionQuests)" 'board/jobs.yml' || need "the Quests jar carries
 names "$(J AetherionPit)" 'de/aetherion/pit/hub/HubGreeter.class' 'npc.key' || need "the Pit jar's Wendell has no key-stroke voice"
 # round deepgear (PR 491) is above; this round (PR 492): the Hollow's own place, the people spread out
 names "$(J AetherionItems)" 'de/aetherion/items/world/HollowPlace.class' 'hollow.cols' || need "the Items jar has no HollowPlace (not this round's main)"
+has_file "$(J AetherionItems)" 'hollow.marks' || need "the Items jar carries no hollow.marks (not this round's main)"
+has_class "$(J AetherionItems)" 'de/aetherion/items/world/HollowLife.class' || need "the Items jar has no HollowLife (not this round's main)"
+has_class "$(J AetherionBeta)" 'de/aetherion/beta/npc/BetaNpcService.class' || need "no Beta"
 has_file "$(J AetherionItems)" 'hollow.cols' || need "the Items jar carries no hollow.cols"
 names "$(J AetherionItems)" 'de/aetherion/items/world/AreaService.class' 'HollowPlace' || need "the Items jar's AreaService does not know the Hollow"
 names "$(J AetherionItems)" 'de/aetherion/items/hud/HudPen.class' 'CIPHER_GLYPHS' || need "the Items jar's HudPen draws no cipher names"
@@ -157,6 +160,25 @@ python3 -c 'import ast,sys; [ast.parse(open(p).read()) for p in sys.argv[1:]]' "
   "$ST/rescue.py" "$SG/graft.py" "$SG/farmgraft.py" "$SG/swap.py" || need "a bundle script is broken"
 for f in lib.sh go.sh rollback.sh stage.sh prep.sh waitdone.sh; do bash -n "$ST/$f" || need "$f is broken"; done
 [ -s "$ST/expected_missing.txt" ] || need "expected_missing.txt is empty"
+PACK=$(pack_file); U=$(pack_url); PACK_TODO=1
+if [ -z "$PACK" ] || [ ! -f "$PACK" ]; then
+  need "pack: pack.path is missing or names no file"
+elif [ -z "$U" ]; then
+  need "pack: no url in the proxy's pack.properties"
+elif [ ! -f "$ST/served.zip" ]; then
+  need "pack: served.zip is missing"
+else
+  us=$(url_sha1 "$U"); fs=$(sha1_of "$PACK"); ls=$(live_sha1); ns=$(sha1_of "$ST/served.zip")
+  [ "$us" = "$fs" ] || need "pack: the url serves ${us:0:8}, pack.path holds ${fs:0:8} - not the served file"
+  if [ "$fs" = "$ns" ]; then
+    echo "pack: the served zip is this round's already (${ns:0:8})"; PACK_TODO=0
+  elif [ -z "$ls" ]; then
+    need "pack: live.sha1 (the served zip the PC built from) is missing"
+  elif [ "$fs" != "$ls" ]; then
+    need "pack: the served zip is ${fs:0:8}, the PC built from ${ls:0:8} - swapped since? build again"
+  fi
+fi
+[ "$PACK_TODO" = 1 ] && [ -e "$BK/pack" ] && need "$BK/pack exists already (the pack part ran before?)"
 python3 - "$SG/manifest.json" "$ST/stage.expect" <<'PY' || need "the stage is not this round's (manifest against stage.expect)"
 import json, sys
 m = json.load(open(sys.argv[1]))
@@ -266,6 +288,38 @@ done
 
 mkdir -p "$BK"; cp "$ST/SHA256SUMS" "$ST/jars.sha256" "$BK/"; date '+%F %T' > "$BK/go.started"
 
+PACK_RESULT="already this round's"
+if [ "$PACK_TODO" = 1 ]; then
+  echo "=== pack swap $(date +%T)"
+  if [ "$(sha1_of "$PACK")" != "$(live_sha1)" ]; then
+    echo "!! the served zip changed since the dry run - not swapped"
+    PACK_RESULT="NOT SWAPPED (the served zip changed since the build)"
+  else
+    mkdir -p "$BK/pack"
+    PACK_OLD=$(sha1_of "$PACK")
+    if cp -p "$PACK" "$BK/pack/"; then
+      t="$PACK.$NAME-tmp"
+      if cp "$ST/served.zip" "$t" && chown --reference="$PACK" "$t" && chmod --reference="$PACK" "$t" && mv -f "$t" "$PACK"; then
+        want=$(sha1_of "$PACK"); got=""
+        for i in 1 2 3 4 5; do got=$(url_sha1 "$(pack_url)"); [ "$got" = "$want" ] && break; sleep 3; done
+        echo "  served zip now sha1 ${want:0:8}, the url serves ${got:0:8} (old ${PACK_OLD:0:8}); the proxy picks the hash up within a minute"
+        if [ "$got" = "$want" ]; then PACK_RESULT="OK (sha1 ${want:0:8}, was ${PACK_OLD:0:8})"
+        else echo "!! the url does not serve the new pack - the old one goes back"; pack_restore; PACK_RESULT="ROLLED BACK (the url did not serve it)"; fi
+      else
+        rm -f "$t"; echo "!! the new pack could not be put in place - the old one stays"; PACK_RESULT="NOT SWAPPED (copy failed)"
+      fi
+    else
+      rmdir "$BK/pack" 2>/dev/null
+      echo "!! no backup of the served pack - not swapped"; PACK_RESULT="NOT SWAPPED (no backup)"
+    fi
+  fi
+fi
+case "$PACK_RESULT" in
+  OK*|"already this round's") ;;
+  *) echo "!! the pack is not this round's - no server touched"
+     echo "=== summary $(date +%T)"; echo "  pack: $PACK_RESULT"; echo "ALL DONE $(date +%T)"; exit 1 ;;
+esac
+
 # ------------------------------------------------------------------ 1. one chat line on every server
 NOTICED=0
 echo "=== chat notice on every server $(date +%T)"
@@ -358,7 +412,7 @@ for a in $ORDER; do
   echo "--- $a:$line | ${ERRS[$a]:-not restarted}"
 done
 echo "=== summary $(date +%T)"
-echo "  pack: unchanged (not part of this round)"
+echo "  pack: $PACK_RESULT"
 for a in $ORDER; do echo "  $a: ${RESULT[$a]:-?}"; done
 echo "backup: $(du -sh "$BK" 2>/dev/null | cut -f1) in backups/$NAME"
 echo "ALL DONE $(date +%T)"
