@@ -106,6 +106,28 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
   `polish-1219/island-patch/`. Deploy: Quests jar (#496's quests-life.json), the rcon lines, the decor patch, restart
   mmo-r.
 
+## The Hollow, creepier (2026-12-19 evening, cloud session, branch `claude/hollow-creepier`, NOT live)
+
+Robb: "Das Licht in dem Tunnel, wirklich immer flackern machen", "abartig creepy sounds", "krasser Hall", a more
+cryptic terminal, no vanilla monster sound at the orb (the sculk click), the hum stays, a very faint heartbeat. All in
+Items `HollowLife`, sounds are recordings of the game (pitched, layered), no pack change.
+- **Flicker** (`state`): every lamp stutters all the time (2-tick steps: ~48 % on, ~22 % weak glow, ~30 % off), and
+  about one window in seven it drops out for half a second to two. Tube props swap lit/dead with it; the catch click
+  plays on one catch in three.
+- **The hall** (`echo`): every Hollow sound repeats 2 to 5 times, later, quieter, a little lower, from further in the
+  rock. Your own steps (every 2 blocks walked on the ground, not sneaking) answer from behind you; rarely, after a walk,
+  2 to 4 steps go on behind you once you stop.
+- **Tunnel** (`creep`, not within 12 blocks of the orb): a low portal drone every ~6 s and every 10 to 25 s one of:
+  knocking on iron, a scrape, a slowed allay lullaby, a far trapdoor, a number station, breath right behind you, a
+  creak, a soul-valley whisper, a ringing in the ears.
+- **Orb**: beacon hum kept; the sculk click is gone; a warden heartbeat at 0.05-0.18 volume within 16 blocks,
+  quicker closer in; every 8 to 21 s a glitch (wrong notes dying into a beacon power-down, a breath in, a stuck relay,
+  something deep turning over).
+- **Terminal**: pressing blacks out every lamp for the presser (~1.3 s) with a power-down, then the surge; the note is a
+  `whisper` (no chime) with cryptic lines (binary "wake", 1.23.1.11.5, "OBSERVERS: n+1", the name backwards, a
+  server-wide countdown from 4096, ...), sometimes a hex row.
+- Deploy: Items jar, restart every server that loads it.
+
 ## Polish 2026-12-19: locked teleports, the Hollow, turning things (cloud session, branch `claude/polish-1219`, NOT live)
 
 Robb's picks from the polish list (English first, German at the very end; the HUD stays as it is).
