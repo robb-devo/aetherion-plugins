@@ -37,7 +37,11 @@ LEAP_HOME = (341.5, 84.0, -210.5)                 # forage_to_origin's target on
 # Where the Leap's pad lands (unchanged: the pad needs no new aim) and the arc it flies (IslandLaunchPads: a
 # parabola `height` over the straight line; the gentle one is min(30, ground * 0.16))
 LANDING = (559.5, 90.0, -208.0)
-PAD_TARGETS = {"forage": LANDING}
+# Robb 2026-12-19: the Leap's pad set you down in the middle of the landing while the return pad lay to the left.
+# It lands on the return pad now (its top, middle); IslandLaunchPads' mustLeave keeps a player who just landed from
+# flying back until they step off. LANDING stays the isle's camp and Miss Canopy's spot.
+PAD_LANDING = (557.5, 90.0, -217.0)
+PAD_TARGETS = {"forage": PAD_LANDING}
 PAD_ARC = 30.0
 # The return pad, a few blocks aside of the landing spot (never under it): slime in this box, its target LEAP_HOME
 RETURN_PAD = ((556, 89, -218), (558, 89, -216))

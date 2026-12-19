@@ -137,7 +137,7 @@ public final class ForageDev {
                     isle.events().start(kind);
                     return "§aStarting " + kind.title + " §7in 3s.";
                 } catch (IllegalArgumentException ex) {
-                    return "§7event:golden_sap|windfall|blossom_storm|bark_blight|stop";
+                    return "§7event:golden_sap|windfall|blossom_storm|stop";
                 }
             }
             case "critter" -> {
@@ -153,7 +153,7 @@ public final class ForageDev {
                     isle.critters().spawn(kind, at, player);
                     return "§aSpawned " + kind.display;
                 } catch (IllegalArgumentException ex) {
-                    return "§7critter:squirrel|frost_moth|wisp|beetle";
+                    return "§7critter:squirrel|frost_moth|wisp";
                 }
             }
             case "find" -> {

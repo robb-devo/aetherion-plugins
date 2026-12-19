@@ -40,7 +40,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class HudNotes {
 
     /** At most this many at once. */
-    public static final int MAX = 2;
+    public static final int MAX = 1;                        // Robb 2026-12-19: "max 1 hint. fertig."
     /** At most this many waiting; a new one beyond that drops the oldest waiting one. */
     public static final int WAITING = 4;
     /**
