@@ -73,6 +73,30 @@ public final class CoinService implements de.aetherion.core.api.CoinAccess {
         markDirty();
     }
 
+    /**
+     * Coins that move rather than appear: market proceeds, guild-bank withdrawals, refunds. Never boosted, or every
+     * sale and every bank round trip printed +5 % new coins while an XP booster ran (audit 2026-12-19).
+     *
+     * @param earned true when it counts toward lifetime earnings (a sale), false for money coming back (bank, refund)
+     */
+    public void addTransfer(UUID playerId, long amount, boolean earned) {
+        if (playerId == null || amount <= 0L) {
+            return;
+        }
+        balances.merge(playerId, amount, Long::sum);
+        if (earned) {
+            lifetime.merge(playerId, amount, Long::sum);
+        }
+        markDirty();
+    }
+
+    @Override
+    public void addTransfer(Player player, long amount) {
+        if (player != null) {
+            addTransfer(player.getUniqueId(), amount, false);
+        }
+    }
+
     public long lifetime(Player player) {
         return player == null ? 0L : lifetime(player.getUniqueId());
     }

@@ -478,7 +478,7 @@ public final class GuildService {
             return 0L;
         }
         guild.setBankCoins(guild.bankCoins() - give);
-        AetherionItemsAccess.addCoins(player, give);
+        AetherionItemsAccess.returnCoins(player, give);
         save();
         player.sendMessage("§aWithdrew §6" + GuildFormat.compact(give) + " §acoins. Bank: §f"
                 + GuildFormat.compact(guild.bankCoins()));
