@@ -29,6 +29,8 @@ CODES = {
     'pier_gate_open': 8515, 'buoy': 8516, 'net_rack': 8517, 'eel_trap': 8518, 'smoke_rack': 8519,
     'trophy_board': 8520, 'harbour_bench': 8521, 'bait_barrel': 8522, 'harbour_bell': 8523, 'lighthouse_lamp': 8524,
     'lure_maw': 8525,
+    # 2026-12-19 (Robb: "die Tore ... smoother"): the gate in parts, so its leaves swing (FishGates)
+    'pier_gate_frame': 8526, 'pier_gate_leaf': 8527,
 }
 FOOT = {'harbour_lamp': -16}
 
@@ -161,6 +163,30 @@ def pier_gate(G, opened=False):
                     'f': 'minecraft:item/cod'}, els, particle=SPRUCE)
 
 
+def pier_gate_frame(G):
+    """The gate without its rails: the two piles, the lintel and the fish sign (FishGates swings the leaves)."""
+    P, D, R, B = '#p', '#d', '#r', '#b'
+    els = []
+    for x in (-15.6, 27.6):
+        els += tiled([x, 0.0, 6.0], [x + 4.0, 28.0, 10.0], P)
+        els += [box([x - 0.4, 0.0, 5.6], [x + 4.4, 2.0, 10.4], D), box([x - 0.4, 21.0, 5.6], [x + 4.4, 22.6, 10.4], R)]
+    els += tiled([-16.0, 28.0, 5.4], [32.0, 32.0, 10.6], D)
+    els += [box([3.0, 18.4, 7.4], [13.0, 26.4, 8.6], '#s'),
+            box([5.0, 19.4, 8.6], [11.0, 25.4, 8.8], '#f', uv=[0, 0, 16, 16]),
+            box([5.0, 19.4, 7.2], [11.0, 25.4, 7.4], '#f', uv=[16, 0, 0, 16]),
+            box([4.0, 26.4, 7.7], [4.6, 28.0, 8.3], B), box([11.4, 26.4, 7.7], [12.0, 28.0, 8.3], B)]
+    return G.model({'p': SPRUCE, 'd': TAR, 'r': G.ROPE, 'b': G.NS + 'brass', 's': PLANK,
+                    'f': 'minecraft:item/cod'}, els, particle=SPRUCE)
+
+
+def pier_gate_leaf(G):
+    """One leaf of the gate: its two rails and a brass hasp at the free end. The hinge is the model's middle
+    (8, y, 8): the leaf reaches from it 20 px along +x, so a display turned about its own middle swings it."""
+    els = tiled([8.0, 6.0, 7.0], [28.0, 8.4, 9.0], '#p') + tiled([8.0, 13.0, 7.0], [28.0, 15.4, 9.0], '#p')
+    els += [box([8.0, 6.0, 6.8], [9.6, 15.4, 9.2], '#p'), box([26.0, 7.6, 6.4], [28.0, 13.8, 9.6], '#b')]
+    return G.model({'p': SPRUCE, 'b': G.NS + 'brass'}, els, particle=SPRUCE)
+
+
 def buoy(G):
     """A channel buoy: a red tub, a white shoulder, a staff with a brass top. It floats a third under water."""
     els = FP._octo(box([3.0, 0.0, 3.0], [13.0, 7.0, 13.0], '#b', uv=[0, 6, 16, 16]), [8.0, 0.0, 8.0])
@@ -277,7 +303,8 @@ def build(G):
         built[name] = m
         lights[name] = [[round(v, 2) for v in c] for c in centres]
     built.update({
-        'pier_gate': pier_gate(G), 'pier_gate_open': pier_gate(G, True), 'buoy': buoy(G), 'net_rack': net_rack(G),
+        'pier_gate': pier_gate(G), 'pier_gate_open': pier_gate(G, True), 'buoy': buoy(G),
+        'pier_gate_frame': pier_gate_frame(G), 'pier_gate_leaf': pier_gate_leaf(G), 'net_rack': net_rack(G),
         'eel_trap': eel_trap(G), 'smoke_rack': smoke_rack(G), 'trophy_board': trophy_board(G),
         'harbour_bench': harbour_bench(G), 'bait_barrel': bait_barrel(G), 'harbour_bell': harbour_bell(G),
         'lighthouse_lamp': lighthouse_lamp(G),

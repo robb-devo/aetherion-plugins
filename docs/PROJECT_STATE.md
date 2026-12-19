@@ -95,6 +95,24 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
   rooms; `livepatch.py --decor` patches the live decor.json, restart). Bundle in the project files
   `polish-1219/island-patch/`. Deploy: Quests jar (#496's quests-life.json), the rcon lines, the decor patch, restart
   mmo-r.
+## Polish 2026-12-19: locked teleports, the Hollow, turning things (cloud session, branch `claude/polish-1219`, NOT live)
+
+Robb's picks from the polish list (English first, German at the very end; the HUD stays as it is).
+- **Locked teleports** (Hub `LockedPlaces`): `/farm`, `/mining`, the Teleports page & co. on a locked place show one
+  note: "<place> · locked", how it opens, "/farm again: the way". The same command within 30 s puts the camp or the
+  isle's Leap pad on the compass (`CompassGoal`) with ground arrows for ~20 s. Southridge (`mines`) opens on a walk-in
+  (radius 30) like the other camps.
+- **The Hollow** (Items `HollowLife`): office-tube flicker (`state`, same for everyone), the tube prop swaps to
+  `secret_beacon_off` (9639, new pack model) while out, a relay click when it catches; the figure turns to face a
+  player whenever nobody looks at it; Core `PropSpin` turns the rings round the seed (9629, -27 deg/s).
+- **Turning things**: Guilds `MachineFx` mills, wheels, stones and reels glide 30 ticks ahead like `PropSpin`
+  (no halt per second). The Morningbell windmill/forge-wheel patch is generated (project files
+  `polish-1219/morningbell-turning/turning_patch.json`, 266 cells, 2 props); apply with `apply_turning.py` on mmo-t
+  at deploy (rcon lines + decor.json, restart).
+- **Fishing Isle gates** (Fishing `FishGates`, models `fish_props.py` 8526 frame, 8527 leaf): the frame stands, the
+  leaves swing open over 16 ticks with a door sound; each gate reads its walkway at runtime (recentred, piles on the
+  outer walkway cells, +0.5 on bottom slabs), so no pile over air and no gate sunk in a slab.
+- Deploy: Hub, Items, Core, Guilds, Fishing jars; the served pack (new models 9639, 8526, 8527).
 
 ## Round islewalk: the island walked through (2026-12-18, cloud session, branch `claude/islewalk-final`; live 2026-12-18 13:42-13:54 CET, round islewalk, PR #484-#487)
 

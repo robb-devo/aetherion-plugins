@@ -52,15 +52,23 @@ import java.util.concurrent.ConcurrentHashMap;
  * strand's step is done). Below the level the deck or islet behind a gate sends the player back in front of it with
  * a note under the compass; a cast into a shut water sits still and the Feed says what opens it.
  *
- * <p>The gate props (pier_gate 8514, pier_gate_open 8515) are this class's, per player: each gate has both bodies,
- * hidden by default, and every player is shown the one that fits them. WorldDecor never draws them.
+ * <p>The gate props are this class's. Since 2026-12-19 (Robb: "die Tore ... etwas smoother", "die Props wirklich auf
+ * dem Steg bzw Boden") a gate is a frame ({@code pier_gate_frame} 8526: piles, lintel, sign; everyone sees it) and two
+ * leaves ({@code pier_gate_leaf} 8527) per state, shut and swung open, hidden by default; every player is shown the
+ * pair that fits them, and the moment a gate opens for someone its leaves swing open for them in a glide. Each gate is
+ * fitted to the walkway it stands on ({@link Fit}): centred on it, its piles on the walkway's outer cells, on top of a
+ * slab where the path is slabs. WorldDecor never draws them.
  */
 public final class FishGates implements Listener {
 
     /** Steps on the profile: {@code gate_<water>} once its gate was opened. */
     static final String GATE = "gate_";
-    static final int CLOSED_CMD = 8514;
-    static final int OPEN_CMD = 8515;
+    static final int FRAME_CMD = 8526;
+    static final int LEAF_CMD = 8527;
+    /** The model's piles stand this far either side of its middle (blocks at scale 1.5: 21.6 px from the middle). */
+    static final double MODEL_PILE = 21.6 / 16.0 * 1.5;
+    private static final float SCALE = 1.5f;
+    private static final int SWING_TICKS = 16;
     private static final String TAG = "ae_fish_gate";
     private static final double OPEN_REACH = 4.5d;
     private static final long NOTE_COOLDOWN_MS = 6_000L;
@@ -86,8 +94,12 @@ public final class FishGates implements Listener {
     private final FishIsle isle;
     private final Map<String, Lock> locks = new LinkedHashMap<>();
     private final Map<String, Location> marks = new HashMap<>();
-    /** Per gate: [closed, open] bodies. */
+    /** Per gate: frame, shut left, shut right, open left, open right. */
     private final Map<String, ItemDisplay[]> bodies = new HashMap<>();
+    /** Per gate: how it sits on its walkway. */
+    private final Map<String, Fit> fits = new HashMap<>();
+    /** player:water while that gate's leaves swing for that player. */
+    private final Set<String> swinging = ConcurrentHashMap.newKeySet();
     /** Per player: the bodies they are shown. */
     private final Map<UUID, Set<UUID>> shownTo = new ConcurrentHashMap<>();
     private final Map<String, Long> noted = new ConcurrentHashMap<>();
@@ -402,7 +414,7 @@ public final class FishGates implements Listener {
             return;
         }
         isle.profiles().markDirty();
-        showBodies(player, true);
+        swingOpen(player, lock);
         Waters.Water water = isle.waters().byId(lock.water());
         String name = water == null ? lock.water() : water.name();
         player.playSound(player.getLocation(), Sound.BLOCK_FENCE_GATE_OPEN, SoundCategory.PLAYERS, 0.9f, 0.8f);
@@ -438,7 +450,7 @@ public final class FishGates implements Listener {
 
     // ------------------------------------------------------------------ the bodies, per player
 
-    /** Each gate keeps a closed and an open body while its chunk is loaded; both hidden by default. */
+    /** Each gate keeps its frame and both pairs of leaves while its chunk is loaded. */
     private void keepBodies() {
         for (Lock lock : locks.values()) {
             if (!lock.gated()) {
@@ -449,20 +461,26 @@ public final class FishGates implements Listener {
             if (world == null || !world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
                 continue;
             }
-            ItemDisplay[] pair = bodies.get(lock.water());
-            if (pair != null && pair[0].isValid() && pair[1].isValid()) {
+            ItemDisplay[] set = bodies.get(lock.water());
+            if (set != null && java.util.Arrays.stream(set).allMatch(Entity::isValid)) {
                 continue;
             }
-            if (pair != null) {
-                for (ItemDisplay d : pair) {
+            if (set != null) {
+                for (ItemDisplay d : set) {
                     d.remove();
                 }
             }
-            bodies.put(lock.water(), new ItemDisplay[] {body(lock, CLOSED_CMD), body(lock, OPEN_CMD)});
+            Fit fit = fits.computeIfAbsent(lock.water(), k -> Fit.of(lock));
+            bodies.put(lock.water(), new ItemDisplay[] {
+                    spawn(lock, FRAME_CMD, fit.frame(lock), true),
+                    spawn(lock, LEAF_CMD, fit.leaf(lock, false, 0.0), false),
+                    spawn(lock, LEAF_CMD, fit.leaf(lock, true, 0.0), false),
+                    spawn(lock, LEAF_CMD, fit.leaf(lock, false, fit.swing(lock, false)), false),
+                    spawn(lock, LEAF_CMD, fit.leaf(lock, true, fit.swing(lock, true)), false)});
         }
     }
 
-    private ItemDisplay body(Lock lock, int cmd) {
+    private ItemDisplay spawn(Lock lock, int cmd, Transformation pose, boolean everyone) {
         Location at = lock.gate().clone();
         at.setYaw(0f);
         at.setPitch(0f);
@@ -472,20 +490,166 @@ public final class FishGates implements Listener {
             meta.setCustomModelData(cmd);
             item.setItemMeta(meta);
         }
-        Quaternionf face = new Quaternionf().rotateY((float) Math.toRadians(-lock.yaw()));
-        // item displays draw their item turned half way round (as WorldDecor does): the right rotation turns it back
-        Quaternionf flip = new Quaternionf().rotateY((float) Math.PI);
         return at.getWorld().spawn(at, ItemDisplay.class, d -> {
             d.setPersistent(false);
-            d.setVisibleByDefault(false);
+            d.setVisibleByDefault(everyone);
             d.addScoreboardTag(TAG);
             d.setItemStack(item);
             d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
             d.setViewRange(1.5f);
             d.setShadowRadius(0f);
             d.setBillboard(Display.Billboard.FIXED);
-            d.setTransformation(new Transformation(new Vector3f(0f, 0.75f, 0f), face, new Vector3f(1.5f, 1.5f, 1.5f), flip));
+            d.setTransformation(pose);
         });
+    }
+
+    /**
+     * How a gate sits on its walkway, read once from the world: the walkway's cells across the gate (solid floor, room
+     * to stand), its middle as the gate's middle, its outer cells as the piles' places, a slab's half block as lift.
+     */
+    record Fit(double shift, double half, double lift) {
+
+        static Fit of(Lock lock) {
+            Location g = lock.gate();
+            World world = g.getWorld();
+            double[] across = across(lock.yaw());
+            int lo = 0;
+            int hi = 0;
+            boolean[] walk = new boolean[9];
+            for (int s = -4; s <= 4; s++) {
+                walk[s + 4] = walkable(world, g.getX() + s * across[0], g.getY(), g.getZ() + s * across[1]);
+            }
+            int seed = walk[4] ? 0 : walk[3] ? -1 : walk[5] ? 1 : Integer.MIN_VALUE;
+            if (seed == Integer.MIN_VALUE) {
+                return new Fit(0.0, MODEL_PILE, lift(world, g));
+            }
+            lo = seed;
+            hi = seed;
+            while (lo > -4 && walk[lo - 1 + 4]) {
+                lo--;
+            }
+            while (hi < 4 && walk[hi + 1 + 4]) {
+                hi++;
+            }
+            double half = Math.max(1.0, Math.min(MODEL_PILE, (hi - lo) / 2.0));
+            return new Fit((lo + hi) / 2.0, half, lift(world, g.clone().add(across[0] * (lo + hi) / 2.0, 0, across[1] * (lo + hi) / 2.0)));
+        }
+
+        /** The model's +x in the world for a gate at this yaw (the flip and the face turn it so). */
+        static double[] across(float yaw) {
+            double r = Math.toRadians(yaw);
+            return new double[] {-Math.cos(r), -Math.sin(r)};
+        }
+
+        private static boolean walkable(World world, double x, double y, double z) {
+            org.bukkit.block.Block floor = world.getBlockAt((int) Math.floor(x), (int) Math.floor(y) - 1, (int) Math.floor(z));
+            org.bukkit.block.Block feet = floor.getRelative(org.bukkit.block.BlockFace.UP);
+            boolean slabFeet = feet.getBlockData() instanceof org.bukkit.block.data.type.Slab slab
+                    && slab.getType() == org.bukkit.block.data.type.Slab.Type.BOTTOM;
+            return floor.getType().isSolid() && (feet.isPassable() || slabFeet);
+        }
+
+        private static double lift(World world, Location at) {
+            org.bukkit.block.Block feet = at.getBlock();
+            return feet.getBlockData() instanceof org.bukkit.block.data.type.Slab slab
+                    && slab.getType() == org.bukkit.block.data.type.Slab.Type.BOTTOM ? 0.5 : 0.0;
+        }
+
+        /** The width factor that puts the model's piles on the walkway's outer cells. */
+        float wide() {
+            return (float) (half / MODEL_PILE);
+        }
+
+        Transformation frame(Lock lock) {
+            double[] a = across(lock.yaw());
+            return new Transformation(new Vector3f((float) (a[0] * shift), (float) (0.75 + lift), (float) (a[1] * shift)),
+                    face(lock), new Vector3f(SCALE * wide(), SCALE, SCALE), flip());
+        }
+
+        /**
+         * A leaf: its hinge at its pile (the leaf model's middle), {@code turn} radians about it. The right leaf is the
+         * left one turned half round, so it reaches back towards the middle.
+         */
+        Transformation leaf(Lock lock, boolean right, double turn) {
+            double[] a = across(lock.yaw());
+            double hinge = shift + (right ? half : -half);
+            Quaternionf left = face(lock).rotateY((float) turn);
+            Quaternionf back = right ? flip().rotateY((float) Math.PI) : flip();
+            return new Transformation(new Vector3f((float) (a[0] * hinge), (float) (0.75 + lift), (float) (a[1] * hinge)),
+                    left, new Vector3f(SCALE * wide(), SCALE, SCALE), back);
+        }
+
+        /** The quarter turn that swings this leaf away from the gate's front (onto the deck it opens). */
+        double swing(Lock lock, boolean right) {
+            double best = Math.PI / 2;
+            double far = -1;
+            for (double turn : new double[] {Math.PI / 2, -Math.PI / 2}) {
+                Transformation t = leaf(lock, right, turn);
+                Vector3f tip = new Vector3f(1.0f, 0f, 0f);
+                t.getRightRotation().transform(tip);
+                tip.mul(t.getScale());
+                t.getLeftRotation().transform(tip);
+                tip.add(t.getTranslation());
+                double dx = lock.gate().getX() + tip.x - lock.front().getX();
+                double dz = lock.gate().getZ() + tip.z - lock.front().getZ();
+                double d = dx * dx + dz * dz;
+                if (d > far) {
+                    far = d;
+                    best = turn;
+                }
+            }
+            return best;
+        }
+
+        private static Quaternionf face(Lock lock) {
+            return new Quaternionf().rotateY((float) Math.toRadians(-lock.yaw()));
+        }
+
+        /** Item displays draw their item turned half way round (as WorldDecor does): this turns it back. */
+        private static Quaternionf flip() {
+            return new Quaternionf().rotateY((float) Math.PI);
+        }
+    }
+
+    /** The leaves swing open for this player: a pair only they see glides from shut to open, then the open pair. */
+    private void swingOpen(Player player, Lock lock) {
+        Fit fit = fits.get(lock.water());
+        ItemDisplay[] set = bodies.get(lock.water());
+        if (fit == null || set == null) {
+            return;
+        }
+        String key = player.getUniqueId() + ":" + lock.water();
+        if (!swinging.add(key)) {
+            return;
+        }
+        showBodies(player, true);
+        ItemDisplay[] pair = {
+                spawn(lock, LEAF_CMD, fit.leaf(lock, false, 0.0), false),
+                spawn(lock, LEAF_CMD, fit.leaf(lock, true, 0.0), false)};
+        for (ItemDisplay d : pair) {
+            player.showEntity(isle.plugin(), d);
+        }
+        Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> {
+            for (int i = 0; i < 2; i++) {
+                if (pair[i].isValid()) {
+                    pair[i].setInterpolationDelay(0);
+                    pair[i].setInterpolationDuration(SWING_TICKS);
+                    pair[i].setTransformation(fit.leaf(lock, i == 1, fit.swing(lock, i == 1)));
+                }
+            }
+            if (player.isOnline()) {
+                player.playSound(lock.gate(), Sound.BLOCK_WOODEN_DOOR_OPEN, SoundCategory.BLOCKS, 0.8f, 0.7f);
+            }
+        }, 3L);
+        Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> {
+            swinging.remove(key);
+            if (player.isOnline()) {
+                showBodies(player, LakeWorld.onIsle(player));
+            }
+            for (ItemDisplay d : pair) {
+                d.remove();
+            }
+        }, 3L + SWING_TICKS + 2L);
     }
 
     /** Show this player the body of every gate that fits them (open or closed); off the isle: none. */
@@ -494,12 +658,17 @@ public final class FishGates implements Listener {
         Set<UUID> want = new HashSet<>();
         if (here) {
             for (Lock lock : locks.values()) {
-                ItemDisplay[] pair = bodies.get(lock.water());
-                if (pair == null || !pair[0].isValid() || !near(player.getLocation(), lock.gate(), SHOW_RANGE)) {
+                ItemDisplay[] set = bodies.get(lock.water());
+                if (set == null || !near(player.getLocation(), lock.gate(), SHOW_RANGE)
+                        || swinging.contains(player.getUniqueId() + ":" + lock.water())) {
                     continue;
                 }
                 boolean isOpen = opened(player, lock) && mayPass(player, lock);
-                want.add(pair[isOpen ? 1 : 0].getUniqueId());
+                for (int i = isOpen ? 3 : 1; i <= (isOpen ? 4 : 2); i++) {
+                    if (set[i].isValid()) {
+                        want.add(set[i].getUniqueId());
+                    }
+                }
             }
         }
         for (UUID id : new ArrayList<>(shown)) {
@@ -528,6 +697,8 @@ public final class FishGates implements Listener {
             }
         }
         bodies.clear();
+        fits.clear();
+        swinging.clear();
         shownTo.clear();
         World world = LakeWorld.world();
         if (world != null) {

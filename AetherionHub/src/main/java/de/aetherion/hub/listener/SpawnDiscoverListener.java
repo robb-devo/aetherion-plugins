@@ -32,6 +32,8 @@ public final class SpawnDiscoverListener implements Listener, Runnable {
 
     private static final Set<String> ORGANIC = Set.of(
             "timber_yard", "farm", "farm_isle", "capital", "borderlands", "eldervale",
+            // 2026-12-19: Southridge opens like the other camps (the locked /mines says "walk to Southridge once")
+            "mines",
             // Origin Isle overhaul camps.
             "summit", "whisperwood"
     );
@@ -164,6 +166,9 @@ public final class SpawnDiscoverListener implements Listener, Runnable {
         }
         if ("farm".equalsIgnoreCase(spawnId)) {
             return 28.0;
+        }
+        if ("mines".equalsIgnoreCase(spawnId)) {
+            return 30.0;
         }
         if ("capital".equalsIgnoreCase(spawnId)) {
             return 36.0;

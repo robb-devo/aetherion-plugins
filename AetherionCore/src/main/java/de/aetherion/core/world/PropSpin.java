@@ -41,7 +41,8 @@ public final class PropSpin {
     /** cmd of the prop's model -> degrees per second, clockwise seen from the prop's front; below zero = the other way. */
     public static final Map<Integer, Double> DEFAULTS = Map.of(
             8484, 18.0,     // mill sails: a turn in 20 s
-            8485, 36.0);    // water wheel: a turn in 10 s
+            8485, 36.0,     // water wheel: a turn in 10 s
+            9629, -27.0);   // the Hollow's rings round the seed (2026-12-19, Robb: "die Prop kann sich bewegen")
 
     private PropSpin() {
     }
