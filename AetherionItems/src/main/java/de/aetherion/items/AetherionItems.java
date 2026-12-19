@@ -417,6 +417,7 @@ public class AetherionItems extends JavaPlugin {
         startSafely("Story props", () -> de.aetherion.items.story.StoryProps.load(this));
         startSafely("Patrol wrecks", () -> patrolWrecks = new de.aetherion.items.world.PatrolWrecks(this, mobZones));
         new de.aetherion.items.world.SpiritCatcher(this, mobZones);
+        startSafely("Hollow life", () -> new de.aetherion.items.world.HollowLife(this));
         startSafely("Exile rifts", () -> exileRifts = new de.aetherion.items.world.ExileRifts(this));
         startSafely("Story sites", () -> storySites = new de.aetherion.items.story.StorySites(this, mobZones));
         startSafely("Exile gates", () -> de.aetherion.items.story.ExileGates.start(this));

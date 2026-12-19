@@ -2699,6 +2699,30 @@ def prop_codes():
     return dict(sorted(codes.items(), key=lambda kv: kv[1]))
 
 
+# ================================================================================================ the seats
+def seat_fix(L, reach=1.5):
+    """Round walk2 (Robb 2026-12-19: "npcs who go to a bench should sit on it, not stand inside it"): a standing post
+    that lies on or beside a free seat (the cynic's main post was the bench's own middle) takes the seat: the body
+    stands up into the cell beside it as every seated post does."""
+    n = 0
+    for me, e in sorted(L.npcs.items()):
+        main = e["posts"].get("main")
+        for key, p in e["posts"].items():
+            if p.get("pose") or p.get("inside") or p.get("kind") not in ("main", "gather", "evening"):
+                continue
+            got = L.bench_seat(me, tuple(p["at"]), tuple(main["at"]) if main else tuple(p["at"]), reach)
+            if got is None:
+                continue
+            stand, yaw, extra = got
+            p["at"] = [r2(stand[0]), r2(stand[1]), r2(stand[2])]
+            p["yaw"] = yaw
+            p.update(extra)
+            for gone in ("work_way", "work_yaw", "work_acts"):
+                p.pop(gone, None)
+            n += 1
+    return n
+
+
 # ================================================================================================ out
 def build(I, rows, out_dir, cfg=OUT, copy=True):
     roles = []
@@ -2706,6 +2730,8 @@ def build(I, rows, out_dir, cfg=OUT, copy=True):
     if os.path.exists(rpath):                                           # scenes.py's roles (places.py runs it first)
         roles = json.load(open(rpath, encoding="utf-8")).get("roles", [])
     L = Life(I, out_dir).build(roles)
+    sat = seat_fix(L)
+    print("life: %d posts that stood in or by a bench now sit on it" % sat)
     fitted = fit_acts(I, L, out_dir)
     ev = L.events()
     data = {

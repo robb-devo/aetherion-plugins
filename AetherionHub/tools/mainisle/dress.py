@@ -137,6 +137,20 @@ def clear_shutters(w, g, log=print):
         x, y, z = ix + w.x0, iy + w.y0, iz + w.z0
         gx, gz = x - P.X0, z - P.Z0
         gone = False
+        # round walk2 (Robb 2026-12-19, "was sollen hier all diese trap doors?"): a shutter hangs on a wall. One with no
+        # wall behind it (the open sheds' bays, the slips' side boards) is a loose panel standing in the air.
+        st = w.name(x, y, z)
+        fdir = None
+        for f2 in face:
+            if "facing=%s" % f2 in w.palette[int(w.blocks[iy, iz, ix])]:
+                fdir = face[f2]
+        if fdir is not None:
+            bx2, bz2 = x - fdir[0], z - fdir[1]
+            behind = w.name(bx2, y, bz2) if w.inside(bx2, y, bz2) else "air"
+            if behind in ("air", "cave_air", "light", "water") or behind.endswith(("_pane", "_fence", "_wall", "_bars", "_trapdoor", "_door")):
+                w.set(x, y, z, "air")
+                off += 1
+                continue
         if 0 <= gz < g.h2.shape[0] and 0 <= gx < g.h2.shape[1] and g.h2[gz, gx] >= 0 \
                 and g.use[gz, gx] != land.BRIDGE:
             top = int(g.h2[gz, gx]) // 2 + 2                              # the road's own surface: the top block

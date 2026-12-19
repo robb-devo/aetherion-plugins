@@ -58,6 +58,18 @@ def walk(out):
             if all(0 <= c[i] < walkable.shape[i] for i in range(3)) and walkable[c] and not seen[c]:
                 seen[c] = True
                 todo.append(c)
+    levels = {}
+    for i, p in enumerate(m["palette"]):
+        base = p.replace("minecraft:", "")
+        if base.startswith("light["):
+            levels[i] = int(base.split("level=")[1].split(",")[0].rstrip("]"))
+    lights = []
+    ids = cols[lo:hi]
+    for y, z, x in zip(*np.nonzero(seen)):
+        pid = int(ids[y, z, x])
+        if pid in levels and int(x) + bx[0] > secret["room"][0] + 2:      # the tunnel's lights: east of the white room
+            lights.append((int(x) + bx[0], int(y) + bx[1], int(z) + bx[2], levels[pid]))
+    walk.lights, walk.marks = sorted(lights), secret
     out_cols = {}
     for y, z, x in zip(*np.nonzero(seen)):
         key = (int(x) + bx[0], int(z) + bx[2])
@@ -76,6 +88,15 @@ def main():
         for (x, z), (a, b) in sorted(cols.items()):
             fh.write("%d %d %d %d\n" % (x, z, a, b))
     print("the Hollow: %d cells in %d columns -> %s" % (cells, len(cols), target))
+    marks = os.path.join(os.path.dirname(target), "hollow.marks")
+    sec = walk.marks
+    with open(marks, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("# the Hollow's marks (hollow_cols.py): terminal x y z, core x y z, flicker x y z level\n")
+        fh.write("terminal %d %d %d\n" % tuple(int(v) for v in sec["terminal"]))
+        fh.write("core %.2f %.2f %.2f\n" % tuple(sec["core"]))
+        for (x, y, z, lv) in walk.lights:
+            fh.write("flicker %d %d %d %d\n" % (x, y, z, lv))
+    print("the Hollow: %d flickering lights -> %s" % (len(walk.lights), marks))
 
 
 if __name__ == "__main__":

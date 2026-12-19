@@ -116,7 +116,7 @@ public final class SpawnDiscoverListener implements Listener, Runnable {
      * Soft hook into AetherionItems area markers — Capital / Borderlands / Farm
      * markers are often larger or offset from the planted hub teleport point.
      */
-    private boolean insideAreaMarker(Location here, String spawnId) {
+    static boolean insideAreaMarker(Location here, String spawnId) {
         Plugin items = Bukkit.getPluginManager().getPlugin("AetherionItems");
         if (items == null || !items.isEnabled()) {
             return false;

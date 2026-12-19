@@ -4,6 +4,7 @@ import de.aetherion.core.AetherEntities;
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.BarChrome;
+import de.aetherion.core.api.HudCanvas;
 import de.aetherion.core.api.HudNotes;
 import de.aetherion.core.api.Stash;
 import de.aetherion.items.AetherionItems;
@@ -78,6 +79,7 @@ public final class SpiritCatcher implements Listener {
         this.cryptEssence = new NamespacedKey(plugin, "rite_crypt_essence");
         this.hardKills = new NamespacedKey(plugin, "rite_hard_kills");
         instance = this;
+        de.aetherion.items.hud.PlaceChip.source(this::chip);
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
     }
 
@@ -257,15 +259,29 @@ public final class SpiritCatcher implements Listener {
         }
     }
 
-    /** The running count, top right; one quiet note that rewrites itself with every kill. */
+    /**
+     * The running count, one small line on the chip under the place plate, top right (Robb 2026-12-19: the essence
+     * count is not a note, the quest card carries the quest's progress and this line is the extra, like the
+     * Lullveins finds). Without the pack-drawn HUD it stays the quiet action-bar line.
+     */
     private void count(Player player, String key, String label, int now, int of, int gain, TextColor colour) {
-        Component title = Component.text(label + now + "/" + of, colour);
-        List<Component> rows = gain > 1
-                ? List.of(Component.text("+" + gain, NamedTextColor.GRAY))
-                : List.of();
-        if (!HudNotes.tally(player, key, BarChrome.Icon.SIGIL, title, colour, rows, 70)) {
-            ActionBarLane.show(player, title, 40);
+        if (HudCanvas.draws(player)) {
+            return;   // the chip line is read by the HUD's own next paint
         }
+        ActionBarLane.show(player, Component.text(label + now + "/" + of, colour), 40);
+    }
+
+    /** The chip line while a tied catcher is out in the Borderlands: spirit essence, or the Crypt's when it holds some. */
+    private String chip(Player player) {
+        if (player == null || !armed(player) || mobZones == null || !mobZones.containsBorderlands(player.getLocation())) {
+            return "";
+        }
+        boolean german = AetherServices.german(player);
+        int crypt = read(player, cryptEssence);
+        if (crypt > 0) {
+            return (german ? "KRYPTA " : "CRYPT ") + crypt + "/" + CRYPT_VIAL;
+        }
+        return (german ? "ESSENZ " : "ESSENCE ") + read(player, essence) + "/" + VIAL;
     }
 
     /** A vial is full: a note that stays a moment, and the brewing stand's own sound. */

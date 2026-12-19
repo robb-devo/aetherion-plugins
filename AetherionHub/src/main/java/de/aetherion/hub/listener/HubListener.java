@@ -62,10 +62,35 @@ public final class HubListener implements Listener {
             return;
         }
 
-        Location location = hub.resolveLocation(hub.selected(event.getPlayer()));
+        Location location = areaCamp(event.getPlayer());
+        if (location == null) {
+            location = hub.resolveLocation(hub.selected(event.getPlayer()));
+        }
         if (location != null) {
             event.setRespawnLocation(location);
         }
+    }
+
+    /**
+     * A death brings one back to the area they were in (Robb 2026-12-04, again 2026-12-19: died at the Borderlands
+     * boss, woke in the capital): the camp of a walk-in area the player has opened and died inside. The skill isles
+     * answer for themselves in Core's RespawnWhere, which runs after this.
+     */
+    private Location areaCamp(Player player) {
+        Location died = player.getLastDeathLocation();
+        if (died == null || died.getWorld() == null) {
+            return null;
+        }
+        for (String id : new String[] {"borderlands", "colosseum", "farm", "timber_yard"}) {
+            if (!hub.isUnlocked(player, id) || !SpawnDiscoverListener.insideAreaMarker(died, id)) {
+                continue;
+            }
+            Location camp = hub.resolveLocation(hub.spawn(id));
+            if (camp != null && camp.getWorld() != null && camp.getWorld().equals(died.getWorld())) {
+                return camp;
+            }
+        }
+        return null;
     }
 
     @EventHandler

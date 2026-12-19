@@ -59,6 +59,8 @@ PAVE = Mix([("stone_bricks", 3), ("andesite", 3), ("cobblestone", 2.4), ("polish
 ROOF = RoofMat("deepslate_tile", "deepslate_brick", share=0.18, ridge="deepslate_tile", seed=1311)
 # the towers' caps (kit.cap: bell-cast, on a timber plate, a finial on the top), in the same slate
 CAP = kit.SLATE.but(others=[("deepslate_brick", 0.18), ("cobbled_deepslate", 0.04)], seed=1311)
+# the border's caps are not all slate: patched with what the watch could get
+CAPMATS = (CAP, kit.SHINGLE.but(seed=1312), kit.REDWOOD.but(seed=1313), CAP.but(seed=1314), kit.REDTILE.but(seed=1315))
 QUOIN = ("deepslate_bricks", "polished_tuff")
 PARAPET = ("andesite_wall", "cobblestone_wall", "mossy_cobblestone_wall", "stone_brick_wall")
 SOFT = ("air", "short_grass", "tall_grass", "fern", "large_fern", "dead_bush", "water")
@@ -420,7 +422,7 @@ def tower(w, g, cx, cz, wy, kind="open", doors=(), rooms=1, age=0.0, seed=0, lam
                   ("air" if k % 5 in (2, 3) else "spruce_planks"))
             w.set(x, ty + 3, z, "dark_oak_log[axis=y]" if cornr else "dark_oak_log[axis=%s]" % axis)
         # a spire on the gallery's plate, its eave kicked out over the timber
-        top = kit.cap(c, x1 - 1, z1 - 1, x2 + 1, z2 + 1, ty + 3, CAP, prof="spire", spike=None)
+        top = kit.cap(c, x1 - 1, z1 - 1, x2 + 1, z2 + 1, ty + 3, CAPMATS[seed % len(CAPMATS)], prof="spire", spike=None)
         w.set(cx, top + 1, cz, "deepslate_tile_wall")
         w.set(cx, top + 2, cz, "iron_bars")
         kit.lamp(c, cx, ty + 3, cz, "hang")
@@ -441,7 +443,7 @@ def tower(w, g, cx, cz, wy, kind="open", doors=(), rooms=1, age=0.0, seed=0, lam
             for x, z in ring:
                 w.set(x, ty + 4, z, "dark_oak_log[axis=%s]" % ("x" if z in (z1 - 1, z2 + 1) else "z"))
             # a pavilion's cap on the ring beam: low over the eave, steeper to the finial
-            kit.cap(c, x1 - 1, z1 - 1, x2 + 1, z2 + 1, ty + 4, CAP, prof="pavilion", spike=1)
+            kit.cap(c, x1 - 1, z1 - 1, x2 + 1, z2 + 1, ty + 4, CAPMATS[(seed + 2) % len(CAPMATS)], prof="pavilion", spike=1)
             kit.lamp(c, cx, ty + 3, cz, "hang")
         else:
             kit.note(c, "brazier", cx, ty + 1, cz)

@@ -66,6 +66,7 @@ CODES = {
     'secret_cable': 9635,
     'secret_portal': 9636,
     'secret_vent': 9637,
+    'secret_beacon': 9638,           # round walk2: the tunnel's lamp, cold and white, in place of the old lantern
 }
 assert 9620 <= min(CODES.values()) and max(CODES.values()) <= 9649
 
@@ -90,6 +91,7 @@ SHAPES = {
     'secret_cable': ((0.0, 0.0, 0.0), 1.0),
     'secret_portal': ((0.0, 1.5, 0.0), 2.0),
     'secret_vent': ((0.0, 0.0, 0.0), 1.0),
+    'secret_beacon': ((0.0, 0.35, 0.0), 1.0),
 }
 FOOT = {name: round(8.0 - c[1] * 16.0 / s, 3) for name, (c, s) in SHAPES.items()}
 
@@ -99,6 +101,7 @@ LIGHTS = {
     'secret_pod': [(0.0, 0.35, 0.9)],
     'secret_terminal': [(0.0, 1.2, 0.6)],
     'secret_panel_light': [(0.0, -0.6, 0.0)],
+    'secret_beacon': [(0.0, 0.45, 0.0)],
 }
 CORE_Y = 1.55              # the seed's middle over the floor (the ring's frame is centred there: secret.py lifts it)
 _T = math.tan(math.radians(22.5))
@@ -445,6 +448,22 @@ def porthole(G):
     return G.model({'w': WHITE, 'g': GLOW}, s.els, particle=WHITE)
 
 
+def beacon(G):
+    """A lamp that belongs to no age of this world (Robb 2026-12-19: "evt die laterne durch ne art scifi laterne"):
+    a cold white tube in a grey cage on a round foot, knee high. Its light flickers (HollowLife, per player)."""
+    s = _shape('secret_beacon')
+    s.box((-0.13, 0.0, -0.13), (0.13, 0.05, 0.13), LGRAY)
+    s.box((-0.09, 0.05, -0.09), (0.09, 0.1, 0.09), WHITE)
+    s.box((-0.045, 0.1, -0.045), (0.045, 0.62, 0.045), GLOW, shade=False)
+    for x in (-0.085, 0.065):
+        for z in (-0.085, 0.065):
+            s.box((x, 0.1, z), (x + 0.02, 0.62, z + 0.02), LGRAY)
+    s.box((-0.075, 0.33, -0.075), (0.075, 0.355, 0.075), LGRAY)
+    s.box((-0.1, 0.62, -0.1), (0.1, 0.68, 0.1), LGRAY)
+    s.box((-0.03, 0.68, -0.03), (0.03, 0.72, 0.03), GLOW, shade=False)
+    return G.model({'w': WHITE, 'g': GLOW, 'l': LGRAY}, s.els, particle=WHITE)
+
+
 def panel_light(G):
     """A light panel hung under the ceiling: a lit face two blocks long in a grey rim, on two short hangers. Its
     frame's y = 0 is the ceiling's underside."""
@@ -529,6 +548,7 @@ def build(G, built):
         'secret_cable': cable(G),
         'secret_portal': portal(G),
         'secret_vent': vent(G),
+        'secret_beacon': beacon(G),
     }
     lights = {}
     for name in out:

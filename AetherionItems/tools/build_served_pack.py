@@ -23,6 +23,7 @@ sys.path.insert(0, HERE)
 import gen_gui_chrome  # noqa: E402
 import merge_gui_overrides  # noqa: E402
 import newer_clients  # noqa: E402
+import zfight  # noqa: E402
 
 # Owned by the generators in this folder (gen_carrier.py, gen_gui_icons.py, gen_gui_chrome.py).
 COPY = (
@@ -343,6 +344,8 @@ def main(live, out, vanilla):
             else:
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 shutil.copyfile(src, dst)
+        # props that shimmered: faces of one model on one plane (round walk2, zfight.py)
+        zfight.main(os.path.join(work, 'assets', 'aetherion', 'models', 'item', 'world'))
         sphere_in_hand(work)
         press_charm(work, vanilla)
         # the Pet Biscuit (PetExpTreat#biscuit: cookie, CMD 3210)

@@ -70,8 +70,9 @@ DARK = [(-376, 67, -101), (-372, 67, -106), (-367, 66, -112), (-361, 66, -116), 
 BORE = (-331, -293, -88, 60)      # x from, x to, the axis row (z), floor block; round, five wide, four high
 CHAIR = (-292, -286, -91, -85, 60)  # the chair room: x1, x2, z1, z2, floor block (five high)
 PASSAGE = ((-290, -289), (-84, -83))  # from the chair room's south wall to the spiral
-SPIRAL = (-289.0, -78.0)          # the helix's axis (a cell corner); its ring of cells lies 2.6 .. 4.3 out
+SPIRAL = (-289.0, -78.0)          # the helix's axis (a cell corner); its ring of cells lies 2.6 .. 5.3 out
 SPIRAL_TOP, SPIRAL_FOOT = 61.0, 46.0  # floor surfaces where it starts (north) and ends (west, after 1.8 turns)
+SPIRAL_OUT = 5.3                  # the ring's outer radius (4.3 until round walk2: a block wider)
 SPIRAL_FROM, SPIRAL_TO = -20.0, 640.0  # its angle (degrees clockwise from north, unwound)
 CORRIDOR = (-294, -387, -79, 45)  # x from, x to, the middle row (z), floor block: three wide, three high
 ROOM = (-399, -389, -83, -75, 45)  # the room inside: x1, x2, z1, z2, floor block; five high, walls round it
@@ -169,6 +170,8 @@ def build(w, g, log=print):
         "room": [ROOM[1] - 0.5, ROOM[4] + 1.0, (ROOM[2] + ROOM[3]) / 2.0 + 0.5],    # inside the door
         "pads": [[px, ROOM[4] + 1, pz, px + 2, ROOM[4] + 3, pz + 2] for (px, pz) in PADS],
         "window": [-400, WINDOW[2], WINDOW[0], -400, WINDOW[3], WINDOW[1]],
+        "terminal": [ROOM[0] + 1, ROOM[4] + 1, ROOM[3]],                 # the console's cell: a barrier that can be pressed
+        "core": [(ROOM[0] + ROOM[1]) / 2.0 + 0.5, ROOM[4] + 1.0 + 1.55, (ROOM[2] + ROOM[3]) / 2.0 + 0.5],
         "box": [min(xs) - 2, min(ys) - 2, min(zs) - 2, max(xs) + 2, max(ys) + 2, max(zs) + 2],
         "length": length,
     }
@@ -365,12 +368,13 @@ def _feet(w, x, z, top):
 
 
 def _dark_things(w, c0):
-    """The long dark is still a cave, but someone sat here: a chair at its far bend turned to face the rock, and
-    further on a lantern on the floor that went out long ago."""
+    """The long dark is still a cave, but someone stood here (round walk2, Robb: "die random stühle gern weg"): at its
+    far bend, where a chair was, a figure now faces the rock with its back to whoever comes; further on a cold lamp
+    stands on the floor that flickers."""
     y = _feet(w, -362, -117, 72)
-    _note(c0, "secret_chair", -361.5, y, -116.6, yaw=180.0, body=((-362, y, -117),))
+    _note(c0, "secret_figure", -361.5, y, -116.6, yaw=180.0, body=((-362, y, -117), (-362, y + 1, -117)))
     y = _feet(w, -348, -100, 68)
-    _note(c0, "secret_lantern_out", -347.4, y, -99.6, yaw=-40.0)
+    _note(c0, "secret_beacon", -347.4, y, -99.6, yaw=-40.0, glow=4)
 
 
 # ------------------------------------------------------------------------------------------------- the wrong part
@@ -413,6 +417,8 @@ def _bore(w, cut, c0):
     for (x, wall) in ((-325, -1), (-316, 1), (-308, -1), (-301, 1)):     # tallies, scratched at eye height
         fz = zc - 2.0 if wall < 0 else zc + 3.0
         _note(c0, "secret_tally", x + 0.5, f + 1, fz, yaw=0.0 if wall < 0 else 180.0, up=0.85, flush=True)
+    for (x, side) in ((-318, 1), (-304, -1)):                            # cold lamps at the wall's foot, flickering
+        _note(c0, "secret_beacon", x + 0.5, f + 1, zc + 1.5 * side + 0.5, yaw=0.0, glow=4)
     _light(w, xb - 1, f + 3, zc, 4)                                      # the faint light at its end
 
 
@@ -437,25 +443,28 @@ def _chair_room(w, cut, c0):
     _line(w, cut, cells)
     mz = (z1 + z2) / 2.0 + 0.5
     _note(c0, "secret_door", x2 + 1.0, f + 1, mz, yaw=90.0, flush=True)
-    _note(c0, "secret_chair", x2 - 1.5, f + 1, mz, yaw=-90.0, body=((x2 - 2, f + 1, int(math.floor(mz))),))
-    _note(c0, "secret_lantern_out", x2 - 2.3, f + 1, mz + 1.1, yaw=17.0)
+    # round walk2 (Robb: "der raum mit tür und dem stuhl etwas anders"): no chair. Something stands before the
+    # scratched wall with its back to the room, and a cold lamp flickers at the door's foot
+    fx = (x1 + x2) // 2
+    _note(c0, "secret_figure", fx + 0.5, f + 1, z1 + 1.4, yaw=180.0, body=((fx, f + 1, z1 + 1), (fx, f + 2, z1 + 1)))
+    _note(c0, "secret_beacon", x2 - 0.6, f + 1, mz + 1.4, yaw=0.0, glow=5)
     _note(c0, "secret_tally_wall", (x1 + x2) / 2.0 + 0.5, f + 1, z1 + 0.0, yaw=0.0, up=0.55, flush=True)
     _note(c0, "secret_glyph", x2 + 1.0, f + 1, mz, yaw=90.0, up=2.75, flush=True)
     _light(w, x1, f + 5, z2, 3)
 
 
 def _spiral(w, cut, c0):
-    """A helix round a pillar of dressed tuff: the ring of cells 2.6 to 4.3 out from the axis, each at the floor its
+    """A helix round a pillar of dressed tuff: the ring of cells 2.6 to 5.3 out from the axis, each at the floor its
     angle gives (half a block a step), four blocks of air over it, polished tuff round it. It starts north, where the
     passage comes in, and ends west, where the corridor goes on."""
     cx, cz = SPIRAL
     per = (SPIRAL_TOP - SPIRAL_FOOT) / (SPIRAL_TO - 20.0 - SPIRAL_FROM)  # floor per degree (reaches the foot at 620)
     ring = []
-    for x in range(int(cx) - 5, int(cx) + 5):
-        for z in range(int(cz) - 5, int(cz) + 5):
+    for x in range(int(cx) - 7, int(cx) + 7):
+        for z in range(int(cz) - 7, int(cz) + 7):
             dx, dz = x + 0.5 - cx, z + 0.5 - cz
             r = math.hypot(dx, dz)
-            if 2.6 < r <= 4.3:
+            if 2.6 < r <= SPIRAL_OUT:
                 ring.append((x, z, math.degrees(math.atan2(dx, -dz)) % 360.0))
     cells, floors = set(), {}
     for (x, z, a) in ring:
@@ -485,6 +494,12 @@ def _spiral(w, cut, c0):
             return None
         return "polished_tuff"
     _line(w, cut, cells, dressed)
+    # round walk2 (Robb: "die wendeltreppe erkenntlicher"): a cold lamp on the rim every half turn, seen from above
+    for u in (60.0, 240.0, 420.0, 600.0):
+        s = round(max(SPIRAL_FOOT, SPIRAL_TOP - (u - SPIRAL_FROM) * per) * 2.0) / 2.0
+        ang = math.radians(u)
+        bx, bz = cx + (SPIRAL_OUT - 0.45) * math.sin(ang), cz - (SPIRAL_OUT - 0.45) * math.cos(ang)
+        _note(c0, "secret_beacon", bx, int(math.floor(s)), bz, yaw=0.0, up=s - math.floor(s), glow=5)
     # two glyphs on the pillar's flat east and west faces (three out from the axis), facing out: one on the first
     # turn, one at the foot by the corridor
     for (u, side) in ((90.0, 1), (630.0, -1)):
