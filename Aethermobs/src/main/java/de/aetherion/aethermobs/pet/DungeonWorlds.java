@@ -70,12 +70,11 @@ public final class DungeonWorlds {
                 return false;
             }
             String role = dungeons.getConfig().getString("role", "hub");
-            // the Undercroft's server, and since 2026-12-17 the floors' own servers
-            if (!"dungeon".equalsIgnoreCase(role) && !"floor".equalsIgnoreCase(role)) {
-                return false;
-            }
-            String hub = dungeons.getConfig().getString("return-portal.world", "world");
-            return world.getName().equalsIgnoreCase(hub);
+            // the Undercroft's server, and since 2026-12-17 the floors' own servers: every world there but the runs'
+            // (the Undercroft has its own world, deep_undercroft, since 2026-12-17; with only the return-portal's
+            // world counted, its tuff read as a Mountain biotope and wild pets came. Robb 2026-12-19: "in the
+            // undercroft, soll man nich einfach random irgendwelche habitate finden")
+            return "dungeon".equalsIgnoreCase(role) || "floor".equalsIgnoreCase(role);
         } catch (Throwable ignored) {
             return false;
         }

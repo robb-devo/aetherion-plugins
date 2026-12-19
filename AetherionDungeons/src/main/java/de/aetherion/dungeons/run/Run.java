@@ -1060,7 +1060,7 @@ public final class Run implements MoveKit.Host {
     private static final String ARROWS = "\u2191\u2197\u2192\u2198\u2193\u2199\u2190\u2196";
 
     /** The arrow (eighths clockwise from straight ahead) for a direction seen with this view. */
-    static String arrow(float yaw, double dx, double dz) {
+    public static String arrow(float yaw, double dx, double dz) {
         double toward = Math.toDegrees(Math.atan2(-dx, dz));
         double delta = ((toward - yaw) % 360.0 + 540.0) % 360.0 - 180.0;
         int index = (int) Math.round(delta / 45.0);

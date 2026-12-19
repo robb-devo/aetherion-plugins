@@ -38,8 +38,14 @@ import java.util.logging.Logger;
  * auch tier spawns in der welt aus. komplett. NUR in von uns festgelegten zonen. mit von uns festgelegten tieren. Im
  * wasser kann gern erstmal normal bleiben.").
  *
- * <p>On a locked world (default: {@code world} on the main backend, mmo-r) a land animal ({@link Animals}, less the
- * {@code water-kinds}) is let in only when it is ours:
+ * <p>Since 2026-12-19 every world of the network is locked unless it is one of the free ones (Robb, in the Undercroft:
+ * "keine tiere, NETZWERKWEIT. außer morningbell und / oder, spezifisch festgelegte areas. [...] die sind immer in
+ * irgendwelchen random ass blöcken drinnen. machen ihre sounds, und sterben iwan und müllen völlig random das inventar
+ * zu"). Free by default: Morningbell (the tutorial keeps its own animals), the players' and guilds' islands and the
+ * Isle Dock (their owners' animals), the dev arena and the Deep's run worlds (their monsters include wolves).
+ *
+ * <p>On a locked world (default: every overworld but the free ones, on every backend) a land animal
+ * ({@link Animals}, less the {@code water-kinds}) is let in only when it is ours:
  * <ul>
  *   <li>a keeper's animal: the stock pens ({@link AnimalPens}, which say where, which kind and how many), the
  *       Farming plugin's event animals (crop pests, the bird scare, the Farm Isle's bees) and the runaway hen of
@@ -56,9 +62,11 @@ import java.util.logging.Logger;
  * animals here and are left to vanilla.
  * <pre>
  * land-animals:
- *   locked-worlds: [world]            # unset: 'world' on the main backend (mmo-r), nothing on the others
+ *   locked-worlds: [world]            # unset: every overworld on every backend but the free-worlds
+ *   free-worlds: [morningbell]        # added to the free ones of {@link #FREE_WORLDS} while locked-worlds is unset
  *   keepers: [aetherionitems:pen, ...] # unset: {@link #KEEPERS}
- *   anchor-zones: false               # the staff's /animalzone anchors may keep animals there too
+ *   anchor-zones: false               # the staff's /animalzone anchors may keep animals there too (unset: not on
+ *                                     # mmo-r's main world, where the pens are, yes everywhere else)
  *   water-kinds: [AXOLOTL]            # Animals that are water creatures and stay vanilla
  *   zones:                            # places where vanilla may spawn the kinds listed (none by default)
  *     meadow: {world: world, x: 0, z: 0, radius: 30, kinds: [RABBIT]}
@@ -66,8 +74,15 @@ import java.util.logging.Logger;
  */
 public final class LandAnimals implements Listener {
 
-    /** The world name locked on the main backend when the config names none. */
+    /** The main backend's world: the pens live there (zones without a world name are in it). */
     static final String MAIN_WORLD = "world";
+
+    /**
+     * Worlds no lock reaches while the config names no locked-worlds (lower case; a name ending in '*' is a prefix):
+     * the tutorial isle, the players' and guilds' islands, the Isle Dock, the dev arena, the Deep's run worlds.
+     */
+    static final List<String> FREE_WORLDS = List.of("morningbell", "aether_island*", "aether_guild*", "isles_lobby",
+            "aether_test*", "aedun_*", "ae_dun*");
 
     /**
      * Our own spawners whose animals may live on a locked world: the tag each one stamps on its animals. The pens are
@@ -109,13 +124,19 @@ public final class LandAnimals implements Listener {
     /** True when no land animal lives in this world but ours. */
     public static boolean locked(World world) {
         LandAnimals rule = instance;
-        return rule != null && world != null && rule.settings.locks(world.getName(), mainBackend());
+        return rule != null && rule.locksHere(world);
     }
 
     /** The staff's animal anchors ({@code AnimalZoneService}) may fill on a locked world too. */
     public static boolean anchorZones() {
         LandAnimals rule = instance;
-        return rule == null || rule.settings.anchorZones();
+        return rule == null || rule.settings.anchorZones(mainBackend());
+    }
+
+    /** Only overworlds are locked: the Nether's striders and hoglins belong to it. */
+    private boolean locksHere(World world) {
+        return world != null && world.getEnvironment() == World.Environment.NORMAL
+                && settings.locks(world.getName(), mainBackend());
     }
 
     // ================================================================================================ the gate
@@ -125,7 +146,7 @@ public final class LandAnimals implements Listener {
         LivingEntity entity = event.getEntity();
         World world = entity.getWorld();
         Settings now = settings;
-        if (!now.locks(world.getName(), mainBackend())) {
+        if (!locksHere(world)) {
             return;
         }
         CreatureSpawnEvent.SpawnReason reason = event.getSpawnReason();
@@ -157,7 +178,7 @@ public final class LandAnimals implements Listener {
     public void onLoad(EntitiesLoadEvent event) {
         World world = event.getWorld();
         Settings now = settings;
-        if (!now.locks(world.getName(), mainBackend())) {
+        if (!locksHere(world)) {
             return;
         }
         for (Entity entity : event.getEntities()) {
@@ -170,11 +191,10 @@ public final class LandAnimals implements Listener {
 
     private void bootSweep() {
         Settings now = settings;
-        boolean main = mainBackend();
         int removed = 0;
         List<String> locked = new ArrayList<>();
         for (World world : Bukkit.getWorlds()) {
-            if (!now.locks(world.getName(), main)) {
+            if (!locksHere(world)) {
                 continue;
             }
             locked.add(world.getName());
@@ -196,6 +216,7 @@ public final class LandAnimals implements Listener {
         if (data.has(AetherKeys.PET_ENTITY, PersistentDataType.BYTE)
                 || IslandFauna.isHerd(entity)
                 || AetherEntities.isSystemOwned(entity)
+                || AetherEntities.isBoss(entity)
                 || WildlifeLooks.isLessonMob(entity)
                 || data.has(placedKey, PersistentDataType.BYTE)) {
             return true;
@@ -216,7 +237,7 @@ public final class LandAnimals implements Listener {
                 return true;
             }
         }
-        if (now.anchorZones() && data.has(ItemKeys.zoneSpawn(), PersistentDataType.STRING)) {
+        if (now.anchorZones(mainBackend()) && data.has(ItemKeys.zoneSpawn(), PersistentDataType.STRING)) {
             return true;
         }
         Location at = entity.getLocation();
@@ -309,16 +330,29 @@ public final class LandAnimals implements Listener {
     }
 
     /** The {@code land-animals} block, read once at enable; every value has its default here. */
-    record Settings(Set<String> lockedWorlds, List<NamespacedKey> keepers, boolean anchorZones,
-                    Set<EntityType> waterKinds, List<Zone> zones) {
+    record Settings(Set<String> lockedWorlds, List<String> freeWorlds, List<NamespacedKey> keepers,
+                    Boolean anchorZones, Set<EntityType> waterKinds, List<Zone> zones) {
 
-        /** Null {@code lockedWorlds}: the default, {@link #MAIN_WORLD} on the main backend only. */
+        /** Null {@code lockedWorlds}: the default, every world on every backend but the free ones. */
         boolean locks(String worldName, boolean mainBackend) {
             if (worldName == null) {
                 return false;
             }
             String name = worldName.toLowerCase(Locale.ROOT);
-            return lockedWorlds == null ? mainBackend && MAIN_WORLD.equals(name) : lockedWorlds.contains(name);
+            if (lockedWorlds != null) {
+                return lockedWorlds.contains(name);
+            }
+            for (String free : freeWorlds) {
+                if (free.endsWith("*") ? name.startsWith(free.substring(0, free.length() - 1)) : name.equals(free)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /** The staff's anchors keep their animals: as configured, else everywhere but on mmo-r (its pens). */
+        boolean anchorZones(boolean mainBackend) {
+            return anchorZones != null ? anchorZones : !mainBackend;
         }
 
         boolean zoneAllows(String worldName, double x, double z, EntityType type) {
@@ -340,6 +374,14 @@ public final class LandAnimals implements Listener {
                     }
                 }
             }
+            List<String> free = new ArrayList<>(FREE_WORLDS);
+            if (section != null && section.isList("free-worlds")) {
+                for (String name : section.getStringList("free-worlds")) {
+                    if (name != null && !name.isBlank()) {
+                        free.add(name.trim().toLowerCase(Locale.ROOT));
+                    }
+                }
+            }
             List<NamespacedKey> keepers = new ArrayList<>();
             List<String> named = section != null && section.isList("keepers") ? section.getStringList("keepers") : KEEPERS;
             for (String raw : named) {
@@ -350,7 +392,8 @@ public final class LandAnimals implements Listener {
                     keepers.add(key);
                 }
             }
-            boolean anchors = section != null && section.getBoolean("anchor-zones", false);
+            Boolean anchors = section != null && section.isBoolean("anchor-zones")
+                    ? Boolean.valueOf(section.getBoolean("anchor-zones")) : null;
             Set<EntityType> water = section != null && section.isList("water-kinds")
                     ? kinds(section.getStringList("water-kinds"), "land-animals.water-kinds", log)
                     : EnumSet.copyOf(WATER_KINDS);
@@ -367,7 +410,7 @@ public final class LandAnimals implements Listener {
                             z.getDouble("radius"), kinds(z.getStringList("kinds"), "land-animals.zones." + id, log)));
                 }
             }
-            return new Settings(locked == null ? null : Collections.unmodifiableSet(locked),
+            return new Settings(locked == null ? null : Collections.unmodifiableSet(locked), List.copyOf(free),
                     List.copyOf(keepers), anchors, Collections.unmodifiableSet(water), List.copyOf(zones));
         }
 

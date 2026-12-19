@@ -24,6 +24,11 @@ import java.util.function.BiConsumer;
  */
 final class Ledger {
 
+    /** The Deep is planned down to this floor: the ones not there yet stand in the ledger as coming soon. */
+    static final int COMING_UP_TO = 5;
+    /** Their row: the last of the page, with the row above it left free. */
+    static final int SOON_ROW = JournalBook.ROWS - 1;
+
     private final RunManager manager;
     private final BiConsumer<Player, Integer> start;
 
@@ -37,8 +42,10 @@ final class Ledger {
         JournalBook book = JournalBook.of(JournalPage.Chapter.ATLAS, german ? "Die Tiefe · Hauptbuch" : "The Deep · Ledger");
         Leaf leaf = new Leaf();
         int row = 0;
+        int last = manager.table.floors().keySet().stream().mapToInt(Integer::intValue).max().orElse(0);
+        int rows = last < COMING_UP_TO ? SOON_ROW - 1 : JournalBook.ROWS;
         for (FloorSpec spec : manager.table.floors().values()) {
-            if (row >= JournalBook.ROWS) {
+            if (row >= rows) {
                 break;
             }
             int floor = spec.floor();
@@ -82,9 +89,28 @@ final class Ledger {
                 });
             }
         }
+        // the floors still to come, on the last row of both pages with a free row above them, apart from the ones
+        // that are there (Robb 2026-12-19: "dungeon 4 and 5 [...] nur da als coming soon [...] mit quasi 1 zeile
+        // platz dazwischen. das sie wirklich clean, getrennt sind")
+        int soonSide = 0;
+        for (int floor = last + 1; floor <= COMING_UP_TO && soonSide < 2; floor++, soonSide++) {
+            String title = (german ? "Ebene " : "Floor ") + floor + " · " + (german ? "Demnächst" : "Coming soon");
+            book.line(SOON_ROW, soonSide == 1, Leaf.icon(Material.CHAIN, "§7" + title,
+                    List.of(german ? "§7Wird noch freigelegt." : "§7Still being dug out.")), title,
+                    JournalPage.Ink.FADED);
+        }
+        int partyRows = rows;
+        List<Player> members = PartyBridge.onlineMembers(player);
         int side = 0;
-        for (Player member : PartyBridge.onlineMembers(player)) {
-            if (side >= JournalBook.ROWS) {
+        for (Player member : members) {
+            if (side >= partyRows) {
+                break;
+            }
+            if (side == partyRows - 1 && members.size() > partyRows) {
+                int more = members.size() - side;
+                String line = "+" + more + (german ? " weitere" : " more");
+                book.line(side++, true, Leaf.icon(Material.PLAYER_HEAD, "§f" + line,
+                        List.of(german ? "§7In deiner Gruppe" : "§7In your party")), line, JournalPage.Ink.INK);
                 break;
             }
             boolean leader = PartyBridge.inParty(member) && PartyBridge.isLeader(member);

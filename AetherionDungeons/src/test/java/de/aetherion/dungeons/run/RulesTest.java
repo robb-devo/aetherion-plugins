@@ -207,9 +207,14 @@ class RulesTest {
                 "casket.lid-ticks", "casket.find-rise-ticks", "casket.find-hold-ticks", "casket.note-ticks",
                 "casket.kinds.room.body", "casket.kinds.warden.lid", "casket.kinds.secret.scale",
                 "casket.kinds.reliquary.body", "map.secret-sight-value", "hub.door-hold-seconds", "hub.door-reach",
-                "hub.plates.scale", "hub.wall.top-parties", "hub.origin.y")) {
+                "hub.plates.scale", "hub.records.top-parties", "hub.records.board-width", "hub.origin.y")) {
             assertTrue(TUNE.main().isSet(key) && TUNE.d(key) > 0.0, key + " is missing or 0 in config.yml");
         }
+        // the Scribe's board holds its records: a header and a gap, then per floor its name and top-parties rows, a
+        // gap between floors (three floors), inside the gold frame (RecordsBoard: rim 0.08 and gold 0.12 a side)
+        int lines = 2 + 3 * (1 + TUNE.i("hub.records.top-parties")) + 2;
+        assertTrue(lines * 0.25 * TUNE.d("hub.records.scale") <= TUNE.d("hub.records.board-height") - 0.4,
+                "the records do not fit their board: fewer top-parties, a smaller scale or a taller board");
         assertEquals(4.5, TUNE.d("shade.revive-seconds"), "Robb 2026-12-17: sneak 4-5 seconds at the body");
         assertEquals(3.0, TUNE.d("shade.sanctuary-seconds"));
         assertEquals(0.5, TUNE.d("shade.rise-health"));
