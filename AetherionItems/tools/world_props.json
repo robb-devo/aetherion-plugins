@@ -3909,6 +3909,11 @@
    ]
   ]
  },
+ "secret_beacon_off": {
+  "cmd": 9639,
+  "foot": 2.4,
+  "lights": []
+ },
  "secret_bones": {
   "cmd": 9620,
   "foot": 0.0,
