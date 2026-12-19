@@ -10,7 +10,10 @@ import org.bukkit.inventory.ItemStack;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
@@ -110,29 +113,46 @@ public final class RecipeUnlockService {
         if (player == null || stack == null || stack.getType().isAir()) {
             return false;
         }
-        RecipeManager recipes = plugin.getRecipeManager();
-        if (recipes == null || plugin.getItemManager() == null) {
+        if (plugin.getRecipeManager() == null || plugin.getItemManager() == null) {
             return false;
         }
-        if (!plugin.getItemManager().isAetherionItem(stack)) {
+        // One meta read for the stack, then a lookup: the old loop read the meta of the stack and of every
+        // recipe result per recipe (items x recipes getItemMeta copies, ~0.5 s per join with a full bag).
+        String id = plugin.getItemManager().getItemId(stack);
+        if (id == null) {
             return false;
         }
         boolean changed = false;
-        for (RecipeDefinition recipe : recipes.getAllRecipes()) {
-            if (recipe == null || recipe.getResult() == null) {
-                continue;
-            }
-            if (!plugin.getItemManager().isAetherionItem(recipe.getResult())) {
-                continue;
-            }
-            if (!plugin.getItemManager().isSameAetherionItem(stack, recipe.getResult())) {
-                continue;
-            }
-            if (markCrafted(player, recipe.getId())) {
+        for (String recipeId : recipesByResultId().getOrDefault(id, List.of())) {
+            if (markCrafted(player, recipeId)) {
                 changed = true;
             }
         }
         return changed;
+    }
+
+    private Map<String, List<String>> resultIndex = Map.of();
+    private int resultIndexVersion = -1;
+
+    /** Aetherion item id of a recipe result -> recipe ids with that result. Rebuilt when the recipe set changes. */
+    private Map<String, List<String>> recipesByResultId() {
+        RecipeManager recipes = plugin.getRecipeManager();
+        if (recipes.version() == resultIndexVersion) {
+            return resultIndex;
+        }
+        Map<String, List<String>> index = new HashMap<>();
+        for (RecipeDefinition recipe : recipes.getAllRecipes()) {
+            if (recipe == null || recipe.getResult() == null) {
+                continue;
+            }
+            String resultId = plugin.getItemManager().getItemId(recipe.getResult());
+            if (resultId != null) {
+                index.computeIfAbsent(resultId, k -> new ArrayList<>()).add(recipe.getId());
+            }
+        }
+        resultIndex = index;
+        resultIndexVersion = recipes.version();
+        return index;
     }
 
     /**
