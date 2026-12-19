@@ -68,15 +68,7 @@ public final class SpawnGotoCommand implements CommandExecutor {
             return true;
         }
 
-        if (!hub.isUnlocked(player, spawn.id()) && !player.hasPermission("aetherionhub.admin")) {
-            // Same refusal as before (hub.teleport prints the locked line), plus where it is on Origin.
-            hub.teleport(player, spawn);
-            String hint = de.aetherion.hub.origin.OriginHooks.lockedHint(player, spawn.id());
-            if (hint != null && hint.contains("/origin go")) {
-                player.sendMessage(hint);
-            }
-            return true;
-        }
+        // a locked place answers in hub.teleport (LockedPlaces: how it opens, the way on a second ask)
         hub.teleport(player, spawn);
         return true;
     }
