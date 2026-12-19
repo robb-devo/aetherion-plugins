@@ -39,6 +39,7 @@ DIRS = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
 OPP = {"north": "south", "south": "north", "west": "east", "east": "west"}
 RIGHT = {"south": "east", "north": "west", "west": "south", "east": "north"}    # to the right, seen from outside
 LEFT = {f: OPP[d] for f, d in RIGHT.items()}
+CCW = {"north": (-1, 0), "south": (1, 0), "east": (0, -1), "west": (0, 1)}  # a door facing f: the cell on its counterclockwise side
 FACES = ("south", "north", "west", "east")
 
 FULL = {"spruce": "spruce_planks", "dark_oak": "dark_oak_planks", "oak": "oak_planks", "birch": "birch_planks",
@@ -915,7 +916,15 @@ class Building:
         i0, wide = d["at"], d["wide"]
         for k in range(wide):
             x, z = wall[i0 + k]
-            hinge = "left" if (k == 0) == (wide == 2) or (wide == 1 and self.rng.chance(0.5)) else "right"
+            if wide == 2:
+                # a pair hinges on its outer jambs, so both leaves swing back to the walls and the whole frame is
+                # open (Robb 2026-12-19: both used to swing into the middle). Vanilla's own pairing: a leaf whose
+                # partner stands on its counterclockwise side hangs on its right hinge.
+                ox, oz = wall[i0 + 1 - k]
+                ccw = CCW[face]
+                hinge = "right" if (ox - x, oz - z) == ccw else "left"
+            else:
+                hinge = "left" if self.rng.chance(0.5) else "right"
             self.open[(x, 1, z)] = "%s_door[facing=%s,half=lower,hinge=%s,open=false]" % (s.door, face, hinge)
             self.open[(x, 2, z)] = "%s_door[facing=%s,half=upper,hinge=%s,open=false]" % (s.door, face, hinge)
             if self.ground >= 5 and wide == 2 and d["arch"]:
@@ -1237,7 +1246,11 @@ class Building:
         ft["at"] = at
         a, b = cells[at - half], cells[at + half]
         dx, dz = DIRS[face]
-        depth = max(w.r0[2] - w.r0[0], w.r0[3] - w.r0[1]) // 2 + 1
+        # back to the ridge, measured across the wing (the face's own axis): the longer side ran the dormer's roof
+        # through the ridge and opened the back slope with no wall under it (Robb 2026-12-19, the inn by the north
+        # wall: "hier fehlt einfach die haelfte")
+        across = w.r0[3] - w.r0[1] if face in ("north", "south") else w.r0[2] - w.r0[0]
+        depth = across // 2 + 1
         xs = sorted((a[0], b[0], a[0] - dx * depth, b[0] - dx * depth))
         zs = sorted((a[1], b[1], a[1] - dz * depth, b[1] - dz * depth))
         rect = (xs[0], zs[0], xs[-1], zs[-1])
