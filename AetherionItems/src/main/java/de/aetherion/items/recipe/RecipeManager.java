@@ -46,6 +46,13 @@ public class RecipeManager {
     private final Map<String, RecipeDefinition> recipes =
             new LinkedHashMap<>();
 
+    /** Bumped on every register / unregister, so derived indexes know when to rebuild. */
+    private int version;
+
+    public int version() {
+        return version;
+    }
+
 
     /*
      * =========================================================
@@ -82,6 +89,7 @@ public class RecipeManager {
                 id,
                 recipe
         );
+        version++;
     }
 
 
@@ -99,7 +107,9 @@ public class RecipeManager {
             return;
         }
 
-        recipes.remove(id);
+        if (recipes.remove(id) != null) {
+            version++;
+        }
     }
 
 
