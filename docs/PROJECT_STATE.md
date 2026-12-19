@@ -1,6 +1,16 @@
 # Aetherion — Project state (read this first)
 
-**Current state, 2026-12-19 03:28 CET:** `main` `69d2f314` is **live on all ten servers** (hub, mmo-t, mmo-r, mmo-i,
+**Current state, 2026-12-19 13:18 CET:** `main` `8c42f055` is **live on all ten servers** since round **polish1219**
+(13:08-13:18 CET, all OK, 0 players, only the known Essentials and `deep_undercroft` errors; Helm NOT deployed, Robb:
+panel later): PRs #497 (Bazaar payouts, booster off transfers, BossEngine attribute cache; Helm part not live), #498
+(locked teleports show the way, the Hollow's flicker, smooth mills, swinging Fishing gates, `/scifi`), #499 (inn roof
+/ dormer depth, double doors to the walls, turret houses, cherry trunks), #500 (custom doors, `DoorSwing`), #501
+(land animals off network-wide, Undercroft polish). Pack `5b0233dd`. mmo-r: livepatch (449 cells, 6,428 acacia ->
+cherry, decor patch); mmo-t: Morningbell sails and wheel as turning props. Bundle `staging/polish1219`, rollback
+`rollback.sh --server <alias> | --blocks mmor|mmot | --pack | --all`; doors back: `world/mmor.doors-rollback.rcon`.
+mmo-r holds 4 force-loaded chunks ([-1,-13], [1,2], [2,2], [3,2]), not from this round's patch.
+
+Before it, **2026-12-19 03:28 CET:** `main` `69d2f314` is **live on all ten servers** (hub, mmo-t, mmo-r, mmo-i,
 mmo-c, mmo-m, mmo-d, mmo-d1, mmo-d2, mmo-d3) since round **robblist** (03:17-03:28 CET, all OK, only the known
 Essentials and `deep_undercroft` errors): Robb's list after walk2 (one quest card and at most one more under the
 compass, one note at a time; Bark Blight and the beetles deleted; the Beta courier at Miss Ledger's corner, home-rev 2;
@@ -95,6 +105,7 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
   rooms; `livepatch.py --decor` patches the live decor.json, restart). Bundle in the project files
   `polish-1219/island-patch/`. Deploy: Quests jar (#496's quests-life.json), the rcon lines, the decor patch, restart
   mmo-r.
+
 ## Polish 2026-12-19: locked teleports, the Hollow, turning things (cloud session, branch `claude/polish-1219`, NOT live)
 
 Robb's picks from the polish list (English first, German at the very end; the HUD stays as it is).
@@ -227,6 +238,7 @@ the logs (no stack line of ours) and nothing was rolled back. "Not seen in the g
 
 | Round | When (CET) | PRs | What changed on the servers |
 |---|---|---|---|
+| polish1219 | 12-19 13:08-13:18 | #497 (no Helm), #498-#501 | all 10; Dungeons only mmo-d/d1-d3; pack `5b0233dd`; mmo-r livepatch 449 cells + cherry fill + decor patch; mmo-t turning props |
 | robblist | 12-19 03:17-03:28 | Robb's list, zfight fix, #496 reverted | all 10, jars only + mmo-r Hub YAML (Forage pad target); pack `99fc499a` by hand at 02:55 |
 | walk2 | 12-19 02:00-02:12 | #494, #495 | all 10; Core `320fe741`, Items `07c018b3`, Quests `93b4ab22`, AetherMobs `069abf1c`, BossEngine `dc6c654e`, Dungeons `dc7e7b81`, Beta `4e87b2e4`, Hub `1d849b96`, Pit `df5e50a0`; pack `f6774dc3`; 81 chunks grafted on mmo-r |
 | deeptactics | 12-18 23:13-23:26 | #493 | all 10, jars only; Dungeons `b80dfbc0`, BossEngine `c9de7f71`, Items `bf11a891` |

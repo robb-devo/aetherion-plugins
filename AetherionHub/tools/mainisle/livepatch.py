@@ -80,7 +80,15 @@ def setblocks(cells, back=False):
         by_chunk.setdefault((c[0] >> 4, c[2] >> 4), []).append(c)
     for (cx, cz), group in sorted(by_chunk.items()):
         lines.append("execute in %s run forceload add %d %d" % (DIM, cx * 16, cz * 16))
+        doors = [c for c in group if "_door[" in c[3] or "_door[" in c[4]]
+        # a door over a door does not take: the other half follows its own and puts it back (live 2026-12-19,
+        # 43 of 44 doors). Doors go to air first, both halves, then lower and upper
+        for x, y, z, now, was in doors:
+            lines.append("execute in %s run setblock %d %d %d air" % (DIM, x, y, z))
         for x, y, z, now, was in group:
+            if (x, y, z, now, was) not in doors:
+                lines.append("execute in %s run setblock %d %d %d %s" % (DIM, x, y, z, _short(was if back else now)))
+        for x, y, z, now, was in doors:
             lines.append("execute in %s run setblock %d %d %d %s" % (DIM, x, y, z, _short(was if back else now)))
         lines.append("execute in %s run forceload remove %d %d" % (DIM, cx * 16, cz * 16))
     return lines
