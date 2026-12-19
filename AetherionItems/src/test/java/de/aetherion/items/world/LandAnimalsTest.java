@@ -68,12 +68,21 @@ class LandAnimalsTest {
     }
 
     @Test
-    void byDefaultOnlyTheMainBackendsWorldIsLockedAndOnlyThePensAndFarmingEventsKeepAnimals() {
+    void byDefaultEveryWorldButTheFreeOnesIsLockedAndOnlyThePensAndFarmingEventsKeepAnimals() {
+        // Robb 2026-12-19: "keine tiere, NETZWERKWEIT. außer morningbell und / oder, spezifisch festgelegte areas"
         assertTrue(DEFAULTS.locks("world", true));
         assertTrue(DEFAULTS.locks("World", true));
-        assertFalse(DEFAULTS.locks("world", false));
+        assertTrue(DEFAULTS.locks("world", false));
+        assertTrue(DEFAULTS.locks("deep_undercroft", false));
+        assertTrue(DEFAULTS.locks("aether_farm_island", false));
         assertFalse(DEFAULTS.locks("morningbell", true));
-        assertFalse(DEFAULTS.anchorZones());
+        assertFalse(DEFAULTS.locks("aether_islands", false));
+        assertFalse(DEFAULTS.locks("aether_guilds", false));
+        assertFalse(DEFAULTS.locks("isles_lobby", false));
+        assertFalse(DEFAULTS.locks("aether_test_2", true));
+        assertFalse(DEFAULTS.locks("aedun_f1_7", false));
+        assertFalse(DEFAULTS.anchorZones(true));
+        assertTrue(DEFAULTS.anchorZones(false));
         assertTrue(DEFAULTS.zones().isEmpty());
         assertTrue(DEFAULTS.keepers().contains(NamespacedKey.fromString("aetherionitems:pen")));
         assertEquals(LandAnimals.KEEPERS.size(), DEFAULTS.keepers().size());
@@ -98,7 +107,7 @@ class LandAnimalsTest {
         assertTrue(settings.locks("aether_farm_isle", false));
         assertFalse(settings.locks("aether_islands", true));
         assertEquals(List.of(NamespacedKey.fromString("aetherionitems:pen")), settings.keepers());
-        assertTrue(settings.anchorZones());
+        assertTrue(settings.anchorZones(true));
         assertFalse(LandAnimals.Rules.landAnimal(EntityType.TURTLE, settings.waterKinds()));
         assertEquals(1, settings.zones().size());
         assertTrue(settings.zoneAllows("world", 10.0 + 29.0, -20.0, EntityType.RABBIT));
@@ -109,5 +118,12 @@ class LandAnimalsTest {
         YamlConfiguration none = new YamlConfiguration();
         none.set("land-animals.locked-worlds", List.of());
         assertFalse(LandAnimals.Settings.read(none.getConfigurationSection("land-animals"), null).locks("world", true));
+
+        YamlConfiguration freed = new YamlConfiguration();
+        freed.set("land-animals.free-worlds", List.of("Petting_Zoo"));
+        LandAnimals.Settings withFree = LandAnimals.Settings.read(freed.getConfigurationSection("land-animals"), null);
+        assertFalse(withFree.locks("petting_zoo", true));
+        assertFalse(withFree.locks("morningbell", true));
+        assertTrue(withFree.locks("world", true));
     }
 }

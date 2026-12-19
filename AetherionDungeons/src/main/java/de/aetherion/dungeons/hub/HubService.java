@@ -168,6 +168,8 @@ public final class HubService implements Listener {
     private final RunManager manager;
     private final RemoteServerBridge remote;
     private final Plates plates;
+    private final RecordsBoard board = new RecordsBoard();
+    private final DoorCard cards = new DoorCard();
     private final Ledger ledger;
     private final Map<Integer, HubDoor> doors = new HashMap<>();
     private final Map<Integer, Location> doorSpots = new HashMap<>();
@@ -541,26 +543,40 @@ public final class HubService implements Listener {
         if (at == null) {
             return;
         }
-        int top = Math.max(1, tune.i("hub.wall.top-parties"));
-        plates.wall(at, (float) tune.d("hub.wall.scale"), (float) tune.d("hub.wall.view-range"),
-                tune.i("hub.wall.line-width"), player -> {
+        // Robb 2026-12-19: dark words on dark stone could not be read; now a marquee like Lucky Vince's behind them
+        // and the records in their own light over it
+        board.raise(at, (float) tune.d("hub.records.board-width"), (float) tune.d("hub.records.board-height"));
+        int top = Math.max(1, tune.i("hub.records.top-parties"));
+        plates.board(at, RecordsBoard.TEXT, (float) tune.d("hub.records.scale"), (float) tune.d("hub.records.view-range"),
+                tune.i("hub.records.line-width"), player -> {
                     boolean german = Say.german(player);
-                    StringBuilder out = new StringBuilder("§6" + (german ? "Die Schnellsten der Tiefe" : "Fastest in the Deep"));
+                    StringBuilder out = new StringBuilder("§6§l" + (german ? "Die Schnellsten der Tiefe"
+                            : "Fastest in the Deep") + "\n");
                     for (FloorSpec spec : manager.table.floors().values()) {
                         List<Records.Row> rows = manager.records.top(spec.floor(), top);
-                        out.append("\n§f").append(german ? "Ebene " : "Floor ").append(spec.floor()).append(" · ")
+                        out.append("\n§e").append(german ? "Ebene " : "Floor ").append(spec.floor()).append(" §6· §f")
                                 .append(manager.table.say(player, spec.name()));
                         if (rows.isEmpty()) {
-                            out.append("\n§8").append(german ? "noch niemand" : "nobody yet");
+                            out.append("\n§7§o").append(german ? "noch niemand" : "nobody yet");
                         }
+                        int place = 1;
                         for (Records.Row row : rows) {
-                            out.append("\n§e").append(Grade.clock(row.seconds())).append(" §7")
-                                    .append(row.grade() == null ? "" : row.grade().name() + " ")
-                                    .append(String.join(", ", row.names()));
+                            out.append("\n§6").append(place++).append(". §e").append(Grade.clock(row.seconds()))
+                                    .append(row.grade() == null ? "" : " §f" + row.grade().name())
+                                    .append(" §7").append(names(row.names()));
                         }
+                        out.append('\n');
                     }
-                    return out.toString();
+                    return out.toString().stripTrailing();
                 });
+    }
+
+    /** A party's names on one line of the board: the first two and how many more. */
+    static String names(List<String> names) {
+        if (names.size() <= 2) {
+            return String.join(", ", names);
+        }
+        return names.get(0) + ", " + names.get(1) + " +" + (names.size() - 2);
     }
 
     private void openStation(Player player) {
@@ -792,6 +808,7 @@ public final class HubService implements Listener {
         if (door != null) {
             door.fall(wait, here);
         }
+        wait.party.forEach(cards::hide);
         for (Player member : here) {
             unpoint(member);
             if (tell) {
@@ -907,7 +924,9 @@ public final class HubService implements Listener {
             for (UUID id : new ArrayList<>(wait.party)) {
                 Player member = Bukkit.getPlayer(id);
                 if (member == null || member.getWorld() != hub.world) {
+                    // out of the Undercroft: the run is not theirs any more, nor its card (they take it on again here)
                     wait.party.remove(id);
+                    cards.hide(id);
                     if (member != null && gate != null) {
                         gate.leave(wait, member);
                     }
@@ -921,12 +940,14 @@ public final class HubService implements Listener {
                     wait.through = true;
                     wait.way.hold(false);
                     unpoint(member);
+                    cards.hide(id);
                     if (gate != null) {
                         gate.leave(wait, member);
                     }
                     wait.way.enter(member);
                     continue;
                 }
+                showCard(member, wait, front, hold);
                 // the arrows end where they lead (four blocks short); they come back once the player turns away
                 if (front != null) {
                     double away = member.getLocation().distanceSquared(front);
@@ -941,6 +962,24 @@ public final class HubService implements Listener {
                 drop(wait, gone);
             }
         }
+    }
+
+    /** The member's card at the top: the floor they took on, the way to its door, the door's time. */
+    private void showCard(Player member, DoorWait wait, Location front, int hold) {
+        FloorSpec spec = manager.table.floors().get(wait.floor);
+        String name = spec == null ? "" : " §7· §f" + manager.table.say(member, spec.name());
+        String text = "§e" + Say.t(member, "Floor ", "Ebene ") + wait.floor + name
+                + DoorCard.way(member, front != null ? front : doorSpots.get(wait.floor));
+        double left;
+        if (wait.through) {
+            text += " §8¦ §7" + Say.t(member, "your party is down", "deine Gruppe ist unten");
+            left = 1.0;
+        } else {
+            int ticksLeft = Math.max(0, (hold - (age - wait.born)) * 5);
+            text += " §8¦ §7" + Say.t(member, "door open ", "Tür offen ") + "§f" + (ticksLeft + 19) / 20 + "s";
+            left = (double) Math.max(0, hold - (age - wait.born)) / hold;
+        }
+        cards.show(member, text, left);
     }
 
     // ------------------------------------------------------------------ events of the hub world
@@ -982,6 +1021,7 @@ public final class HubService implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
         plates.forget(player);
+        cards.hide(player.getUniqueId());
         asking.remove(player.getUniqueId());
         returned.remove(player.getUniqueId());
         pointed.remove(player.getUniqueId());
@@ -1058,6 +1098,8 @@ public final class HubService implements Listener {
         scribe = null;
         smith = null;
         plates.clear();
+        board.remove();
+        cards.clear();
         doors.values().forEach(HubDoor::remove);
         doors.clear();
         waits.clear();

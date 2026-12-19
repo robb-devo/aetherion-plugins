@@ -195,8 +195,6 @@ public final class WildlifeLooks implements Listener {
             QUIET_WORLDS.add(worldName.toLowerCase(Locale.ROOT));
         }
     }
-    /** Ambient wildlife soft cap in a player's nearby bubble. */
-    public static final int AMBIENT_NEARBY_CAP = 4;
 
     public static int animalsInChunk(org.bukkit.Chunk chunk) {
         if (chunk == null) {
@@ -1670,7 +1668,9 @@ public final class WildlifeLooks implements Listener {
                 purgeOrphanLabelsIn(world);
             }
         }
-        populate();
+        // No ambient wildlife is put round players any more, in any world (Robb 2026-12-19, in the Undercroft:
+        // "keine tiere, NETZWERKWEIT"): it stood on roofs and in walls, called, died and filled the inventories with
+        // its drops. Animals live where we set them: the pens, the island's herds, the anchors, Morningbell's own.
     }
 
     private void purgeOrphanLabelsIn(World world) {
@@ -1698,72 +1698,6 @@ public final class WildlifeLooks implements Listener {
         return isStrayHpLabel(display) && vehicle == null;
     }
 
-    private int populatePulse;
-
-    private void populate() {
-        populatePulse++;
-        if (populatePulse % 8 != 0) {
-            return;
-        }
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            World world = player.getWorld();
-            // a locked world (the main island) has no wildlife but ours: the pens and what our systems keep
-            if (!isLivingOverworld(world) || LandAnimals.locked(world)) {
-                continue;
-            }
-            Location at = player.getLocation();
-            if (inEldervale(at)) {
-                // No ambient wildlife on Eldervale.
-                continue;
-            }
-            if (inBorderlandsAt(at)) {
-                // Borderlands animals spawn→cull thrash — hostiles only there.
-                continue;
-            }
-            int animals = 0;
-            for (Entity nearby : world.getNearbyEntities(at, 42, 18, 42)) {
-                if (nearby instanceof Animals) {
-                    animals++;
-                }
-            }
-            if (animals >= AMBIENT_NEARBY_CAP) {
-                continue;
-            }
-            spawnAround(player);
-        }
-    }
-
-    private void spawnAround(Player player) {
-        World world = player.getWorld();
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        for (int attempt = 0; attempt < 8; attempt++) {
-            double angle = random.nextDouble() * Math.PI * 2;
-            double dist = 16 + random.nextDouble() * 18;
-            int x = player.getLocation().getBlockX() + (int) Math.round(Math.cos(angle) * dist);
-            int z = player.getLocation().getBlockZ() + (int) Math.round(Math.sin(angle) * dist);
-            int y = world.getHighestBlockYAt(x, z);
-            Location ground = new Location(world, x + 0.5, y + 1.0, z + 0.5);
-            Material floor = world.getBlockAt(x, y, z).getType();
-            if (!floor.isSolid() || floor.name().contains("LEAVES") || floor == Material.BARRIER) {
-                continue;
-            }
-            if (!world.getBlockAt(x, y + 1, z).getType().isAir()
-                    || !world.getBlockAt(x, y + 2, z).getType().isAir()) {
-                continue;
-            }
-            if (!chunkHasRoom(ground)) {
-                continue;
-            }
-            if (!world.getNearbyEntities(ground, 3.5, 3, 3.5).stream().noneMatch(entity -> entity instanceof Animals)) {
-                continue;
-            }
-            EntityType type = pickAnimal(world, ground);
-            LivingEntity spawned = (LivingEntity) world.spawnEntity(ground, type);
-            spawned.setRemoveWhenFarAway(true);
-            attach(spawned, true);
-            return;
-        }
-    }
 
     private static boolean isLivingOverworld(World world) {
         if (world == null || world.getEnvironment() != World.Environment.NORMAL) {

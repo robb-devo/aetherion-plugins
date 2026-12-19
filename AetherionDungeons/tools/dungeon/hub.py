@@ -397,9 +397,7 @@ def undercroft():
     for x in (25, 33):
         r.lamp("dgn_brazier", x + 0.5, 1, 25.5, 0.0, 15, 1.5, cell=(x, 2, 25))
         solid(r, (x, 25))
-    r.stand("dgn_bench", 25, 23, yaw=0.0, scale=1.15, dz=0.2)
-    r.stand("dgn_bench", 25, 27, yaw=180.0, scale=1.15, dz=-0.2)
-    r.stand("dgn_bench", 23, 25, yaw=90.0, scale=1.15)
+    # Robb 2026-12-19: the benches round the west fire basket, before the Smith, are gone; the basket stays
     r.stand("dgn_bench", 33, 23, yaw=8.0, scale=1.15, dz=0.2)
     r.stand("dgn_crates", 35, 27, yaw=30.0, scale=1.2)
     r.stand("dgn_casks", 33, 27, yaw=120.0, scale=1.1, dz=0.2)

@@ -98,11 +98,16 @@ hub:
     max-width: 8.0
     number-scale: 0.85
     view-range: 1.0
-  wall:
-    top-parties: 5
-    scale: 1.15
-    line-width: 260
+  # the records over the Scribe's board (RecordsBoard, 2026-12-19; was hub.wall): the board's outer size in blocks,
+  # centred on the records_wall mark; the text is centred on it too, so top-parties x floors must fit its height (a
+  # line is 0.25 x scale blocks)
+  records:
+    top-parties: 3
+    scale: 0.9
+    line-width: 280
     view-range: 0.9
+    board-width: 7.0
+    board-height: 4.2
 
 run:
   # world y of every room's floor block row
