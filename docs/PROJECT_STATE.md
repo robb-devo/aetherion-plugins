@@ -1,11 +1,17 @@
 # Aetherion — Project state (read this first)
 
-**Current state, 2026-12-19 (doc sweep):** everything on `main` up to `d2d2ec93` (PR #495) is **live on all ten
-servers** (hub, mmo-t, mmo-r, mmo-i, mmo-c, mmo-m, mmo-d, mmo-d1, mmo-d2, mmo-d3) since round **walk2**, 2026-12-19
-02:00-02:12 CET. **Not live yet:** PR #496 "Turret houses" (`0e2081af`, merged 02:23 CET, after that deploy; island
-generator and the main island's life plan, needs an island graft on mmo-r). Sections below that still say "NOT live"
-or "branch ..." without a deploy line were written before their round went out; when in doubt, this paragraph and
-"Live rounds since 2026-12-13" under "Live plugin builds" win.
+**Current state, 2026-12-19 03:28 CET:** `main` `69d2f314` is **live on all ten servers** (hub, mmo-t, mmo-r, mmo-i,
+mmo-c, mmo-m, mmo-d, mmo-d1, mmo-d2, mmo-d3) since round **robblist** (03:17-03:28 CET, all OK, only the known
+Essentials and `deep_undercroft` errors): Robb's list after walk2 (one quest card and at most one more under the
+compass, one note at a time; Bark Blight and the beetles deleted; the Beta courier at Miss Ledger's corner, home-rev 2;
+the Forage pad lands on the return pad, mmo-r Hub YAML `origin_to_forage.target` 557.5 90 -217, patched live) and the
+zfight tool fix. Served pack `99fc499a` (02:55 by hand: 27 world props walk2's flicker pass had pushed outside the
+model box -16..32 drew black and purple). **#496 "Turret houses" is reverted on `main`** until its island graft is
+built (its NPC posts sit in rooms only the new doorways open); the cherry trunks of the bloom trees (flora.py, acacia
+-> cherry) are in the generator but not in the live world either: both need a delta stage from
+`AetherionHub/tools/mainisle` (tree library, cloud). Bundle `staging/robblist`, rollback
+`bash staging/robblist/rollback.sh --server <alias> | --all`. Sections below that still say "NOT live" were written
+before their round; this paragraph and "Live rounds since 2026-12-13" win.
 
 Older snapshot: **2026-12-10** (the Exile's lamps, the Faded, the island's books and names, the King's Road in the Borderlands, section "The Exile at the isles' level; what the Exile and the Borderlands tell"; before it every Exile boss in its own modelled matter, section "Every Exile boss in its own matter; the rifts' shades, the site rites"; before it the summoning round). Older: **2026-12-09** (Mining strand nearly done: last polish live 2026-12-09, the big design items live the same day at 12:22 CET, section "The big design items after the last polish"; next Combat, then the other skills). Older: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
 Newest section: **Robb's fourth run, round 2** (2026-12-06, after his test at 05:01 CET; at the end: EXP inside the status tile, the mission first top right, keys in words, the caption over the item name, the crab alone and dug out of the sand, sparrows on the Bell Steps, the map on Vince's lantern wall). Before it: **Robb's fourth run** (2026-12-06, PR #327, live since 04:03 CET; at the end: one place for each kind of screen info, EXP slower
@@ -185,6 +191,7 @@ the logs (no stack line of ours) and nothing was rolled back. "Not seen in the g
 
 | Round | When (CET) | PRs | What changed on the servers |
 |---|---|---|---|
+| robblist | 12-19 03:17-03:28 | Robb's list, zfight fix, #496 reverted | all 10, jars only + mmo-r Hub YAML (Forage pad target); pack `99fc499a` by hand at 02:55 |
 | walk2 | 12-19 02:00-02:12 | #494, #495 | all 10; Core `320fe741`, Items `07c018b3`, Quests `93b4ab22`, AetherMobs `069abf1c`, BossEngine `dc6c654e`, Dungeons `dc7e7b81`, Beta `4e87b2e4`, Hub `1d849b96`, Pit `df5e50a0`; pack `f6774dc3`; 81 chunks grafted on mmo-r |
 | deeptactics | 12-18 23:13-23:26 | #493 | all 10, jars only; Dungeons `b80dfbc0`, BossEngine `c9de7f71`, Items `bf11a891` |
 | hollow | 12-18 19:50-20:02 | #488-#492 | all 10; Core `a1938f29`, Items `af3362e7`; no pack |
