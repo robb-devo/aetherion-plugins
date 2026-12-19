@@ -61,7 +61,7 @@ npcs:
     pitch: 0.0
   bazaar:
     world: world
-    x: 64.5
+    x: 61.5
     y: 78.0
     z: -169.5
     yaw: 0.0

@@ -4,11 +4,20 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.LivingEntity;
 
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * Paper 1.21 renamed GENERIC_* attributes. Resolve by enum name and key,
  * and never throw when a value sits above vanilla's 1024 max-health cap.
  */
 public final class AttributeUtil {
+
+    /**
+     * Lookups are resolved once and remembered. Before this, maxHealth() tried the missing enum name first on every
+     * call and threw ~175 IllegalArgumentExceptions per second on the server thread (night playtest 2026-12-19).
+     */
+    private static final ConcurrentHashMap<String, Optional<Attribute>> RESOLVED = new ConcurrentHashMap<>();
 
     private AttributeUtil() {
     }
@@ -94,9 +103,13 @@ public final class AttributeUtil {
     }
 
     public static Attribute first(String... names) {
-        if (names == null) {
+        if (names == null || names.length == 0) {
             return null;
         }
+        return RESOLVED.computeIfAbsent(String.join("|", names), k -> Optional.ofNullable(resolve(names))).orElse(null);
+    }
+
+    private static Attribute resolve(String... names) {
         for (String name : names) {
             try {
                 return Attribute.valueOf(name);

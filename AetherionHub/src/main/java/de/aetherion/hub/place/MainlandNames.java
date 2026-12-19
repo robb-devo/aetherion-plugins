@@ -56,7 +56,8 @@ public final class MainlandNames {
     private MainlandNames() {
     }
 
-    private static String padName(String id) {
+    /** The Leap's name for a pad id ({@code origin_to_mining} -> "Miner's Leap"). */
+    public static String padName(String id) {
         String to = id.substring("origin_to_".length()).toLowerCase(java.util.Locale.ROOT);
         return switch (to) {
             case "mining" -> "Miner's Leap";

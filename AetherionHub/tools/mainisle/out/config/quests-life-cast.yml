@@ -274,8 +274,8 @@ keep_apothecary:
   title: "Apothecary"
   skin: life_apothecary
   from: "people.py"
-  at: [43.5, 78.0, -211.5]
-  yaw: -90.0
+  at: [43.5, 78.0, -210.5]
+  yaw: 90.0
   posts: [main, evening, home]
   lines:
     - "A drop of this before bed, and the cough is gone by Sunday."
@@ -352,8 +352,8 @@ keep_jeweller:
   title: "Jeweller"
   skin: life_jeweller
   from: "people.py"
-  at: [23.5, 78.0, -202.5]
-  yaw: 0.0
+  at: [23.5, 78.0, -203.5]
+  yaw: -180.0
   posts: [main, evening, home]
   lines:
     - "Hold it to the window. See how the light stays inside?"
@@ -378,7 +378,7 @@ keep_saddler:
   title: "Saddler"
   skin: life_saddler
   from: "people.py"
-  at: [-57.5, 78.0, -149.5]
+  at: [-51.5, 78.0, -150.5]
   yaw: 0.0
   posts: [main, evening, home]
   lines:

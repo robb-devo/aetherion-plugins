@@ -414,6 +414,6 @@ public final class HostService {
             }
             return;
         }
-        AetherionItemsAccess.addCoins(player, coins);
+        AetherionItemsAccess.returnCoins(player, coins);
     }
 }

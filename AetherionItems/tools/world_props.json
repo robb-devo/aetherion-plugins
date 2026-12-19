@@ -3637,6 +3637,16 @@
   "foot": 0,
   "lights": []
  },
+ "pier_gate_frame": {
+  "cmd": 8526,
+  "foot": 0,
+  "lights": []
+ },
+ "pier_gate_leaf": {
+  "cmd": 8527,
+  "foot": 0,
+  "lights": []
+ },
  "pier_gate_open": {
   "cmd": 8515,
   "foot": 0,
@@ -3908,6 +3918,11 @@
     8.0
    ]
   ]
+ },
+ "secret_beacon_off": {
+  "cmd": 9639,
+  "foot": 2.4,
+  "lights": []
  },
  "secret_bones": {
   "cmd": 9620,

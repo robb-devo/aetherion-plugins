@@ -27,8 +27,12 @@ public final class Config {
     public String cockpitUrl = "https://raw.githubusercontent.com/robb-devo/aetherion-plugins/main/AetherionHelm/cockpit/cockpit.sealed";
     public boolean trustCloudflare = true;
     public boolean secureCookies = true;
-    /** No login: every visitor acts as the owner account. Set "openAccess": false in helm.json to bring the login back. */
-    public boolean openAccess = true;
+    /**
+     * Login-free mode: every visitor acts as the owner account. Off by default, because the panel is reachable from
+     * the internet and the owner can start, stop and run commands on live. Only set "openAccess": true in helm.json
+     * when something else (VPN, Cloudflare Access) already guards the panel.
+     */
+    public boolean openAccess = false;
     public final List<ServerDef> servers = new ArrayList<>();
 
     private Config(Path file) {

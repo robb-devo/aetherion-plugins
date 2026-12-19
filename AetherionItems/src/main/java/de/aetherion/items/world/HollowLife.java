@@ -15,7 +15,13 @@ import org.bukkit.SoundCategory;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.Light;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.util.Transformation;
+import org.bukkit.util.Vector;
+import org.joml.Quaternionf;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
@@ -43,9 +49,15 @@ import java.util.concurrent.ConcurrentHashMap;
  * terminal kann man drücken: ein sound, kurz aufleuchten, dann nur irgendwas kryptisches"). Nothing is explained.
  *
  * <ul>
- * <li>The tunnel's cold lamps flicker: for every player inside the Hollow the light blocks of the marks file are sent
- * a changing level (a client-side block change only; the world's block keeps its steady level, so nobody else sees
- * it, and a player who leaves gets the real block back).</li>
+ * <li>The tunnel's cold lamps flicker like a failing office tube (2026-12-19, Robb: "so ein typisches flackerndes
+ * Bürolicht"): steady most of the time, then a lamp stutters for a second or two, quick on-off with a tick each time
+ * it catches, and now and then one stays dead for a few seconds with only a blink. Every lamp on its own count, the
+ * same for everyone ({@link #state}). The light: the light blocks of the marks file are sent the level per player
+ * (client side only; a player who leaves gets the real block back). The tube: its prop shows the dead model
+ * ({@code secret_beacon_off}) while it is out, and the lit one again when nobody is down there.</li>
+ * <li>The figure that faces the rock turns to face you whenever you are not looking at it, and back to the rock
+ * when nobody is near (2026-12-19, Robb: "die Prop kann sich bewegen ... völlig ausrasten"). The rings round the
+ * seed turn by themselves (Core PropSpin, 9629).</li>
  * <li>The orb in the white room hums: a low tone now and then, a rarer click, for whoever stands within ten
  * blocks.</li>
  * <li>The terminal is a barrier block in its cell: pressed, it chirps, the room's light surges once, and a short
@@ -66,6 +78,28 @@ public final class HollowLife implements Listener, Runnable {
 
     private record Lamp(int x, int y, int z, int level) {
     }
+
+    /** What a tube does at a moment. */
+    enum Tube { ON, DIM, OFF }
+
+    private static final int LIT = 9638;
+    private static final int DEAD = 9639;
+    private static final int FIGURE = 9627;
+    private static final double TUBE_REACH = 2.0;
+    private static final double FIGURE_SEARCH = 48.0;
+    private static final double FIGURE_REACH = 20.0;
+    /** Degrees off the line of sight past which the figure counts as unseen (a little over a wide view's half). */
+    private static final double UNSEEN = 62.0;
+    /** One lamp's count runs in windows of this many ticks; each window is calm, stuttering or dead. */
+    static final int WINDOW = 100;
+
+    /** Each lamp's tube prop, once found, and the model it shows now. */
+    private final Map<Lamp, ItemDisplay> tubes = new HashMap<>();
+    private final Map<Lamp, Integer> shownCmd = new HashMap<>();
+    private final Map<Lamp, Tube> lastTube = new HashMap<>();
+    private ItemDisplay figure;
+    private Quaternionf figureHome;
+    private float figureYaw = Float.NaN;
 
     private final JavaPlugin plugin;
     private final List<Lamp> lamps = new ArrayList<>();
@@ -120,14 +154,22 @@ public final class HollowLife implements Listener, Runnable {
     public void run() {
         tick += 2;
         Set<UUID> here = new HashSet<>();
+        List<Player> inside = new ArrayList<>();
         for (Player player : Bukkit.getOnlinePlayers()) {
             Location at = player.getLocation();
             if (!HollowPlace.contains(at)) {
                 continue;
             }
             here.add(player.getUniqueId());
+            inside.add(player);
             flicker(player, at);
             hum(player, at);
+        }
+        try {
+            tubes(inside);
+            figure(inside);
+        } catch (RuntimeException ignored) {
+            // a prop that went away mid-tick: found again on the next search
         }
         for (UUID id : new ArrayList<>(sent.keySet())) {
             if (!here.contains(id)) {
@@ -154,27 +196,222 @@ public final class HollowLife implements Listener, Runnable {
                 continue;
             }
             set.add(lamp);
-            player.sendBlockChange(new Location(at.getWorld(), lamp.x(), lamp.y(), lamp.z()), level(lamp.level()
-                    , pattern(lamp)));
+            Tube tube = state(lamp.x(), lamp.z(), tick);
+            player.sendBlockChange(new Location(at.getWorld(), lamp.x(), lamp.y(), lamp.z()), level(lamp.level(),
+                    tube == Tube.ON ? 1.0 : tube == Tube.DIM ? 0.4 : 0.0));
         }
     }
 
-    /** 0..1: mostly steady, now and then a stutter or a short blackout, each lamp on its own count. */
-    private double pattern(Lamp lamp) {
-        long t = tick / 2 + (lamp.x() * 31L + lamp.z() * 17L);
-        long slot = t / 3;
-        long h = slot * 2654435761L ^ (lamp.x() * 40503L) ^ (lamp.z() * 9973L);
-        int r = (int) ((h >>> 7) & 0xff);
-        if (r < 9) {
-            return 0.0;                                            // out
+    /**
+     * A failing fluorescent tube, the same for every player: each lamp's time runs in windows of {@link #WINDOW}
+     * ticks, offset per lamp. About seven windows in ten are calm. A stuttering window starts with a second or two
+     * of quick on-off (2 to 6 ticks each), sometimes a weak glow between, then holds. About one in eighteen is dead:
+     * out for the window but for two short blinks. Pure: {@code HollowLifeTest} holds the share of each.
+     */
+    static Tube state(int x, int z, long tick) {
+        long offset = Math.floorMod(x * 73L + z * 151L, (long) WINDOW);
+        long t = tick + offset;
+        long window = Math.floorDiv(t, (long) WINDOW);
+        int in = (int) Math.floorMod(t, (long) WINDOW);
+        long h = mix(window * 0x9E3779B97F4A7C15L ^ (x * 0x632BE59BD9B4E019L) ^ (z * 0x85157AF5L));
+        int kind = (int) ((h >>> 8) & 0xff);
+        if (kind < 14) {                                             // dead: dark but for two blinks
+            int blink = 30 + (int) ((h >>> 20) & 31);
+            return (in >= blink && in < blink + 3) || (in >= blink + 7 && in < blink + 9) ? Tube.DIM : Tube.OFF;
         }
-        if (r < 34) {
-            return 0.35 + ((r & 3) * 0.1);                         // sagging
+        if (kind < 80) {                                             // stutters, then holds
+            int span = 20 + (int) ((h >>> 24) & 31);
+            if (in >= span) {
+                return Tube.ON;
+            }
+            long step = mix(h ^ (in / 2 + 1) * 0xD6E8FEB86659FD93L);
+            int r = (int) ((step >>> 12) & 0xff);
+            return r < 120 ? Tube.OFF : r < 150 ? Tube.DIM : Tube.ON;
         }
-        return 1.0;
+        return Tube.ON;
     }
 
-    private static BlockData level(int base, double factor) {
+    private static long mix(long z) {
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        return z ^ (z >>> 31);
+    }
+
+    /**
+     * The tubes' props follow their light: the dead model while a tube is out, a soft tick where it catches again.
+     * With nobody down there every tube shows its lit model and nothing is looked for.
+     */
+    private void tubes(List<Player> inside) {
+        if (inside.isEmpty()) {
+            if (!shownCmd.isEmpty()) {
+                for (Map.Entry<Lamp, ItemDisplay> e : tubes.entrySet()) {
+                    show(e.getValue(), LIT);
+                }
+                shownCmd.clear();
+                lastTube.clear();
+            }
+            return;
+        }
+        org.bukkit.World world = inside.get(0).getWorld();
+        for (Lamp lamp : lamps) {
+            ItemDisplay display = tubes.get(lamp);
+            if ((display == null || !display.isValid()) && tick % 40 == 0) {
+                display = findProp(new Location(world, lamp.x() + 0.5, lamp.y(), lamp.z() + 0.5), TUBE_REACH, LIT, DEAD);
+                if (display != null) {
+                    tubes.put(lamp, display);
+                    shownCmd.remove(lamp);
+                }
+            }
+            if (display == null || !display.isValid()) {
+                continue;
+            }
+            Tube tube = state(lamp.x(), lamp.z(), tick);
+            int want = tube == Tube.OFF ? DEAD : LIT;
+            Integer was = shownCmd.get(lamp);
+            if (was == null || was != want) {
+                show(display, want);
+                shownCmd.put(lamp, want);
+            }
+            Tube before = lastTube.put(lamp, tube);
+            if (before == Tube.OFF && tube != Tube.OFF) {
+                Location at = display.getLocation();
+                for (Player player : inside) {
+                    if (player.getLocation().distanceSquared(at) <= 144.0) {
+                        player.playSound(at, Sound.BLOCK_COMPARATOR_CLICK, SoundCategory.BLOCKS, 0.25f,
+                                1.7f + random.nextFloat() * 0.3f);
+                        if (random.nextInt(6) == 0) {
+                            player.playSound(at, Sound.BLOCK_REDSTONE_TORCH_BURNOUT, SoundCategory.BLOCKS, 0.08f, 1.9f);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static void show(ItemDisplay display, int cmd) {
+        if (display == null || !display.isValid()) {
+            return;
+        }
+        ItemStack item = display.getItemStack();
+        if (item == null) {
+            return;
+        }
+        ItemStack next = item.clone();
+        ItemMeta meta = next.getItemMeta();
+        if (meta == null) {
+            return;
+        }
+        meta.setCustomModelData(cmd);
+        next.setItemMeta(meta);
+        display.setItemStack(next);
+    }
+
+    /** The world prop nearest {@code at} within {@code reach} that shows one of {@code cmds}, or null. */
+    private static ItemDisplay findProp(Location at, double reach, int... cmds) {
+        if (at.getWorld() == null || !at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
+            return null;
+        }
+        ItemDisplay best = null;
+        double bestD = Double.MAX_VALUE;
+        for (ItemDisplay d : at.getWorld().getNearbyEntitiesByType(ItemDisplay.class, at, reach)) {
+            ItemStack item = d.getItemStack();
+            ItemMeta meta = item == null ? null : item.getItemMeta();
+            if (meta == null || !meta.hasCustomModelData()) {
+                continue;
+            }
+            int cmd = meta.getCustomModelData();
+            boolean match = false;
+            for (int c : cmds) {
+                match |= c == cmd;
+            }
+            double dist = d.getLocation().distanceSquared(at);
+            if (match && dist < bestD) {
+                best = d;
+                bestD = dist;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * The figure at the far bend: whoever is near and not looking at it finds it facing them when they look back.
+     * It turns in one go, never while seen. With nobody near it faces the rock again.
+     */
+    private void figure(List<Player> inside) {
+        if (tick % 10 != 0) {
+            return;
+        }
+        if (inside.isEmpty()) {
+            if (figure != null && figure.isValid() && figureHome != null && !Float.isNaN(figureYaw)) {
+                face(figure, figureHome);
+                figureYaw = Float.NaN;
+            }
+            return;
+        }
+        if ((figure == null || !figure.isValid()) && tick % 40 == 0) {
+            Player first = inside.get(0);
+            figure = findProp(first.getLocation(), FIGURE_SEARCH, FIGURE);
+            figureHome = figure == null ? null : new Quaternionf(figure.getTransformation().getLeftRotation());
+            figureYaw = Float.NaN;
+        }
+        if (figure == null || !figure.isValid() || figureHome == null) {
+            return;
+        }
+        Location at = figure.getLocation();
+        Player nearest = null;
+        double best = FIGURE_REACH * FIGURE_REACH;
+        for (Player player : inside) {
+            if (!player.getWorld().equals(at.getWorld())) {
+                continue;
+            }
+            double d = player.getLocation().distanceSquared(at);
+            if (d < best) {
+                best = d;
+                nearest = player;
+            }
+            if (seen(player, at)) {
+                return;                                        // somebody has it in view: it stays as it is
+            }
+        }
+        if (nearest == null) {
+            return;
+        }
+        Location p = nearest.getLocation();
+        float yaw = (float) Math.toDegrees(Math.atan2(-(p.getX() - at.getX()), p.getZ() - at.getZ()));
+        if (!Float.isNaN(figureYaw) && Math.abs(wrap(yaw - figureYaw)) < 20f) {
+            return;
+        }
+        figureYaw = yaw;
+        face(figure, new Quaternionf().rotateY((float) Math.toRadians(-yaw)));
+    }
+
+    private static boolean seen(Player player, Location at) {
+        Location eye = player.getEyeLocation();
+        Vector to = at.clone().add(0, 1.2, 0).toVector().subtract(eye.toVector());
+        if (to.lengthSquared() < 1.0e-6) {
+            return true;
+        }
+        double angle = Math.toDegrees(eye.getDirection().angle(to));
+        return angle < UNSEEN;
+    }
+
+    private static float wrap(float degrees) {
+        float d = degrees % 360f;
+        if (d > 180f) {
+            d -= 360f;
+        } else if (d < -180f) {
+            d += 360f;
+        }
+        return d;
+    }
+
+    private static void face(ItemDisplay display, Quaternionf left) {
+        Transformation now = display.getTransformation();
+        display.setInterpolationDuration(0);
+        display.setTransformation(new Transformation(now.getTranslation(), left, now.getScale(), now.getRightRotation()));
+    }
+
+    static BlockData level(int base, double factor) {
         Light data = (Light) Material.LIGHT.createBlockData();
         data.setLevel(Math.max(0, Math.min(15, (int) Math.round(base * factor))));
         return data;

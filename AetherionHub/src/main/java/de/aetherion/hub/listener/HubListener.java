@@ -51,6 +51,7 @@ public final class HubListener implements Listener {
     @EventHandler
     public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
         hub.unload(event.getPlayer().getUniqueId());
+        de.aetherion.hub.service.LockedPlaces.forget(event.getPlayer().getUniqueId());
     }
 
     @EventHandler(priority = EventPriority.HIGH)

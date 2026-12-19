@@ -79,6 +79,41 @@ hosts the Lullveins, section "The Lullveins move to mmo-m"), and since 2026-11-2
 `morningbell`; every new player starts there, see "Tutorial isle Morningbell"). On 11-02 mmo-m was behind `main` on Core, Items and Quests, had no
 Helm agent and lacked the `aetherion-armor` datapack the other backends carry; nothing there is meant for players yet.
 
+## Island fixes 2026-12-19: the inn's roof, double doors, turret houses, cherry trunks (cloud session, branch `claude/island-fix-1219`, NOT live)
+
+- **Live = generator**: the capital's building cells on live match a bare build of `main` (24 of 341,677 differ, no
+  cluster). Robb's hole in the inn's roof by the north wall was the generator's: a dormer ran back half the wing's
+  *longer* side and opened the back slope (`kit.py _dormer_part`, now measured across the wing).
+- **Double doors** (`kit.py _door`): both leaves swung into the middle; a pair now hangs on its outer jambs like
+  vanilla's own pairing (the leaf whose partner is on its counterclockwise side: hinge right). 20 pairs.
+- **Turret houses** (#496) back in.
+- **Cherry trunks**: the bloom forest x 150..307, z -464..-315 stands on acacia live (~6,500 logs); no building on
+  the island uses acacia log or wood, so `fill ... replace` per axis turns it to cherry.
+- **Live without a graft**: `livepatch.py <live out> <new out> <dir> --skip 496,-528,1071,31 --cherry
+  150,70,-464,307,102,-315` from two bare builds: 441 setblocks in 38 chunks plus the cherry fills
+  (`apply.rcon`/`rollback.rcon`, forceload around each chunk) and `decor_patch.json` (18 props moved in the turret
+  rooms; `livepatch.py --decor` patches the live decor.json, restart). Bundle in the project files
+  `polish-1219/island-patch/`. Deploy: Quests jar (#496's quests-life.json), the rcon lines, the decor patch, restart
+  mmo-r.
+## Polish 2026-12-19: locked teleports, the Hollow, turning things (cloud session, branch `claude/polish-1219`, NOT live)
+
+Robb's picks from the polish list (English first, German at the very end; the HUD stays as it is).
+- **Locked teleports** (Hub `LockedPlaces`): `/farm`, `/mining`, the Teleports page & co. on a locked place show one
+  note: "<place> · locked", how it opens, "/farm again: the way". The same command within 30 s puts the camp or the
+  isle's Leap pad on the compass (`CompassGoal`) with ground arrows for ~20 s. Southridge (`mines`) opens on a walk-in
+  (radius 30) like the other camps.
+- **The Hollow** (Items `HollowLife`): office-tube flicker (`state`, same for everyone), the tube prop swaps to
+  `secret_beacon_off` (9639, new pack model) while out, a relay click when it catches; the figure turns to face a
+  player whenever nobody looks at it; Core `PropSpin` turns the rings round the seed (9629, -27 deg/s).
+- **Turning things**: Guilds `MachineFx` mills, wheels, stones and reels glide 30 ticks ahead like `PropSpin`
+  (no halt per second). The Morningbell windmill/forge-wheel patch is generated (project files
+  `polish-1219/morningbell-turning/turning_patch.json`, 266 cells, 2 props); apply with `apply_turning.py` on mmo-t
+  at deploy (rcon lines + decor.json, restart).
+- **Fishing Isle gates** (Fishing `FishGates`, models `fish_props.py` 8526 frame, 8527 leaf): the frame stands, the
+  leaves swing open over 16 ticks with a door sound; each gate reads its walkway at runtime (recentred, piles on the
+  outer walkway cells, +0.5 on bottom slabs), so no pile over air and no gate sunk in a slab.
+- Deploy: Hub, Items, Core, Guilds, Fishing jars; the served pack (new models 9639, 8526, 8527).
+
 ## Round islewalk: the island walked through (2026-12-18, cloud session, branch `claude/islewalk-final`; live 2026-12-18 13:42-13:54 CET, round islewalk, PR #484-#487)
 
 Nine branches of the round in one PR on `main` `f2ed029`. Built and checked in the cloud, live since round islewalk (2026-12-18 13:54 CET). The bullets
@@ -91,6 +126,7 @@ Nine branches of the round in one PR on `main` `f2ed029`. Built and checked in t
   Vince's as a noble house (brick on a blackstone plinth, gilded sconces, `w.marks["casino"]`: 6 slots, 2 roulette);
   Clucksworth's wheel at yaw -90; Heronmere (the marsh behind Clucksworth) on the place plate; the Foraging Isle's
   sawyer's desk (`AetherionForaging/tools/isle/sites.py`) and one tree, one wood.
+- **Turret houses** (round walk3): `town._open_turret` opens a two-wide doorway in the walls of a corner turret / tower house where they stand inside the house, on every storey (no tower walls across the rooms).
 - **Beta courier** (round walk2): `BetaNpcService.moveHome` moves the capital's stored anchor once into the plaza's NW corner (`npc.home-rev` 1); later admin placements stay.
 - **Round walk2** (2026-12-19, Robb's second walk, 13 points; branch claude/walk2): essence count = chip line top right (`PlaceChip.source`, SpiritCatcher); respawn at the area camp of the last death (HubListener.areaCamp); Rook no longer speaks at the Deep gate; Scribe text lower; Beta menu names without italics; city signposts strict, benches take their sitters (`life.seat_fix`), stray open trapdoors off, vanilla rails = pack `rail` props and carts kept off tracks, Shabby Mine flights reach the top, wall/Borderlands towers vary their caps, pack build raises coplanar prop faces (`tools/zfight.py`, flicker), Hollow: cold `secret_beacon` lamps (9638), figures, wider spiral, `HollowLife` (flicker, orb hum, pressable terminal; `hollow.marks` from hollow_cols.py).
 - **The Hollow** (`secret.py`, models `AetherionItems/tools/secret_props.py` 9620..9637): a long hidden way from a

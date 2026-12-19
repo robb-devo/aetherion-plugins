@@ -16,6 +16,14 @@ public interface CoinAccess {
 
     void add(Player player, long amount);
 
+    /**
+     * Coins that come back or change hands (guild-bank withdrawal, refund). Unlike {@link #add} never boosted and not
+     * counted as earned. The default falls back to {@link #add} for an older AetherionItems.
+     */
+    default void addTransfer(Player player, long amount) {
+        add(player, amount);
+    }
+
     void save();
 
     /**
